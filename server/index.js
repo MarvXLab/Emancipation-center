@@ -5,6 +5,8 @@ import authRoutes from './routes/auth.js'
 import booksRoutes from './routes/books.js'
 import appointmentsRoutes from './routes/appointments.js'
 import adminRoutes from './routes/admin.js'
+import ordersRoutes from './routes/orders.js'
+import { initDb } from './db.js'
 
 const app = express()
 const PORT = process.env.PORT || 5000
@@ -38,9 +40,10 @@ app.use('/api/auth', authRoutes)
 app.use('/api/books', booksRoutes)
 app.use('/api/appointments', appointmentsRoutes)
 app.use('/api/admin', adminRoutes)
+app.use('/api/orders', ordersRoutes)
 
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`)
-})
+initDb()
+  .then(() => app.listen(PORT, () => console.log(`Server running on port ${PORT}`)))
+  .catch((err) => { console.error('DB init failed:', err); process.exit(1) })

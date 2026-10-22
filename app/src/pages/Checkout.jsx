@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
+import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
 import ScrollReveal from '../components/ScrollReveal'
 import OrderSuccess from './OrderSuccess'
@@ -28,20 +29,11 @@ export default function Checkout() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
-    await new Promise((r) => setTimeout(r, 1500))
-    // Persist order to localStorage so user can view it in My Orders
-    const order = {
-      id: `CAC${Date.now().toString().slice(-6)}`,
-      date: new Date().toISOString(),
-      items: cart,
-      form,
-      subtotal,
-      shipping,
-      total,
-      status: 'in_transit',
+    try {
+      await axios.post('/api/orders', { items: cart, form, subtotal, shipping, total })
+    } catch (err) {
+      console.error('Order save failed:', err)
     }
-    const existing = JSON.parse(localStorage.getItem('cac_orders') || '[]')
-    localStorage.setItem('cac_orders', JSON.stringify([order, ...existing]))
     setLoading(false)
     setSubmitted(true)
   }
