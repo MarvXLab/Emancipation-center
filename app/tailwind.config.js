@@ -4,15 +4,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: '#0A0A0F',
-        card: '#12121A',
-        gold: '#F5C842',
-        'gold-dark': '#D4A017',
-        border: '#1E1E2E',
-        muted: '#9CA3AF',
+        bg: '#FFFFFF',
+        'bg-soft': '#F8F7F4',
+        'bg-warm': '#F3F0EA',
+        card: '#FFFFFF',
+        gold: '#C9A84C',
+        'gold-light': '#F5C842',
+        'gold-dark': '#A07830',
+        border: '#E8E4DC',
+        muted: '#6B7280',
+        dark: '#1A1A2E',
+        'dark-soft': '#2D2D44',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
+        serif: ['Georgia', 'serif'],
       },
       animation: {
         'fade-up': 'fadeUp 0.6s ease forwards',

@@ -54,12 +54,12 @@ export default function Books() {
   }
 
   return (
-    <main className="pt-16 min-h-screen">
+    <main className="pt-16 min-h-screen bg-white">
       <section className="py-16 px-4">
         <div className="max-w-7xl mx-auto">
           <ScrollReveal animation="fade-up" className="text-center mb-12">
-            <span className="text-gold text-sm font-semibold tracking-widest uppercase">Resources</span>
-            <h1 className="section-title mt-3">Books & Store</h1>
+            <span className="tag">Resources</span>
+            <h1 className="section-title mt-4">Books & Store</h1>
             <div className="gold-line mx-auto" />
             <p className="text-muted mt-4 max-w-xl mx-auto">
               Equip yourself with spirit-filled resources from our ministry.
@@ -94,8 +94,8 @@ export default function Books() {
                 onClick={() => setCategory(cat)}
                 className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
                   category === cat
-                    ? 'bg-gold text-bg'
-                    : 'border border-border text-muted hover:border-gold/50 hover:text-white'
+                    ? 'bg-gold text-white'
+                    : 'border border-border text-muted hover:border-gold/50 hover:text-dark'
                 }`}
               >
                 {cat}
@@ -111,20 +111,20 @@ export default function Books() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filtered.map((book, i) => (
                 <ScrollReveal key={book.id} animation="fade-up" delay={i * 60}>
-                  <div className="card group hover:border-gold/40 transition-all duration-300 flex flex-col h-full">
-                    <div className="w-full aspect-[3/4] bg-bg rounded-lg mb-4 flex items-center justify-center border border-border overflow-hidden">
+                  <div className="card-hover group flex flex-col h-full">
+                    <div className="w-full aspect-[3/4] bg-bg-soft rounded-lg mb-4 flex items-center justify-center border border-border overflow-hidden">
                       {book.cover ? (
                         <img src={book.cover} alt={book.title} className="w-full h-full object-cover" />
                       ) : (
                         <div className="text-center px-4">
                           <div className="w-12 h-1 bg-gold rounded-full mx-auto mb-3" />
-                          <p className="text-white text-xs font-semibold leading-tight">{book.title}</p>
+                          <p className="text-dark text-xs font-semibold leading-tight">{book.title}</p>
                         </div>
                       )}
                     </div>
                     <div className="flex-1 flex flex-col">
                       <span className="text-xs text-gold bg-gold/10 px-2 py-0.5 rounded-full w-fit mb-2">{book.category}</span>
-                      <h3 className="text-white font-semibold text-sm leading-tight mb-1">{book.title}</h3>
+                      <h3 className="text-dark font-semibold text-sm leading-tight mb-1">{book.title}</h3>
                       <p className="text-muted text-xs mb-3">{book.author}</p>
                       <div className="mt-auto flex items-center justify-between">
                         <span className="text-gold font-bold">₦{book.price.toLocaleString()}</span>
@@ -153,10 +153,10 @@ export default function Books() {
       {cartOpen && (
         <div className="fixed inset-0 z-50 flex">
           <div className="flex-1 bg-black/60 backdrop-blur-sm" onClick={() => setCartOpen(false)} />
-          <div className="w-full max-w-md bg-card border-l border-border flex flex-col h-full overflow-hidden">
+          <div className="w-full max-w-md bg-white border-l border-border flex flex-col h-full overflow-hidden shadow-2xl">
             <div className="flex items-center justify-between p-6 border-b border-border">
-              <h2 className="text-white font-bold text-lg">Your Cart ({cartCount})</h2>
-              <button onClick={() => setCartOpen(false)} className="text-muted hover:text-white text-2xl leading-none">&times;</button>
+              <h2 className="text-dark font-bold text-lg">Your Cart ({cartCount})</h2>
+              <button onClick={() => setCartOpen(false)} className="text-muted hover:text-dark text-2xl leading-none">&times;</button>
             </div>
 
             <div className="flex-1 overflow-y-auto p-6 space-y-4">
@@ -164,18 +164,18 @@ export default function Books() {
                 <p className="text-muted text-center py-10">Your cart is empty</p>
               ) : (
                 cart.map((item) => (
-                  <div key={item.id} className="flex items-center gap-4 bg-bg rounded-xl p-4 border border-border">
+                  <div key={item.id} className="flex items-center gap-4 bg-bg-soft rounded-xl p-4 border border-border">
                     <div className="w-12 h-16 bg-card rounded flex items-center justify-center flex-shrink-0 border border-border">
                       <div className="w-6 h-0.5 bg-gold rounded-full" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-white text-sm font-medium truncate">{item.title}</p>
+                      <p className="text-dark text-sm font-medium truncate">{item.title}</p>
                       <p className="text-gold text-sm font-bold mt-0.5">₦{item.price.toLocaleString()}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button onClick={() => updateQty(item.id, item.qty - 1)} className="w-7 h-7 rounded-full border border-border text-muted hover:border-gold hover:text-white transition-colors text-sm">-</button>
-                      <span className="text-white text-sm w-4 text-center">{item.qty}</span>
-                      <button onClick={() => updateQty(item.id, item.qty + 1)} className="w-7 h-7 rounded-full border border-border text-muted hover:border-gold hover:text-white transition-colors text-sm">+</button>
+                      <button onClick={() => updateQty(item.id, item.qty - 1)} className="w-7 h-7 rounded-full border border-border text-muted hover:border-gold hover:text-dark transition-colors text-sm">-</button>
+                      <span className="text-dark text-sm w-4 text-center">{item.qty}</span>
+                      <button onClick={() => updateQty(item.id, item.qty + 1)} className="w-7 h-7 rounded-full border border-border text-muted hover:border-gold hover:text-dark transition-colors text-sm">+</button>
                     </div>
                   </div>
                 ))
@@ -186,7 +186,7 @@ export default function Books() {
               <div className="p-6 border-t border-border">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-muted">Total</span>
-                  <span className="text-white font-bold text-xl">₦{cartTotal.toLocaleString()}</span>
+                  <span className="text-dark font-bold text-xl">₦{cartTotal.toLocaleString()}</span>
                 </div>
                 <button onClick={handleCheckout} className="btn-gold w-full text-center">
                   Proceed to Checkout

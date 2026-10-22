@@ -54,19 +54,19 @@ export default function Appointments() {
 
   if (submitted) {
     return (
-      <main className="min-h-screen pt-16 flex items-center justify-center px-4">
+      <main className="min-h-screen pt-16 flex items-center justify-center px-4 bg-bg-soft">
         <ScrollReveal animation="scale-up">
-          <div className="card text-center max-w-md mx-auto py-12">
+          <div className="card shadow-lg text-center max-w-md mx-auto py-12">
             <div className="w-16 h-16 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-6">
               <svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-white text-2xl font-bold mb-3">Appointment Booked</h2>
+            <h2 className="text-dark text-2xl font-bold mb-3">Appointment Booked</h2>
             <p className="text-muted mb-2">
               Your <span className="text-gold">{selectedType?.label}</span> appointment has been scheduled for
             </p>
-            <p className="text-white font-semibold mb-6">
+            <p className="text-dark font-semibold mb-6">
               {new Date(form.date).toLocaleDateString('en-NG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })} at {form.time}
             </p>
             <p className="text-muted text-sm mb-6">A confirmation will be sent to <span className="text-gold">{form.email}</span></p>
@@ -80,12 +80,12 @@ export default function Appointments() {
   }
 
   return (
-    <main className="pt-16 min-h-screen">
+    <main className="pt-16 min-h-screen bg-bg-soft">
       <section className="py-16 px-4">
         <div className="max-w-3xl mx-auto">
           <ScrollReveal animation="fade-up" className="text-center mb-12">
-            <span className="text-gold text-sm font-semibold tracking-widest uppercase">Schedule a Visit</span>
-            <h1 className="section-title mt-3">Book an Appointment</h1>
+            <span className="tag">Schedule a Visit</span>
+            <h1 className="section-title mt-4">Book an Appointment</h1>
             <div className="gold-line mx-auto" />
             <p className="text-muted mt-4 max-w-xl mx-auto">
               We are here for you. Select the type of appointment and choose a convenient time.
@@ -96,7 +96,7 @@ export default function Appointments() {
             {[1, 2, 3].map((s) => (
               <div key={s} className="flex items-center gap-2">
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${
-                  step >= s ? 'bg-gold text-bg' : 'bg-card border border-border text-muted'
+                  step >= s ? 'bg-gold text-white' : 'bg-white border border-border text-muted'
                 }`}>
                   {s}
                 </div>
@@ -114,10 +114,10 @@ export default function Appointments() {
                     key={type.id}
                     onClick={() => { setForm({ ...form, type: type.id }); setStep(2) }}
                     className={`w-full text-left p-5 rounded-xl border transition-all duration-200 ${
-                      form.type === type.id ? 'border-gold bg-gold/5' : 'border-border hover:border-gold/40 bg-card'
+                      form.type === type.id ? 'border-gold bg-gold/5' : 'border-border hover:border-gold/40 bg-white'
                     }`}
                   >
-                    <p className="text-white font-semibold">{type.label}</p>
+                    <p className="text-dark font-semibold">{type.label}</p>
                     <p className="text-muted text-sm mt-1">{type.desc}</p>
                   </button>
                 ))}
@@ -129,7 +129,7 @@ export default function Appointments() {
             <ScrollReveal animation="fade-up">
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-white font-semibold text-lg">Choose Date & Time</h2>
+                  <h2 className="text-dark font-semibold text-lg">Choose Date & Time</h2>
                   <button onClick={() => setStep(1)} className="text-muted text-sm hover:text-gold transition-colors">Back</button>
                 </div>
 
@@ -155,8 +155,8 @@ export default function Appointments() {
                           onClick={() => setForm({ ...form, time: slot })}
                           className={`py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                             form.time === slot
-                              ? 'bg-gold text-bg'
-                              : 'border border-border text-muted hover:border-gold/50 hover:text-white'
+                              ? 'bg-gold text-white'
+                              : 'border border-border text-muted hover:border-gold/50 hover:text-dark'
                           }`}
                         >
                           {slot}
@@ -179,12 +179,12 @@ export default function Appointments() {
             <ScrollReveal animation="fade-up">
               <form onSubmit={handleSubmit}>
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-white font-semibold text-lg">Your Details</h2>
+                  <h2 className="text-dark font-semibold text-lg">Your Details</h2>
                   <button type="button" onClick={() => setStep(2)} className="text-muted text-sm hover:text-gold transition-colors">Back</button>
                 </div>
 
                 <div className="card mb-4 bg-gold/5 border-gold/20">
-                  <p className="text-gold text-sm font-semibold">{selectedType?.label}</p>
+                  <p className="text-gold font-semibold">{selectedType?.label}</p>
                   <p className="text-muted text-sm mt-1">
                     {new Date(form.date).toLocaleDateString('en-NG', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} at {form.time}
                   </p>
