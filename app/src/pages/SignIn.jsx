@@ -31,10 +31,7 @@ export default function SignIn() {
 
         {/* Logo */}
         <div className="flex flex-col items-center mb-7">
-          <div className="w-10 h-10 relative flex items-center justify-center mb-3">
-            <div className="absolute w-1.5 h-9 bg-gold rounded-sm" />
-            <div className="absolute w-6 h-1.5 bg-gold rounded-sm -translate-y-1.5" />
-          </div>
+          <img src="/church-logo-main.png" alt="CAC Logo" className="h-14 w-auto mb-3" />
           <h1 className="text-xl font-bold text-white">Sign In to Your Account</h1>
           <p className="text-muted text-xs mt-1">Access orders, appointments and more</p>
         </div>

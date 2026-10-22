@@ -13,11 +13,7 @@ const navLinks = [
 function LogoMark() {
   return (
     <div className="flex items-center gap-2.5 flex-shrink-0">
-      {/* CSS cross — always visible, zero image dependency */}
-      <div className="w-8 h-8 relative flex items-center justify-center flex-shrink-0">
-        <div className="absolute w-1.5 h-7 bg-gold rounded-sm" />
-        <div className="absolute w-5 h-1.5 bg-gold rounded-sm -translate-y-1" />
-      </div>
+      <img src="/church-logo-main.png" alt="CAC Logo" className="h-10 w-auto" />
       <div className="leading-tight">
         <p className="text-white font-bold text-xs">CAC Emancipation</p>
         <p className="text-gold text-xs font-medium">Center</p>

@@ -2,9 +2,18 @@ import { Link } from 'react-router-dom'
 import ScrollReveal from '../components/ScrollReveal'
 
 const quickStats = [
-  { label: 'Sunday Service',       time: '8:00 AM – 12:00 PM',  sub: 'Main Auditorium' },
-  { label: 'Bible Study',          time: '6:00 PM – 8:00 PM',   sub: 'Mondays • Main Auditorium' },
-  { label: 'Night Vigil',          time: '11:30 PM – 3:00 AM',  sub: 'Fridays • Main Auditorium' },
+  {
+    label: 'Sunday Service', time: '8:00 AM – 12:00 PM', sub: 'Main Auditorium',
+    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>),
+  },
+  {
+    label: 'Bible Study', time: '6:00 PM – 8:00 PM', sub: 'Mondays • Main Auditorium',
+    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>),
+  },
+  {
+    label: 'Night Vigil', time: '11:30 PM – 3:00 AM', sub: 'Fridays • Main Auditorium',
+    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>),
+  },
 ]
 
 const events = [
@@ -33,13 +42,14 @@ export default function Home() {
 
       {/* ── Hero ── */}
       <section className="relative min-h-screen flex items-center">
-        {/* Gradient fallback always visible behind image */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0B0C1A] via-[#0F1020] to-[#1A1B35]" />
+        <div className="absolute inset-0 bg-[#0B0C1A]" />
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1438232992991-995b671e4668?w=1600&q=80)' }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/80 to-bg/20" />
+        {/* Strong left overlay matching template — left fully dark, right fades out */}
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, #0B0C1A 40%, #0B0C1Acc 65%, #0B0C1A55 85%, transparent 100%)' }} />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, #0B0C1A 0%, transparent 40%)' }} />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 w-full">
           <div className="max-w-2xl">
@@ -78,7 +88,7 @@ export default function Home() {
           {quickStats.map((s) => (
             <div key={s.label} className="flex items-center gap-4 py-5 sm:px-8 first:pl-0 last:pr-0">
               <div className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center flex-shrink-0">
-                <div className="w-2.5 h-2.5 rounded-full bg-gold" />
+                {s.icon}
               </div>
               <div>
                 <p className="text-white text-sm font-semibold">{s.label}</p>

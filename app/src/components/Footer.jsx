@@ -51,10 +51,7 @@ export default function Footer() {
         {/* Brand */}
         <div className="md:col-span-1">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 relative flex items-center justify-center flex-shrink-0">
-              <div className="absolute w-2 h-9 bg-gold rounded-sm" />
-              <div className="absolute w-6 h-2 bg-gold rounded-sm -translate-y-1.5" />
-            </div>
+            <img src="/church-logo-main.png" alt="CAC Logo" className="h-12 w-auto" />
             <div>
               <p className="text-white font-bold text-sm leading-tight">CAC Emancipation</p>
               <p className="text-gold text-xs font-medium">Center</p>
