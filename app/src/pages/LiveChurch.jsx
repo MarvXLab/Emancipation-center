@@ -29,9 +29,10 @@ const pastSermons = [
 ]
 
 const platforms = [
-  { name: 'YouTube',  handle: '@CACEmancipation', color: 'bg-red-600',  href: '#' },
-  { name: 'Facebook', handle: 'CAC Emancipation', color: 'bg-blue-600', href: '#' },
-  { name: 'TikTok',   handle: '@cacemancipation',  color: 'bg-zinc-800', href: '#' },
+  { name: 'YouTube',  handle: '@CACEmancipation', icon: '/youtube.png',     href: '#' },
+  { name: 'Facebook', handle: 'CAC Emancipation', icon: '/facebook.png',    href: '#' },
+  { name: 'TikTok',   handle: '@cacemancipation',  icon: '/tiktok.png',      href: '#' },
+  { name: 'Live',     handle: 'Watch us Live',     icon: '/live-stream.png', href: '#' },
 ]
 
 export default function LiveChurch() {
@@ -85,8 +86,8 @@ export default function LiveChurch() {
               <div className="flex flex-col gap-2">
                 {platforms.map((p) => (
                   <a key={p.name} href={p.href} className="flex items-center gap-4 p-3 rounded-xl border border-gray-200 hover:border-gold/40 hover:bg-gold/5 transition-all duration-200">
-                    <div className={`w-8 h-8 rounded-lg ${p.color} flex items-center justify-center flex-shrink-0`}>
-                      <span className="text-white text-xs font-bold">{p.name[0]}</span>
+                    <div className="w-8 h-8 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center bg-gray-100">
+                      <img src={p.icon} alt={p.name} className="w-full h-full object-contain" />
                     </div>
                     <div>
                       <p className="text-gray-900 text-sm font-semibold">{p.name}</p>

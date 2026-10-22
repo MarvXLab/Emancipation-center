@@ -9,14 +9,25 @@ import adminRoutes from './routes/admin.js'
 const app = express()
 const PORT = process.env.PORT || 5000
 
-const allowedOrigins = process.env.CLIENT_URL
+// Explicit allowed origins from env + always allow localhost dev
+const explicitOrigins = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(',').map((o) => o.trim())
-  : ['http://localhost:5173']
+  : []
 
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true)
-    callback(new Error('Not allowed by CORS'))
+    // Allow requests with no origin (mobile apps, curl, Render health checks)
+    if (!origin) return callback(null, true)
+    // Allow localhost dev
+    if (origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
+      return callback(null, true)
+    }
+    // Allow any Cloudflare Pages subdomain
+    if (origin.endsWith('.pages.dev')) return callback(null, true)
+    // Allow explicitly listed origins
+    if (explicitOrigins.includes(origin)) return callback(null, true)
+
+    callback(new Error(`CORS: origin ${origin} not allowed`))
   },
   credentials: true,
 }))
