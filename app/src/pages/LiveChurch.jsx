@@ -31,7 +31,7 @@ const pastSermons = [
 const platforms = [
   { name: 'YouTube',  handle: '@CACEmancipation', icon: '/youtube.png',     href: '#' },
   { name: 'Facebook', handle: 'CAC Emancipation', icon: '/facebook.png',    href: '#' },
-  { name: 'TikTok',   handle: '@cacemancipation',  icon: '/tiktok.png',      href: '#' },
+  { name: 'TikTok',   handle: '@cacemancipation',  icon: '/tik-tok.png',     href: '#' },
   { name: 'Live',     handle: 'Watch us Live',     icon: '/live-stream.png', href: '#' },
 ]
 
