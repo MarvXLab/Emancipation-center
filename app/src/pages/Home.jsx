@@ -17,9 +17,12 @@ const quickStats = [
 ]
 
 const events = [
-  { month: 'APR', day: '26', title: 'Annual Revival Conference', time: '10:00 AM – 4:00 PM', location: 'Main Sanctuary' },
-  { month: 'MAY', day: '03', title: 'Youth Fellowship',          time: '2:00 PM – 5:00 PM',  location: 'Youth Hall' },
-  { month: 'MAY', day: '10', title: 'Marriage Seminar',          time: '9:00 AM – 1:00 PM',  location: 'Conference Room' },
+  { month: 'APR', day: '26', title: 'Annual Revival Conference', time: '10:00 AM – 4:00 PM', location: 'Main Sanctuary',
+    img: 'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=600&q=80' },
+  { month: 'MAY', day: '03', title: 'Youth Fellowship', time: '2:00 PM – 5:00 PM', location: 'Youth Hall',
+    img: 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=600&q=80' },
+  { month: 'MAY', day: '10', title: 'Marriage Seminar', time: '9:00 AM – 1:00 PM', location: 'Conference Room',
+    img: 'https://images.unsplash.com/photo-1438232992991-995b671e4668?w=600&q=80' },
 ]
 
 const sermons = [
@@ -132,29 +135,31 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {events.map((e, i) => (
               <ScrollReveal key={e.title} animation="fade-up" delay={i * 80}>
-                <div className="relative group h-full flex flex-col rounded-xl overflow-hidden border border-border hover:border-gold/30 transition-all duration-300">
-                  {/* Background image */}
+                {/* Square box: aspect-square forces equal width & height */}
+                <div className="relative aspect-square rounded-2xl overflow-hidden group cursor-pointer">
+                  {/* Unique bg image per card */}
                   <div
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1438232992991-995b671e4668?w=600&q=80)' }}
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
+                    style={{ backgroundImage: `url(${e.img})` }}
                   />
-                  <div className="absolute inset-0 bg-[#0f1e6e]/85" />
-                  {/* Content */}
-                  <div className="relative z-10 p-5 flex flex-col h-full">
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className="flex-shrink-0 w-14 h-14 bg-[#1a1c35]/80 rounded-xl flex flex-col items-center justify-center border border-border">
-                        <span className="text-gold text-[10px] font-bold leading-none uppercase">{e.month}</span>
-                        <span className="text-white text-xl font-extrabold leading-none mt-0.5">{e.day}</span>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-white font-bold text-sm leading-tight mb-1">{e.title}</h3>
-                        <p className="text-muted text-xs">{e.time}</p>
-                        <p className="text-muted text-xs">{e.location}</p>
-                      </div>
+                  {/* Blue filter overlay */}
+                  <div className="absolute inset-0 bg-[#0f1e6e]/80" />
+                  {/* Content pinned to bottom */}
+                  <div className="absolute inset-0 z-10 flex flex-col justify-between p-5">
+                    {/* Date badge top-left */}
+                    <div className="w-12 h-12 bg-[#1a1c35]/90 rounded-xl flex flex-col items-center justify-center border border-white/10">
+                      <span className="text-gold text-[9px] font-bold leading-none uppercase">{e.month}</span>
+                      <span className="text-white text-lg font-extrabold leading-none mt-0.5">{e.day}</span>
                     </div>
-                    <button className="mt-auto w-full text-center text-xs font-semibold text-gold border border-gold/40 rounded-lg py-2.5 hover:bg-gold/10 transition-colors">
-                      Learn More
-                    </button>
+                    {/* Info + button bottom */}
+                    <div>
+                      <h3 className="text-white font-bold text-sm leading-tight mb-1">{e.title}</h3>
+                      <p className="text-white/70 text-xs">{e.time}</p>
+                      <p className="text-white/70 text-xs mb-4">{e.location}</p>
+                      <button className="w-full text-center text-xs font-semibold text-gold border border-gold/50 rounded-lg py-2 hover:bg-gold/15 transition-colors">
+                        Learn More
+                      </button>
+                    </div>
                   </div>
                 </div>
               </ScrollReveal>
