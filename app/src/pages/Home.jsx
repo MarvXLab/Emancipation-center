@@ -38,7 +38,7 @@ const books = [
 
 export default function Home() {
   return (
-    <main className="overflow-hidden bg-bg">
+    <main className="overflow-hidden bg-white">
 
       {/* ── Hero ── */}
       <section className="relative min-h-screen flex items-center">
@@ -100,17 +100,17 @@ export default function Home() {
       </section>
 
       {/* ── Quick Stats Strip ── */}
-      <section className="bg-[#0d0e1f] border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+      <section className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
           {quickStats.map((s) => (
             <div key={s.label} className="flex items-center gap-4 py-6 sm:px-10 first:pl-0 last:pr-0">
-              <div className="w-11 h-11 rounded-xl bg-[#1a1c35] flex items-center justify-center flex-shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[#1a2a6c] flex items-center justify-center flex-shrink-0">
                 {s.icon}
               </div>
               <div>
-                <p className="text-white text-sm font-bold">{s.label}</p>
-                <p className="text-muted text-xs mt-0.5">{s.time}</p>
-                <p className="text-muted text-xs">{s.sub}</p>
+                <p className="text-gray-900 text-sm font-bold">{s.label}</p>
+                <p className="text-gray-500 text-xs mt-0.5">{s.time}</p>
+                <p className="text-gray-500 text-xs">{s.sub}</p>
               </div>
             </div>
           ))}
@@ -118,12 +118,12 @@ export default function Home() {
       </section>
 
       {/* ── Upcoming Events ── */}
-      <section className="py-14 px-4 bg-bg">
+      <section className="py-14 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
           <ScrollReveal animation="fade-up">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-white">Upcoming Events</h2>
-              <Link to="/programs" className="text-gold text-xs font-semibold hover:text-gold-dark transition-colors">
+              <h2 className="text-xl font-bold text-gray-900">Upcoming Events</h2>
+              <Link to="/programs" className="text-[#1a2a6c] text-xs font-semibold hover:opacity-70 transition-colors">
                 View All Events &rarr;
               </Link>
             </div>
@@ -138,7 +138,7 @@ export default function Home() {
                     className="absolute inset-0 bg-cover bg-center"
                     style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1438232992991-995b671e4668?w=600&q=80)' }}
                   />
-                  <div className="absolute inset-0 bg-[#0d0e1f]/80" />
+                  <div className="absolute inset-0 bg-[#0f1e6e]/85" />
                   {/* Content */}
                   <div className="relative z-10 p-5 flex flex-col h-full">
                     <div className="flex items-start gap-4 mb-4">
@@ -219,15 +219,15 @@ export default function Home() {
       </section>
 
       {/* ── Previous Messages ── */}
-      <section className="py-16 px-4 bg-card/30">
+      <section className="py-16 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
           <ScrollReveal animation="fade-up">
             <div className="flex items-center justify-between mb-8">
               <div>
                 <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Archive</p>
-                <h2 className="text-2xl font-bold text-white">Previous Messages</h2>
+                <h2 className="text-2xl font-bold text-gray-900">Previous Messages</h2>
               </div>
-              <Link to="/live" className="text-gold text-xs font-semibold hover:text-gold-dark transition-colors">
+              <Link to="/live" className="text-[#1a2a6c] text-xs font-semibold hover:opacity-70 transition-colors">
                 View All &rarr;
               </Link>
             </div>
@@ -237,22 +237,22 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {sermons.map((s, i) => (
               <ScrollReveal key={s.title} animation="fade-up" delay={i * 70}>
-                <div className="card-hover group cursor-pointer overflow-hidden p-0">
+                <div className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white">
                   <div className="relative aspect-video overflow-hidden">
                     <img
                       src={s.img}
                       alt={s.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-bg/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <div className="w-10 h-10 rounded-full bg-gold flex items-center justify-center">
-                        <div className="w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-l-[10px] border-l-bg ml-0.5" />
+                        <div className="w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-l-[10px] border-l-[#0B0C1A] ml-0.5" />
                       </div>
                     </div>
                   </div>
                   <div className="p-4">
-                    <h3 className="text-white font-semibold text-sm leading-tight mb-1">{s.title}</h3>
-                    <p className="text-muted text-xs">{s.speaker} &bull; {s.date}</p>
+                    <h3 className="text-gray-900 font-semibold text-sm leading-tight mb-1">{s.title}</h3>
+                    <p className="text-gray-500 text-xs">{s.speaker} &bull; {s.date}</p>
                   </div>
                 </div>
               </ScrollReveal>
@@ -262,15 +262,15 @@ export default function Home() {
       </section>
 
       {/* ── Featured Books ── */}
-      <section className="py-16 px-4">
+      <section className="py-16 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
           <ScrollReveal animation="fade-up">
             <div className="flex items-center justify-between mb-8">
               <div>
                 <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Resources</p>
-                <h2 className="text-2xl font-bold text-white">Featured Books</h2>
+                <h2 className="text-2xl font-bold text-gray-900">Featured Books</h2>
               </div>
-              <Link to="/books" className="text-gold text-xs font-semibold hover:text-gold-dark transition-colors">
+              <Link to="/books" className="text-[#1a2a6c] text-xs font-semibold hover:opacity-70 transition-colors">
                 View All Books &rarr;
               </Link>
             </div>
@@ -280,7 +280,7 @@ export default function Home() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {books.map((b, i) => (
               <ScrollReveal key={b.title} animation="fade-up" delay={i * 70}>
-                <div className="card-hover group cursor-pointer overflow-hidden p-0">
+                <div className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white">
                   <div className="aspect-[3/4] overflow-hidden">
                     <img
                       src={b.img}
@@ -289,7 +289,7 @@ export default function Home() {
                     />
                   </div>
                   <div className="p-4">
-                    <h3 className="text-white font-semibold text-sm leading-tight mb-1">{b.title}</h3>
+                    <h3 className="text-gray-900 font-semibold text-sm leading-tight mb-1">{b.title}</h3>
                     <div className="flex items-center justify-between mt-2">
                       <span className="text-gold font-bold text-sm">{b.price}</span>
                       <Link to="/books" className="text-xs btn-gold py-1.5 px-3">Order Now</Link>

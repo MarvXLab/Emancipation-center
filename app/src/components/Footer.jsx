@@ -46,10 +46,11 @@ export default function Footer() {
 
   return (
     <footer className="bg-card border-t border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-4 gap-10">
+      {/* Top grid: brand full-width on mobile, 4-col on desktop */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
 
-        {/* Brand */}
-        <div className="md:col-span-1">
+        {/* Brand row */}
+        <div className="mb-10">
           <div className="flex items-center gap-3 mb-4">
             <img src="/church-logo-main.png" alt="CAC Logo" className="h-12 w-auto" />
             <div>
@@ -57,7 +58,7 @@ export default function Footer() {
               <p className="text-gold text-xs font-medium">Center</p>
             </div>
           </div>
-          <p className="text-muted text-xs leading-relaxed mb-5">
+          <p className="text-muted text-xs leading-relaxed mb-5 max-w-sm">
             A community of believers committed to worship, discipleship and impacting lives through the power of the gospel.
           </p>
           <div className="flex gap-2">
@@ -74,47 +75,54 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Quick Links */}
-        <div>
-          <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Quick Links</h4>
-          <ul className="space-y-2.5">
-            {[
-              { label: 'Home',          to: '/' },
-              { label: 'Live Church',   to: '/live' },
-              { label: 'Programs',      to: '/programs' },
-              { label: 'Appointments',  to: '/appointments' },
-              { label: 'Books & Store', to: '/books' },
-            ].map(({ label, to }) => (
-              <li key={to}>
-                <Link to={to} className="text-muted text-sm hover:text-gold transition-colors">{label}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {/* Link columns: horizontal scroll on mobile, 3-col grid on desktop */}
+        <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="flex gap-10 sm:grid sm:grid-cols-3 min-w-max sm:min-w-0">
 
-        {/* Resources */}
-        <div>
-          <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Resources</h4>
-          <ul className="space-y-2.5">
-            {['Sermons', 'Bible Study', 'Prayer Requests', 'Give Online', 'Contact Us'].map((item) => (
-              <li key={item}>
-                <a href="#" className="text-muted text-sm hover:text-gold transition-colors">{item}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
+            {/* Quick Links */}
+            <div className="min-w-[140px] sm:min-w-0">
+              <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Quick Links</h4>
+              <ul className="space-y-2.5">
+                {[
+                  { label: 'Home',          to: '/' },
+                  { label: 'Live Church',   to: '/live' },
+                  { label: 'Programs',      to: '/programs' },
+                  { label: 'Appointments',  to: '/appointments' },
+                  { label: 'Books & Store', to: '/books' },
+                ].map(({ label, to }) => (
+                  <li key={to}>
+                    <Link to={to} className="text-muted text-sm hover:text-gold transition-colors">{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-        {/* Contact */}
-        <div>
-          <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Contact Us</h4>
-          <ul className="space-y-3 text-muted text-sm">
-            <li>+234 800 000 0000</li>
-            <li>info@cacemancipation.org</li>
-            <li className="leading-relaxed">Lagos, Nigeria</li>
-          </ul>
-          <div className="mt-5 pt-5 border-t border-border">
-            <p className="text-muted text-xs mb-1">Sunday Service</p>
-            <p className="text-gold text-sm font-semibold">8:00 AM &amp; 10:00 AM</p>
+            {/* Resources */}
+            <div className="min-w-[140px] sm:min-w-0">
+              <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Resources</h4>
+              <ul className="space-y-2.5">
+                {['Sermons', 'Bible Study', 'Prayer Requests', 'Give Online', 'Contact Us'].map((item) => (
+                  <li key={item}>
+                    <a href="#" className="text-muted text-sm hover:text-gold transition-colors">{item}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Contact */}
+            <div className="min-w-[160px] sm:min-w-0">
+              <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Contact Us</h4>
+              <ul className="space-y-3 text-muted text-sm">
+                <li>+234 800 000 0000</li>
+                <li>info@cacemancipation.org</li>
+                <li className="leading-relaxed">Lagos, Nigeria</li>
+              </ul>
+              <div className="mt-5 pt-5 border-t border-border">
+                <p className="text-muted text-xs mb-1">Sunday Service</p>
+                <p className="text-gold text-sm font-semibold">8:00 AM &amp; 10:00 AM</p>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
