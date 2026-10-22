@@ -1,0 +1,13 @@
+{
+  "name": "cac-emancipation-center",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix app\" \"npm run dev --prefix server\"",
+    "dev:app": "npm run dev --prefix app",
+    "dev:server": "npm run dev --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

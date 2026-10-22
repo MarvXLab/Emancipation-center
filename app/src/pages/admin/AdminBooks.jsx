@@ -1,0 +1,198 @@
+import { useState, useEffect } from 'react'
+import axios from 'axios'
+
+const CATEGORIES = ['Devotional', 'Teaching', 'Prayer', 'Leadership', 'Children']
+
+const emptyBook = { title: '', author: '', price: '', category: 'Teaching', description: '' }
+
+export default function AdminBooks() {
+  const [books, setBooks] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editing, setEditing] = useState(null)
+  const [form, setForm] = useState(emptyBook)
+  const [saving, setSaving] = useState(false)
+  const [deleteId, setDeleteId] = useState(null)
+
+  const fetchBooks = () => {
+    setLoading(true)
+    axios.get('/api/books')
+      .then((res) => setBooks(res.data))
+      .catch(() => setBooks(fallbackBooks))
+      .finally(() => setLoading(false))
+  }
+
+  useEffect(() => { fetchBooks() }, [])
+
+  const openAdd = () => {
+    setEditing(null)
+    setForm(emptyBook)
+    setModalOpen(true)
+  }
+
+  const openEdit = (book) => {
+    setEditing(book.id)
+    setForm({ title: book.title, author: book.author, price: book.price, category: book.category, description: book.description || '' })
+    setModalOpen(true)
+  }
+
+  const handleSave = async (e) => {
+    e.preventDefault()
+    setSaving(true)
+    try {
+      if (editing) {
+        await axios.put(`/api/books/${editing}`, { ...form, price: Number(form.price) })
+      } else {
+        await axios.post('/api/books', { ...form, price: Number(form.price) })
+      }
+      fetchBooks()
+      setModalOpen(false)
+    } catch {
+      if (editing) {
+        setBooks((prev) => prev.map((b) => b.id === editing ? { ...b, ...form, price: Number(form.price) } : b))
+      } else {
+        setBooks((prev) => [...prev, { id: Date.now(), ...form, price: Number(form.price) }])
+      }
+      setModalOpen(false)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleDelete = async (id) => {
+    try {
+      await axios.delete(`/api/books/${id}`)
+      fetchBooks()
+    } catch {
+      setBooks((prev) => prev.filter((b) => b.id !== id))
+    }
+    setDeleteId(null)
+  }
+
+  return (
+    <main className="pt-16 min-h-screen">
+      <section className="py-16 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-between mb-10">
+            <div>
+              <span className="text-gold text-sm font-semibold tracking-widest uppercase">Admin</span>
+              <h1 className="text-3xl font-bold text-white mt-1">Manage Books</h1>
+            </div>
+            <button onClick={openAdd} className="btn-gold">Add Book</button>
+          </div>
+
+          {loading ? (
+            <div className="flex justify-center py-20">
+              <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : (
+            <div className="card overflow-hidden p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Title</th>
+                      <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Author</th>
+                      <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Category</th>
+                      <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Price</th>
+                      <th className="text-right text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {books.map((book) => (
+                      <tr key={book.id} className="border-b border-border last:border-0 hover:bg-bg/50 transition-colors">
+                        <td className="px-6 py-4 text-white font-medium text-sm">{book.title}</td>
+                        <td className="px-6 py-4 text-muted text-sm">{book.author}</td>
+                        <td className="px-6 py-4">
+                          <span className="text-xs text-gold bg-gold/10 px-2 py-0.5 rounded-full">{book.category}</span>
+                        </td>
+                        <td className="px-6 py-4 text-white text-sm">₦{Number(book.price).toLocaleString()}</td>
+                        <td className="px-6 py-4 text-right">
+                          <div className="flex items-center justify-end gap-3">
+                            <button onClick={() => openEdit(book)} className="text-muted hover:text-gold transition-colors text-sm">Edit</button>
+                            <button onClick={() => setDeleteId(book.id)} className="text-muted hover:text-red-400 transition-colors text-sm">Delete</button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setModalOpen(false)} />
+          <div className="relative w-full max-w-lg bg-card border border-border rounded-2xl p-6 z-10">
+            <h2 className="text-white font-bold text-xl mb-6">{editing ? 'Edit Book' : 'Add New Book'}</h2>
+            <form onSubmit={handleSave} className="space-y-4">
+              <div>
+                <label className="block text-sm text-muted mb-2">Title</label>
+                <input type="text" required className="input-field" value={form.title}
+                  onChange={(e) => setForm({ ...form, title: e.target.value })} />
+              </div>
+              <div>
+                <label className="block text-sm text-muted mb-2">Author</label>
+                <input type="text" required className="input-field" value={form.author}
+                  onChange={(e) => setForm({ ...form, author: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-muted mb-2">Price (₦)</label>
+                  <input type="number" required min="0" className="input-field" value={form.price}
+                    onChange={(e) => setForm({ ...form, price: e.target.value })} />
+                </div>
+                <div>
+                  <label className="block text-sm text-muted mb-2">Category</label>
+                  <select className="input-field" value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                    {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm text-muted mb-2">Description</label>
+                <textarea rows={3} className="input-field resize-none" value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })} />
+              </div>
+              <div className="flex gap-3 pt-2">
+                <button type="button" onClick={() => setModalOpen(false)} className="btn-outline flex-1 text-center">Cancel</button>
+                <button type="submit" disabled={saving} className="btn-gold flex-1 text-center disabled:opacity-60">
+                  {saving ? 'Saving...' : editing ? 'Save Changes' : 'Add Book'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {deleteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteId(null)} />
+          <div className="relative w-full max-w-sm bg-card border border-border rounded-2xl p-6 z-10 text-center">
+            <h2 className="text-white font-bold text-lg mb-3">Delete Book?</h2>
+            <p className="text-muted text-sm mb-6">This action cannot be undone.</p>
+            <div className="flex gap-3">
+              <button onClick={() => setDeleteId(null)} className="btn-outline flex-1 text-center">Cancel</button>
+              <button onClick={() => handleDelete(deleteId)} className="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors">Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  )
+}
+
+const fallbackBooks = [
+  { id: 1, title: 'Walking in Divine Purpose', author: 'Pastor Emmanuel', price: 3500, category: 'Teaching' },
+  { id: 2, title: 'The Power of Prayer', author: 'Pastor Emmanuel', price: 2500, category: 'Prayer' },
+  { id: 3, title: 'Faith That Moves Mountains', author: 'Pastor Emmanuel', price: 3000, category: 'Devotional' },
+  { id: 4, title: 'Raising Godly Children', author: 'Pastor Emmanuel', price: 2800, category: 'Children' },
+  { id: 5, title: 'Leadership by the Spirit', author: 'Pastor Emmanuel', price: 4000, category: 'Leadership' },
+  { id: 6, title: 'The Covenant Life', author: 'Pastor Emmanuel', price: 3200, category: 'Teaching' },
+  { id: 7, title: 'Daily Bread Devotional', author: 'CAC Emancipation', price: 1500, category: 'Devotional' },
+  { id: 8, title: 'Intercession Manual', author: 'Pastor Emmanuel', price: 2000, category: 'Prayer' },
+]
