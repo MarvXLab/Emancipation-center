@@ -115,20 +115,22 @@ export default function Home() {
       </section>
 
       {/* ── Quick Stats Strip ── */}
-      <section className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
-          {quickStats.map((s) => (
-            <div key={s.label} className="flex items-center gap-4 py-6 sm:px-10 first:pl-0 last:pr-0">
-              <div className="w-11 h-11 rounded-xl bg-[#1a2a6c] flex items-center justify-center flex-shrink-0">
-                {s.icon}
+      <section className="bg-white border-b border-gray-200 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex divide-x divide-gray-200 min-w-max sm:min-w-0 sm:grid sm:grid-cols-3">
+            {quickStats.map((s) => (
+              <div key={s.label} className="flex items-center gap-3 py-5 px-6 first:pl-4 last:pr-4 sm:px-10 sm:first:pl-0 sm:last:pr-0 flex-shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[#1a2a6c] flex items-center justify-center flex-shrink-0">
+                  {s.icon}
+                </div>
+                <div>
+                  <p className="text-gray-900 text-sm font-bold whitespace-nowrap">{s.label}</p>
+                  <p className="text-gray-500 text-xs mt-0.5 whitespace-nowrap">{s.time}</p>
+                  <p className="text-gray-500 text-xs whitespace-nowrap">{s.sub}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-gray-900 text-sm font-bold">{s.label}</p>
-                <p className="text-gray-500 text-xs mt-0.5">{s.time}</p>
-                <p className="text-gray-500 text-xs">{s.sub}</p>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 

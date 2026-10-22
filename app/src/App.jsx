@@ -37,7 +37,7 @@ function AppShell() {
   return (
     <div className="min-h-screen bg-bg flex flex-col">
       <Navbar />
-      <div className="flex-1">
+      <div className="flex-1 md:pb-0 pb-24">
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Home />} />

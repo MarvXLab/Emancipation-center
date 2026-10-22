@@ -184,8 +184,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Spacer so content doesn't hide behind bottom tab bar on mobile */}
-      <div className="md:hidden h-20" />
+      {/* Bottom tab bar raises content via pb-24 in AppShell */}
     </>
   )
 }
