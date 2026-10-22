@@ -33,9 +33,11 @@ export default function Home() {
 
       {/* ── Hero ── */}
       <section className="relative min-h-screen flex items-center">
+        {/* Gradient fallback always visible behind image */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0B0C1A] via-[#0F1020] to-[#1A1B35]" />
         <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1438232992991-995b671e4668?w=1600&q=90)' }}
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1438232992991-995b671e4668?w=1600&q=80)' }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/80 to-bg/20" />
 

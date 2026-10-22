@@ -30,8 +30,13 @@ export default function CreateAccount() {
   return (
     <main className="min-h-screen bg-bg flex items-center justify-center px-4 pt-14">
       <div className="w-full max-w-sm">
-        <div className="text-center mb-7">
-          <img src="/church-logo.png" alt="CAC Emancipation Center" className="w-12 h-12 object-contain mx-auto mb-3" />
+
+        {/* Logo */}
+        <div className="flex flex-col items-center mb-7">
+          <div className="w-10 h-10 relative flex items-center justify-center mb-3">
+            <div className="absolute w-1.5 h-9 bg-gold rounded-sm" />
+            <div className="absolute w-6 h-1.5 bg-gold rounded-sm -translate-y-1.5" />
+          </div>
           <h1 className="text-xl font-bold text-white">Create Your Account</h1>
           <p className="text-muted text-xs mt-1">Join for orders, appointments and more</p>
         </div>
@@ -44,26 +49,34 @@ export default function CreateAccount() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-muted mb-1.5">Full Name</label>
-              <input type="text" required className="input-field" placeholder="Your full name"
-                value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <input
+                type="text" required className="input-field" placeholder="Your full name"
+                value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-muted mb-1.5">Email Address</label>
-              <input type="email" required className="input-field" placeholder="you@example.com"
-                value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+              <input
+                type="email" required className="input-field" placeholder="you@example.com"
+                value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-muted mb-1.5">Password</label>
-              <input type="password" required className="input-field" placeholder="At least 6 characters"
-                value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+              <input
+                type="password" required className="input-field" placeholder="At least 6 characters"
+                value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-muted mb-1.5">Confirm Password</label>
-              <input type="password" required className="input-field" placeholder="Repeat your password"
-                value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
+              <input
+                type="password" required className="input-field" placeholder="Repeat your password"
+                value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+              />
             </div>
             <button type="submit" disabled={loading} className="btn-gold w-full text-center disabled:opacity-60 disabled:cursor-not-allowed">
-              {loading ? 'Creating account...' : 'Sign Up'}
+              {loading ? 'Creating account…' : 'Sign Up'}
             </button>
           </form>
 

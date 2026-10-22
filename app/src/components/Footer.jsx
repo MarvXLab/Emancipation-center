@@ -51,12 +51,10 @@ export default function Footer() {
         {/* Brand */}
         <div className="md:col-span-1">
           <div className="flex items-center gap-3 mb-4">
-            <img
-              src="/church-logo.png"
-              alt="CAC Emancipation Center"
-              className="w-10 h-10 object-contain"
-              onError={(e) => { e.currentTarget.style.display = 'none' }}
-            />
+            <div className="w-10 h-10 relative flex items-center justify-center flex-shrink-0">
+              <div className="absolute w-2 h-9 bg-gold rounded-sm" />
+              <div className="absolute w-6 h-2 bg-gold rounded-sm -translate-y-1.5" />
+            </div>
             <div>
               <p className="text-white font-bold text-sm leading-tight">CAC Emancipation</p>
               <p className="text-gold text-xs font-medium">Center</p>
