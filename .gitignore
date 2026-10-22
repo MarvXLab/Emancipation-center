@@ -2,5 +2,9 @@ node_modules/
 app/node_modules/
 server/node_modules/
 app/dist/
-.env
+app/.env
+app/.env.local
+server/.env
+server/.env.local
 *.local
+.DS_Store

@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken'
 
-const SECRET = process.env.JWT_SECRET || 'cac_emancipation_secret_2025'
+const SECRET = process.env.JWT_SECRET
+if (!SECRET) throw new Error('JWT_SECRET environment variable is not set')
 
 export function authenticate(req, res, next) {
   const token = req.headers.authorization?.split(' ')[1]
