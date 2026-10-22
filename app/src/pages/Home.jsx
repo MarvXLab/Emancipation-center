@@ -46,7 +46,7 @@ export default function Home() {
     <main className="overflow-hidden bg-white">
 
       {/* ── Hero ── */}
-      <section className="relative min-h-screen flex items-center">
+      <section className="relative flex items-center" style={{ minHeight: 'clamp(520px, 80vh, 100vh)' }}>
         {/* Base dark bg */}
         <div className="absolute inset-0 bg-[#0B0C1A]" />
 
@@ -66,7 +66,7 @@ export default function Home() {
         <div className="absolute inset-0 hidden lg:block" style={{ background: 'linear-gradient(to right, #0B0C1A 40%, #0B0C1Acc 65%, #0B0C1A55 85%, transparent 100%)' }} />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, #0B0C1A 0%, transparent 40%)' }} />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12 lg:pt-24 lg:pb-20 w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           {/* Left: text */}
           <div>
             <ScrollReveal animation="fade-in">
