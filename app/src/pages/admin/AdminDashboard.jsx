@@ -24,18 +24,18 @@ export default function AdminDashboard() {
   ]
 
   return (
-    <main className="pt-16 min-h-screen">
-      <section className="py-16 px-4">
+    <main className="pt-14 min-h-screen bg-bg">
+      <section className="py-10 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-10">
-            <span className="text-gold text-sm font-semibold tracking-widest uppercase">Admin Panel</span>
-            <h1 className="text-3xl font-bold text-white mt-2">Dashboard</h1>
-            <p className="text-muted mt-1">Welcome back, {user?.name}</p>
+          <div className="mb-8">
+            <span className="tag">Admin Panel</span>
+            <h1 className="text-3xl font-bold text-white mt-3">Dashboard</h1>
+            <p className="text-muted text-sm mt-1">Welcome back, {user?.name}</p>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
             {cards.map((card) => (
-              <Link key={card.label} to={card.to} className="card hover:border-gold/40 transition-all duration-300 group">
+              <Link key={card.label} to={card.to} className="card-hover group">
                 <p className="text-muted text-sm mb-2">{card.label}</p>
                 <p className={`text-4xl font-extrabold ${card.color}`}>{card.value}</p>
                 <p className="text-muted text-xs mt-3 group-hover:text-gold transition-colors">View all &rarr;</p>
@@ -47,12 +47,12 @@ export default function AdminDashboard() {
             <div className="card">
               <h2 className="text-white font-semibold mb-5">Quick Actions</h2>
               <div className="space-y-3">
-                <Link to="/admin/books" className="flex items-center justify-between p-4 bg-bg rounded-xl border border-border hover:border-gold/40 transition-all duration-200 group">
-                  <span className="text-white font-medium">Manage Books</span>
+                <Link to="/admin/books" className="flex items-center justify-between p-4 bg-card-2 rounded-xl border border-border hover:border-gold/40 transition-all duration-200 group">
+                  <span className="text-white text-sm font-medium">Manage Books</span>
                   <span className="text-muted group-hover:text-gold transition-colors">&rarr;</span>
                 </Link>
-                <Link to="/admin/appointments" className="flex items-center justify-between p-4 bg-bg rounded-xl border border-border hover:border-gold/40 transition-all duration-200 group">
-                  <span className="text-white font-medium">Manage Appointments</span>
+                <Link to="/admin/appointments" className="flex items-center justify-between p-4 bg-card-2 rounded-xl border border-border hover:border-gold/40 transition-all duration-200 group">
+                  <span className="text-white text-sm font-medium">Manage Appointments</span>
                   <span className="text-muted group-hover:text-gold transition-colors">&rarr;</span>
                 </Link>
               </div>

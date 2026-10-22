@@ -39,10 +39,10 @@ export default function AdminAppointments() {
   const filtered = appointments.filter((a) => filter === 'all' || a.status === filter)
 
   return (
-    <main className="pt-16 min-h-screen">
+    <main className="pt-14 min-h-screen bg-bg">
       <section className="py-16 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-10">
+          <div className="mb-8">
             <span className="text-gold text-sm font-semibold tracking-widest uppercase">Admin</span>
             <h1 className="text-3xl font-bold text-white mt-1">Manage Appointments</h1>
           </div>

@@ -70,10 +70,10 @@ export default function AdminBooks() {
   }
 
   return (
-    <main className="pt-16 min-h-screen">
+    <main className="pt-14 min-h-screen bg-bg">
       <section className="py-16 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-10">
+          <div className="flex items-center justify-between mb-8">
             <div>
               <span className="text-gold text-sm font-semibold tracking-widest uppercase">Admin</span>
               <h1 className="text-3xl font-bold text-white mt-1">Manage Books</h1>
@@ -90,7 +90,7 @@ export default function AdminBooks() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-border">
+                    <tr className="border-b border-border bg-card-2">
                       <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Title</th>
                       <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Author</th>
                       <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Category</th>
@@ -100,7 +100,7 @@ export default function AdminBooks() {
                   </thead>
                   <tbody>
                     {books.map((book) => (
-                      <tr key={book.id} className="border-b border-border last:border-0 hover:bg-bg/50 transition-colors">
+                      <tr key={book.id} className="border-b border-border last:border-0 hover:bg-card-2 transition-colors">
                         <td className="px-6 py-4 text-white font-medium text-sm">{book.title}</td>
                         <td className="px-6 py-4 text-muted text-sm">{book.author}</td>
                         <td className="px-6 py-4">
