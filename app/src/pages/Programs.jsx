@@ -1,67 +1,93 @@
-import { useState } from 'react'
+import { useRef, useEffect } from 'react'
 import ScrollReveal from '../components/ScrollReveal'
 
-const PROGRAMS = [
+const WEEKLY = [
   {
-    id: 1,
-    title: 'Annual Convention 2025',
-    category: 'Convention',
-    date: '2025-01-10',
-    endDate: '2025-01-12',
-    time: '9:00 AM',
-    location: 'CAC Emancipation Center Main Auditorium',
-    desc: 'A three-day convention of worship, teaching and fellowship. Featuring guest ministers from across the nation. Come expecting a move of God.',
-    featured: true,
+    day: 'Monday',
+    short: 'MON',
+    dayIndex: 1,
+    programs: [
+      {
+        title: 'Bible Study',
+        time: '6:00 PM',
+        endTime: '8:00 PM',
+        desc: 'An in-depth study of the scriptures to deepen your understanding of God\'s word and strengthen your faith walk.',
+        location: 'Main Auditorium',
+        leader: 'Pastor Emmanuel',
+      },
+    ],
   },
   {
-    id: 2,
-    title: 'Youth Summit 2025',
-    category: 'Youth',
-    date: '2025-01-24',
-    time: '10:00 AM',
-    location: 'Youth Hall',
-    desc: 'Empowering the next generation with purpose, vision and the word of God. A full-day event for young people aged 13 to 35.',
-    featured: true,
+    day: 'Tuesday',
+    short: 'TUE',
+    dayIndex: 2,
+    programs: [
+      {
+        title: 'Deliverance Program',
+        time: '8:00 AM',
+        endTime: '12:00 PM',
+        desc: 'A powerful time of prayer, deliverance and spiritual breakthrough. Come expecting a move of God in your life.',
+        location: 'Main Auditorium',
+        leader: 'Pastor Emmanuel',
+      },
+    ],
   },
   {
-    id: 3,
-    title: 'Marriage Enrichment Seminar',
-    category: 'Family',
-    date: '2025-02-07',
-    time: '9:00 AM',
-    location: 'Conference Room A',
-    desc: 'Building stronger homes through godly principles. Open to married couples and those preparing for marriage.',
-    featured: false,
+    day: 'Wednesday',
+    short: 'WED',
+    dayIndex: 3,
+    programs: [],
   },
   {
-    id: 4,
-    title: 'Women of Virtue Conference',
-    category: 'Women',
-    date: '2025-02-21',
-    time: '10:00 AM',
-    location: 'Main Auditorium',
-    desc: 'A gathering of women to celebrate, encourage and equip one another in faith and purpose.',
-    featured: false,
+    day: 'Thursday',
+    short: 'THU',
+    dayIndex: 4,
+    programs: [
+      {
+        title: 'Women Prayer Meeting',
+        time: '6:00 PM',
+        endTime: '7:30 PM',
+        desc: 'A dedicated prayer gathering for the women of CAC Emancipation Center. A time of intercession, fellowship and encouragement.',
+        location: 'Prayer Hall',
+        leader: 'Women\'s Ministry',
+      },
+    ],
   },
   {
-    id: 5,
-    title: 'Men of Valour Retreat',
-    category: 'Men',
-    date: '2025-03-08',
-    time: '8:00 AM',
-    location: 'Retreat Centre',
-    desc: 'A weekend retreat for men to reconnect with God, strengthen their faith and build brotherhood.',
-    featured: false,
+    day: 'Friday',
+    short: 'FRI',
+    dayIndex: 5,
+    programs: [
+      {
+        title: 'Night Vigil',
+        time: '11:30 PM',
+        endTime: '3:00 AM',
+        desc: 'An all-night prayer and worship session. Come tarry before the Lord and experience His presence in a powerful way.',
+        location: 'Main Auditorium',
+        leader: 'Prayer Team',
+      },
+    ],
   },
   {
-    id: 6,
-    title: 'Easter Celebration Service',
-    category: 'Special Service',
-    date: '2025-04-20',
-    time: '8:00 AM',
-    location: 'Main Auditorium',
-    desc: 'Join us as we celebrate the resurrection of our Lord Jesus Christ with special worship and ministration.',
-    featured: false,
+    day: 'Saturday',
+    short: 'SAT',
+    dayIndex: 6,
+    programs: [],
+  },
+  {
+    day: 'Sunday',
+    short: 'SUN',
+    dayIndex: 0,
+    programs: [
+      {
+        title: 'Sunday Service',
+        time: '8:00 AM',
+        endTime: '12:00 PM',
+        desc: 'Our main weekly worship service. Come and experience spirit-filled praise, powerful preaching and the presence of God.',
+        location: 'Main Auditorium',
+        leader: 'Pastor Emmanuel',
+      },
+    ],
   },
 ]
 
@@ -86,143 +112,259 @@ const ANNOUNCEMENTS = [
   },
 ]
 
-const CATEGORIES = ['All', 'Convention', 'Youth', 'Family', 'Women', 'Men', 'Special Service']
+const UPCOMING = [
+  {
+    id: 1,
+    title: 'Annual Convention 2025',
+    date: '2025-01-10',
+    endDate: '2025-01-12',
+    time: '9:00 AM',
+    location: 'Main Auditorium',
+    desc: 'A three-day convention of worship, teaching and fellowship.',
+    featured: true,
+  },
+  {
+    id: 2,
+    title: 'Youth Summit 2025',
+    date: '2025-01-24',
+    time: '10:00 AM',
+    location: 'Youth Hall',
+    desc: 'Empowering the next generation with purpose and vision.',
+    featured: true,
+  },
+  {
+    id: 3,
+    title: 'Marriage Enrichment Seminar',
+    date: '2025-02-07',
+    time: '9:00 AM',
+    location: 'Conference Room A',
+    desc: 'Building stronger homes through godly principles.',
+    featured: false,
+  },
+  {
+    id: 4,
+    title: 'Women of Virtue Conference',
+    date: '2025-02-21',
+    time: '10:00 AM',
+    location: 'Main Auditorium',
+    desc: 'A gathering of women to celebrate, encourage and equip one another.',
+    featured: false,
+  },
+]
 
-function formatDate(dateStr, endDateStr) {
+function formatUpcomingDate(dateStr, endDateStr) {
   const date = new Date(dateStr)
-  const opts = { month: 'long', day: 'numeric', year: 'numeric' }
   if (endDateStr) {
     const end = new Date(endDateStr)
-    return `${date.toLocaleDateString('en-NG', { month: 'long', day: 'numeric' })} - ${end.toLocaleDateString('en-NG', opts)}`
+    return `${date.toLocaleDateString('en-NG', { month: 'short', day: 'numeric' })} - ${end.toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' })}`
   }
-  return date.toLocaleDateString('en-NG', opts)
-}
-
-function getDay(dateStr) {
-  return new Date(dateStr).getDate()
-}
-
-function getMonth(dateStr) {
-  return new Date(dateStr).toLocaleDateString('en-NG', { month: 'short' }).toUpperCase()
+  return date.toLocaleDateString('en-NG', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
 }
 
 export default function Programs() {
-  const [category, setCategory] = useState('All')
+  const todayIndex = new Date().getDay()
+  const scrollRef = useRef(null)
+  const todayRef = useRef(null)
 
-  const filtered = PROGRAMS.filter((p) => category === 'All' || p.category === category)
-  const featured = filtered.filter((p) => p.featured)
-  const regular = filtered.filter((p) => !p.featured)
+  useEffect(() => {
+    if (todayRef.current && scrollRef.current) {
+      const container = scrollRef.current
+      const card = todayRef.current
+      const offset = card.offsetLeft - container.offsetWidth / 2 + card.offsetWidth / 2
+      container.scrollTo({ left: offset, behavior: 'smooth' })
+    }
+  }, [])
 
   return (
-    <main className="pt-16 min-h-screen">
-      <section className="py-16 px-4">
-        <div className="max-w-7xl mx-auto">
-          <ScrollReveal animation="fade-up" className="text-center mb-12">
-            <span className="text-gold text-sm font-semibold tracking-widest uppercase">Stay Connected</span>
-            <h1 className="section-title mt-3">Programs & Announcements</h1>
-            <div className="gold-line mx-auto" />
-            <p className="text-muted mt-4 max-w-xl mx-auto">
+    <main className="pt-16 min-h-screen bg-white overflow-hidden">
+
+      {/* Hero */}
+      <section className="relative py-20 px-4 bg-dark overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-20"
+          style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=1200&q=80)' }}
+        />
+        <div className="relative z-10 max-w-7xl mx-auto text-center">
+          <ScrollReveal animation="fade-up">
+            <span className="tag border border-gold/40 bg-transparent text-gold-light">Stay Connected</span>
+            <h1 className="text-4xl md:text-5xl font-extrabold text-white mt-4">Programs & Announcements</h1>
+            <div className="w-16 h-1 bg-gold rounded-full mx-auto mt-4" />
+            <p className="text-white/70 mt-4 max-w-xl mx-auto">
               Stay up to date with everything happening at CAC Emancipation Center.
             </p>
           </ScrollReveal>
+        </div>
+      </section>
 
-          <div className="flex gap-2 flex-wrap justify-center mb-10">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setCategory(cat)}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-200 ${
-                  category === cat
-                    ? 'bg-gold text-bg'
-                    : 'border border-border text-muted hover:border-gold/50 hover:text-white'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          {featured.length > 0 && (
-            <div className="mb-12">
-              <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-5">Featured Events</p>
-              <div className="grid md:grid-cols-2 gap-6">
-                {featured.map((program, i) => (
-                  <ScrollReveal key={program.id} animation="fade-up" delay={i * 100}>
-                    <div className="card border-gold/20 hover:border-gold/50 transition-all duration-300 h-full">
-                      <div className="flex items-start gap-5">
-                        <div className="flex-shrink-0 w-16 h-16 bg-gold/10 border border-gold/30 rounded-xl flex flex-col items-center justify-center">
-                          <span className="text-gold text-xs font-bold">{getMonth(program.date)}</span>
-                          <span className="text-white text-2xl font-extrabold leading-none">{getDay(program.date)}</span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className="text-xs text-gold bg-gold/10 px-2 py-0.5 rounded-full">{program.category}</span>
-                            <span className="text-xs bg-gold text-bg px-2 py-0.5 rounded-full font-semibold">Featured</span>
-                          </div>
-                          <h3 className="text-white font-bold text-lg leading-tight">{program.title}</h3>
-                          <p className="text-muted text-sm mt-1">{formatDate(program.date, program.endDate)} &bull; {program.time}</p>
-                          <p className="text-muted text-xs mt-1">{program.location}</p>
-                          <p className="text-muted text-sm mt-3 leading-relaxed">{program.desc}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </ScrollReveal>
-                ))}
+      {/* Weekly Schedule */}
+      <section className="py-16 px-4 bg-bg-soft">
+        <div className="max-w-7xl mx-auto">
+          <ScrollReveal animation="fade-up" className="mb-10">
+            <div className="flex items-end justify-between flex-wrap gap-4">
+              <div>
+                <span className="tag">Every Week</span>
+                <h2 className="section-title mt-3">Weekly Schedule</h2>
+                <div className="gold-line" />
               </div>
+              <p className="text-muted text-sm">
+                Today is{' '}
+                <span className="text-gold font-semibold">
+                  {new Date().toLocaleDateString('en-NG', { weekday: 'long', month: 'long', day: 'numeric' })}
+                </span>
+              </p>
             </div>
-          )}
+          </ScrollReveal>
 
-          {regular.length > 0 && (
-            <div className="mb-16">
-              <p className="text-muted text-xs font-semibold tracking-widest uppercase mb-5">Upcoming Programs</p>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {regular.map((program, i) => (
-                  <ScrollReveal key={program.id} animation="fade-up" delay={i * 80}>
-                    <div className="card hover:border-gold/40 transition-all duration-300 h-full flex flex-col">
-                      <div className="flex items-center gap-4 mb-4">
-                        <div className="flex-shrink-0 w-12 h-12 bg-gold/10 border border-gold/20 rounded-xl flex flex-col items-center justify-center">
-                          <span className="text-gold text-xs font-bold leading-none">{getMonth(program.date)}</span>
-                          <span className="text-white text-lg font-extrabold leading-none">{getDay(program.date)}</span>
-                        </div>
-                        <span className="text-xs text-gold bg-gold/10 px-2 py-0.5 rounded-full">{program.category}</span>
-                      </div>
-                      <h3 className="text-white font-semibold mb-1">{program.title}</h3>
-                      <p className="text-muted text-xs mb-2">{program.time} &bull; {program.location}</p>
-                      <p className="text-muted text-sm leading-relaxed flex-1">{program.desc}</p>
-                    </div>
-                  </ScrollReveal>
-                ))}
-              </div>
-            </div>
-          )}
+          <div
+            ref={scrollRef}
+            className="flex gap-4 overflow-x-auto pb-4 scroll-smooth"
+            style={{ scrollbarWidth: 'thin', scrollbarColor: '#C9A84C #F3F0EA' }}
+          >
+            {WEEKLY.map((item) => {
+              const isToday = item.dayIndex === todayIndex
+              const hasProgram = item.programs.length > 0
 
-          <div>
-            <ScrollReveal animation="fade-up">
-              <div className="flex items-center gap-4 mb-6">
-                <p className="text-white font-semibold text-lg">Announcements</p>
-                <div className="flex-1 h-px bg-border" />
-              </div>
-            </ScrollReveal>
-            <div className="space-y-4">
-              {ANNOUNCEMENTS.map((ann, i) => (
-                <ScrollReveal key={ann.id} animation="fade-up" delay={i * 80}>
-                  <div className="card hover:border-gold/30 transition-all duration-300">
-                    <div className="flex items-start justify-between gap-4">
+              return (
+                <div
+                  key={item.day}
+                  ref={isToday ? todayRef : null}
+                  className={`flex-shrink-0 rounded-2xl border-2 transition-all duration-300 overflow-hidden ${
+                    isToday
+                      ? 'border-gold shadow-xl shadow-gold/20 w-72'
+                      : 'border-border hover:border-gold/40 w-56 opacity-80 hover:opacity-100'
+                  }`}
+                  style={{ minHeight: '280px' }}
+                >
+                  {/* Day header */}
+                  <div className={`px-5 py-4 ${isToday ? 'bg-gold' : 'bg-white border-b border-border'}`}>
+                    <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-white font-semibold">{ann.title}</h3>
-                        <p className="text-muted text-sm mt-2 leading-relaxed">{ann.body}</p>
+                        <p className={`text-xs font-bold tracking-widest uppercase ${isToday ? 'text-white/80' : 'text-muted'}`}>
+                          {item.short}
+                        </p>
+                        <p className={`text-xl font-extrabold leading-tight ${isToday ? 'text-white' : 'text-dark'}`}>
+                          {item.day}
+                        </p>
                       </div>
-                      <span className="text-muted text-xs whitespace-nowrap flex-shrink-0">
-                        {new Date(ann.date).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' })}
-                      </span>
+                      {isToday && (
+                        <span className="bg-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+                          Today
+                        </span>
+                      )}
                     </div>
                   </div>
-                </ScrollReveal>
-              ))}
-            </div>
+
+                  {/* Programs */}
+                  <div className={`p-5 flex flex-col gap-4 h-full ${isToday ? 'bg-white' : 'bg-white'}`}>
+                    {hasProgram ? (
+                      item.programs.map((prog, i) => (
+                        <div key={i} className={`rounded-xl p-4 border ${isToday ? 'border-gold/30 bg-gold/5' : 'border-border bg-bg-soft'}`}>
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className={`w-2 h-2 rounded-full flex-shrink-0 ${isToday ? 'bg-gold' : 'bg-muted'}`} />
+                            <p className={`font-bold text-sm leading-tight ${isToday ? 'text-dark' : 'text-dark'}`}>
+                              {prog.title}
+                            </p>
+                          </div>
+                          <p className={`text-xs font-semibold mb-1 ${isToday ? 'text-gold' : 'text-gold'}`}>
+                            {prog.time} - {prog.endTime}
+                          </p>
+                          <p className="text-muted text-xs leading-relaxed mb-2">{prog.desc}</p>
+                          <div className="flex flex-col gap-1 pt-2 border-t border-border">
+                            <p className="text-xs text-muted">
+                              <span className="font-medium text-dark">Location:</span> {prog.location}
+                            </p>
+                            <p className="text-xs text-muted">
+                              <span className="font-medium text-dark">Led by:</span> {prog.leader}
+                            </p>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="flex-1 flex items-center justify-center py-8">
+                        <p className="text-muted text-sm text-center">No scheduled program</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          <p className="text-muted text-xs text-center mt-4">Scroll horizontally to see all days of the week</p>
+        </div>
+      </section>
+
+      {/* Upcoming Events */}
+      <section className="py-16 px-4 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <ScrollReveal animation="fade-up" className="mb-10">
+            <span className="tag">Coming Up</span>
+            <h2 className="section-title mt-3">Upcoming Events</h2>
+            <div className="gold-line" />
+          </ScrollReveal>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {UPCOMING.map((event, i) => (
+              <ScrollReveal key={event.id} animation="fade-up" delay={i * 80}>
+                <div className={`card-hover h-full ${event.featured ? 'border-gold/30' : ''}`}>
+                  <div className="flex items-start gap-5">
+                    <div className={`flex-shrink-0 w-16 h-16 rounded-xl flex flex-col items-center justify-center ${event.featured ? 'bg-gold' : 'bg-bg-soft border border-border'}`}>
+                      <span className={`text-xs font-bold leading-none ${event.featured ? 'text-white/80' : 'text-muted'}`}>
+                        {new Date(event.date).toLocaleDateString('en-NG', { month: 'short' }).toUpperCase()}
+                      </span>
+                      <span className={`text-2xl font-extrabold leading-none ${event.featured ? 'text-white' : 'text-dark'}`}>
+                        {new Date(event.date).getDate()}
+                      </span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      {event.featured && (
+                        <span className="text-xs bg-gold text-white px-2 py-0.5 rounded-full font-semibold mb-2 inline-block">Featured</span>
+                      )}
+                      <h3 className="text-dark font-bold text-lg leading-tight">{event.title}</h3>
+                      <p className="text-gold text-sm font-medium mt-1">{formatUpcomingDate(event.date, event.endDate)}</p>
+                      <p className="text-muted text-xs mt-0.5">{event.time} &bull; {event.location}</p>
+                      <p className="text-muted text-sm mt-3 leading-relaxed">{event.desc}</p>
+                    </div>
+                  </div>
+                </div>
+              </ScrollReveal>
+            ))}
           </div>
         </div>
       </section>
+
+      {/* Announcements */}
+      <section className="py-16 px-4 bg-bg-soft">
+        <div className="max-w-7xl mx-auto">
+          <ScrollReveal animation="fade-up" className="mb-10">
+            <span className="tag">Notice Board</span>
+            <h2 className="section-title mt-3">Announcements</h2>
+            <div className="gold-line" />
+          </ScrollReveal>
+
+          <div className="space-y-4 max-w-3xl">
+            {ANNOUNCEMENTS.map((ann, i) => (
+              <ScrollReveal key={ann.id} animation="fade-up" delay={i * 80}>
+                <div className="card-hover">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-4">
+                      <div className="flex-shrink-0 w-1 h-full min-h-12 bg-gold rounded-full" />
+                      <div>
+                        <h3 className="text-dark font-bold">{ann.title}</h3>
+                        <p className="text-muted text-sm mt-2 leading-relaxed">{ann.body}</p>
+                      </div>
+                    </div>
+                    <span className="text-muted text-xs whitespace-nowrap flex-shrink-0 bg-bg-soft px-2 py-1 rounded-lg border border-border">
+                      {new Date(ann.date).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' })}
+                    </span>
+                  </div>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
     </main>
   )
 }
