@@ -1,6 +1,11 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import axios from 'axios'
 
+// In production VITE_API_URL = https://your-server.onrender.com
+// In dev it falls back to '' so Vite proxy handles /api/* → localhost:5000
+const API = import.meta.env.VITE_API_URL || ''
+axios.defaults.baseURL = API
+
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {

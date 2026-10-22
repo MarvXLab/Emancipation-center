@@ -298,11 +298,11 @@ export default function Home() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
-                  <div className="p-4">
-                    <h3 className="text-gray-900 font-semibold text-sm leading-tight mb-1">{b.title}</h3>
-                    <div className="flex items-center justify-between mt-2">
+                  <div className="p-3">
+                    <h3 className="text-gray-900 font-semibold text-xs leading-tight mb-2">{b.title}</h3>
+                    <div className="flex flex-col gap-1.5">
                       <span className="text-gold font-bold text-sm">{b.price}</span>
-                      <Link to="/books" className="text-xs btn-gold py-1.5 px-3">Order Now</Link>
+                      <Link to="/books" className="w-full text-center bg-gold text-bg text-[11px] font-semibold py-1.5 rounded-lg hover:bg-gold-dark transition-colors">Order Now</Link>
                     </div>
                   </div>
                 </div>

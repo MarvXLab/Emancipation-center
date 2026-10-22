@@ -115,13 +115,13 @@ export default function Books() {
                       </div>
                     )}
                   </div>
-                  <div className="p-4 flex flex-col flex-1">
-                    <span className="text-xs text-gold bg-gold/10 px-2 py-0.5 rounded-full w-fit mb-2">{book.category}</span>
-                    <h3 className="text-gray-900 font-semibold text-sm leading-tight mb-1 flex-1">{book.title}</h3>
-                    <p className="text-gray-500 text-xs mb-3">{book.author}</p>
-                    <div className="flex items-center justify-between mt-auto">
+                  <div className="p-3 flex flex-col flex-1">
+                    <span className="text-[10px] text-gold bg-gold/10 px-2 py-0.5 rounded-full w-fit mb-1.5">{book.category}</span>
+                    <h3 className="text-gray-900 font-semibold text-xs leading-tight mb-1 flex-1">{book.title}</h3>
+                    <p className="text-gray-400 text-[10px] mb-2">{book.author}</p>
+                    <div className="flex flex-col gap-1.5 mt-auto">
                       <span className="text-gold font-bold text-sm">&#8358;{Number(book.price).toLocaleString()}</span>
-                      <button onClick={() => addToCart(book)} className="btn-gold py-1.5 px-3 text-xs">Add to Cart</button>
+                      <button onClick={() => addToCart(book)} className="w-full text-center bg-gold text-bg text-[11px] font-semibold py-1.5 rounded-lg hover:bg-gold-dark transition-colors">Add to Cart</button>
                     </div>
                   </div>
                 </div>
