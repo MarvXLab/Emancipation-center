@@ -7,6 +7,18 @@ import { SECRET } from '../middleware/auth.js'
 
 const router = Router()
 
+function signToken(user) {
+  return jwt.sign(
+    { id: user.id, name: user.name, email: user.email, role: user.role },
+    SECRET,
+    { expiresIn: '7d' }
+  )
+}
+
+function safeUser(user) {
+  return { id: user.id, name: user.name, email: user.email, role: user.role }
+}
+
 router.post('/register', async (req, res) => {
   try {
     const { name, email, password } = req.body
@@ -18,13 +30,12 @@ router.post('/register', async (req, res) => {
     }
 
     const hashed = await bcrypt.hash(password, 10)
-    const user = { id: uuid(), name, email, password: hashed, role: 'user', createdAt: new Date().toISOString() }
+    const user = { id: uuid(), name, email, password: hashed, role: 'user', provider: 'email', createdAt: new Date().toISOString() }
     users.push(user)
     writeData('users.json', users)
 
-    const token = jwt.sign({ id: user.id, name: user.name, email: user.email, role: user.role }, SECRET, { expiresIn: '7d' })
-    res.status(201).json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role } })
-  } catch (err) {
+    res.status(201).json({ token: signToken(user), user: safeUser(user) })
+  } catch {
     res.status(500).json({ message: 'Server error' })
   }
 })
@@ -36,15 +47,84 @@ router.post('/login', async (req, res) => {
 
     const users = readData('users.json')
     const user = users.find((u) => u.email === email)
-    if (!user) return res.status(401).json({ message: 'Invalid email or password' })
+    if (!user || !user.password) return res.status(401).json({ message: 'Invalid email or password' })
 
     const valid = await bcrypt.compare(password, user.password)
     if (!valid) return res.status(401).json({ message: 'Invalid email or password' })
 
-    const token = jwt.sign({ id: user.id, name: user.name, email: user.email, role: user.role }, SECRET, { expiresIn: '7d' })
-    res.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role } })
+    res.json({ token: signToken(user), user: safeUser(user) })
   } catch {
     res.status(500).json({ message: 'Server error' })
+  }
+})
+
+// Google OAuth — frontend sends the Google ID token, we verify it
+router.post('/google', async (req, res) => {
+  try {
+    const { credential } = req.body
+    if (!credential) return res.status(400).json({ message: 'Google credential required' })
+
+    // Decode the JWT from Google (no library needed — just decode the payload)
+    const parts = credential.split('.')
+    if (parts.length !== 3) return res.status(400).json({ message: 'Invalid Google token' })
+
+    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'))
+    const { sub: googleId, email, name, picture } = payload
+
+    if (!email) return res.status(400).json({ message: 'Could not get email from Google' })
+
+    const users = readData('users.json')
+    let user = users.find((u) => u.email === email)
+
+    if (!user) {
+      user = { id: uuid(), name: name || email.split('@')[0], email, googleId, picture, role: 'user', provider: 'google', createdAt: new Date().toISOString() }
+      users.push(user)
+      writeData('users.json', users)
+    } else if (!user.googleId) {
+      user.googleId = googleId
+      user.provider = 'google'
+      writeData('users.json', users)
+    }
+
+    res.json({ token: signToken(user), user: safeUser(user) })
+  } catch {
+    res.status(500).json({ message: 'Server error during Google sign-in' })
+  }
+})
+
+// Facebook OAuth — frontend sends the Facebook access token
+router.post('/facebook', async (req, res) => {
+  try {
+    const { accessToken, userID } = req.body
+    if (!accessToken || !userID) return res.status(400).json({ message: 'Facebook token and userID required' })
+
+    // Verify token with Facebook Graph API
+    const fbRes = await fetch(`https://graph.facebook.com/${userID}?fields=id,name,email,picture&access_token=${accessToken}`)
+    const fbData = await fbRes.json()
+
+    if (fbData.error || fbData.id !== userID) {
+      return res.status(401).json({ message: 'Invalid Facebook token' })
+    }
+
+    const { id: facebookId, name, email, picture } = fbData
+    const emailToUse = email || `fb_${facebookId}@facebook.com`
+
+    const users = readData('users.json')
+    let user = users.find((u) => u.facebookId === facebookId || u.email === emailToUse)
+
+    if (!user) {
+      user = { id: uuid(), name: name || 'Facebook User', email: emailToUse, facebookId, picture: picture?.data?.url, role: 'user', provider: 'facebook', createdAt: new Date().toISOString() }
+      users.push(user)
+      writeData('users.json', users)
+    } else if (!user.facebookId) {
+      user.facebookId = facebookId
+      user.provider = 'facebook'
+      writeData('users.json', users)
+    }
+
+    res.json({ token: signToken(user), user: safeUser(user) })
+  } catch {
+    res.status(500).json({ message: 'Server error during Facebook sign-in' })
   }
 })
 

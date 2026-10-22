@@ -56,38 +56,30 @@ export default function Books() {
   const cartCount = cart.reduce((sum, i) => sum + i.qty, 0)
 
   return (
-    <main className="pt-14 min-h-screen bg-bg">
+    <main className="pt-14 min-h-screen bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
         {/* Header */}
         <ScrollReveal animation="fade-up" className="mb-8">
-          <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Resources</p>
-          <div className="flex items-end justify-between gap-4 flex-wrap">
-            <h1 className="text-3xl font-bold text-white">Books &amp; Store</h1>
-            <button onClick={() => setCartOpen(true)} className="relative btn-outline flex items-center gap-2">
-              Cart
-              {cartCount > 0 && (
-                <span className="bg-gold text-bg text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{cartCount}</span>
-              )}
-            </button>
+          <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100">
+            <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Resources</p>
+            <div className="flex items-end justify-between gap-4 flex-wrap">
+              <h1 className="text-3xl font-bold text-gray-900">Books &amp; Store</h1>
+              <button onClick={() => setCartOpen(true)} className="relative btn-outline flex items-center gap-2">
+                Cart
+                {cartCount > 0 && (
+                  <span className="bg-gold text-bg text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">{cartCount}</span>
+                )}
+              </button>
+            </div>
+            <p className="text-gray-500 text-sm mt-2">Get life-changing books from our ministry store.</p>
           </div>
-          <p className="text-muted text-sm mt-2">Get life-changing books from our ministry store.</p>
         </ScrollReveal>
 
         {/* Search + Filter */}
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
-          <input
-            type="text"
-            placeholder="Search books or authors..."
-            className="input-field flex-1"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <select
-            className="input-field sm:w-48"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
+          <input type="text" placeholder="Search books or authors..." className="input-field flex-1" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <select className="input-field sm:w-48" value={category} onChange={(e) => setCategory(e.target.value)}>
             {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
@@ -95,13 +87,10 @@ export default function Books() {
         {/* Category pills */}
         <div className="flex gap-2 flex-wrap mb-8">
           {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setCategory(cat)}
+            <button key={cat} onClick={() => setCategory(cat)}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
-                category === cat ? 'bg-gold text-bg' : 'border border-border text-muted hover:border-gold/50 hover:text-white'
-              }`}
-            >
+                category === cat ? 'bg-gold text-bg' : 'border border-gray-200 text-gray-500 hover:border-gold/50 hover:text-gray-900'
+              }`}>
               {cat}
             </button>
           ))}
@@ -116,8 +105,8 @@ export default function Books() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
             {filtered.map((book, i) => (
               <ScrollReveal key={book.id} animation="fade-up" delay={i * 50}>
-                <div className="card-hover group overflow-hidden p-0 flex flex-col">
-                  <div className="aspect-[3/4] overflow-hidden bg-card-2">
+                <div className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white flex flex-col">
+                  <div className="aspect-[3/4] overflow-hidden bg-gray-100">
                     {book.img ? (
                       <img src={book.img} alt={book.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     ) : (
@@ -128,10 +117,10 @@ export default function Books() {
                   </div>
                   <div className="p-4 flex flex-col flex-1">
                     <span className="text-xs text-gold bg-gold/10 px-2 py-0.5 rounded-full w-fit mb-2">{book.category}</span>
-                    <h3 className="text-white font-semibold text-sm leading-tight mb-1 flex-1">{book.title}</h3>
-                    <p className="text-muted text-xs mb-3">{book.author}</p>
+                    <h3 className="text-gray-900 font-semibold text-sm leading-tight mb-1 flex-1">{book.title}</h3>
+                    <p className="text-gray-500 text-xs mb-3">{book.author}</p>
                     <div className="flex items-center justify-between mt-auto">
-                      <span className="text-gold font-bold text-sm">₦{Number(book.price).toLocaleString()}</span>
+                      <span className="text-gold font-bold text-sm">&#8358;{Number(book.price).toLocaleString()}</span>
                       <button onClick={() => addToCart(book)} className="btn-gold py-1.5 px-3 text-xs">Add to Cart</button>
                     </div>
                   </div>
@@ -142,17 +131,15 @@ export default function Books() {
         )}
 
         {!loading && filtered.length === 0 && (
-          <div className="text-center py-20">
-            <p className="text-muted">No books found.</p>
-          </div>
+          <div className="text-center py-20"><p className="text-gray-400">No books found.</p></div>
         )}
 
         {/* Need Assistance */}
         <ScrollReveal animation="fade-up" className="mt-12">
-          <div className="card border-gold/20 flex flex-col sm:flex-row items-center justify-between gap-4 p-6">
+          <div className="bg-gray-50 rounded-2xl border border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4 p-6">
             <div>
-              <h3 className="text-white font-bold mb-1">Need Assistance?</h3>
-              <p className="text-muted text-sm">Have a question about a book or order?</p>
+              <h3 className="text-gray-900 font-bold mb-1">Need Assistance?</h3>
+              <p className="text-gray-500 text-sm">Have a question about a book or order?</p>
             </div>
             <a href="mailto:info@cacemancipation.org" className="btn-gold whitespace-nowrap">Contact Us</a>
           </div>

@@ -41,21 +41,21 @@ export default function Appointments() {
 
   if (submitted) {
     return (
-      <main className="min-h-screen pt-14 bg-bg flex items-center justify-center px-4">
+      <main className="min-h-screen pt-14 bg-white flex items-center justify-center px-4">
         <ScrollReveal animation="scale-up">
-          <div className="card text-center max-w-sm mx-auto py-10">
+          <div className="bg-gray-50 rounded-2xl border border-gray-100 text-center max-w-sm mx-auto py-10 px-6">
             <div className="w-14 h-14 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-5">
               <svg className="w-7 h-7 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-white text-xl font-bold mb-2">Appointment Booked</h2>
-            <p className="text-muted text-sm mb-1">Your <span className="text-gold">{selectedType?.label}</span> is scheduled for</p>
-            <p className="text-white font-semibold text-sm mb-1">
+            <h2 className="text-gray-900 text-xl font-bold mb-2">Appointment Booked</h2>
+            <p className="text-gray-500 text-sm mb-1">Your <span className="text-gold">{selectedType?.label}</span> is scheduled for</p>
+            <p className="text-gray-900 font-semibold text-sm mb-1">
               {new Date(form.date).toLocaleDateString('en-NG', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
             </p>
             <p className="text-gold font-bold mb-5">{form.time}</p>
-            <p className="text-muted text-xs mb-6">Confirmation sent to <span className="text-gold">{form.email}</span></p>
+            <p className="text-gray-500 text-xs mb-6">Confirmation sent to <span className="text-gold">{form.email}</span></p>
             <button onClick={reset} className="btn-outline">Book Another</button>
           </div>
         </ScrollReveal>
@@ -64,15 +64,17 @@ export default function Appointments() {
   }
 
   return (
-    <main className="pt-14 min-h-screen bg-bg">
+    <main className="pt-14 min-h-screen bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid lg:grid-cols-3 gap-8">
 
         {/* Left: Form */}
         <div className="lg:col-span-2">
           <ScrollReveal animation="fade-up" className="mb-8">
-            <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Schedule a Visit</p>
-            <h1 className="text-3xl font-bold text-white">Book an Appointment</h1>
-            <p className="text-muted text-sm mt-2">Select the type of appointment and choose a convenient time.</p>
+            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100">
+              <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Schedule a Visit</p>
+              <h1 className="text-3xl font-bold text-gray-900">Book an Appointment</h1>
+              <p className="text-gray-500 text-sm mt-2">Select the type of appointment and choose a convenient time.</p>
+            </div>
           </ScrollReveal>
 
           {/* Step indicator */}
@@ -80,12 +82,12 @@ export default function Appointments() {
             {[1, 2, 3].map((s) => (
               <div key={s} className="flex items-center gap-2">
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
-                  step >= s ? 'bg-gold text-bg' : 'bg-card border border-border text-muted'
+                  step >= s ? 'bg-gold text-bg' : 'bg-gray-100 border border-gray-200 text-gray-400'
                 }`}>{s}</div>
-                {s < 3 && <div className={`w-10 h-px transition-all duration-300 ${step > s ? 'bg-gold' : 'bg-border'}`} />}
+                {s < 3 && <div className={`w-10 h-px transition-all duration-300 ${step > s ? 'bg-gold' : 'bg-gray-200'}`} />}
               </div>
             ))}
-            <span className="text-muted text-xs ml-2">
+            <span className="text-gray-400 text-xs ml-2">
               {step === 1 ? 'Select Type' : step === 2 ? 'Choose Date & Time' : 'Your Details'}
             </span>
           </div>
@@ -97,10 +99,10 @@ export default function Appointments() {
                 {TYPES.map((type) => (
                   <button key={type.id} onClick={() => { setForm({ ...form, type: type.id }); setStep(2) }}
                     className={`w-full text-left p-4 rounded-xl border transition-all duration-200 ${
-                      form.type === type.id ? 'border-gold bg-gold/5' : 'border-border hover:border-gold/40 bg-card'
+                      form.type === type.id ? 'border-gold bg-gold/5' : 'border-gray-200 hover:border-gold/40 bg-white'
                     }`}>
-                    <p className="text-white font-semibold text-sm">{type.label}</p>
-                    <p className="text-muted text-xs mt-0.5">{type.desc}</p>
+                    <p className="text-gray-900 font-semibold text-sm">{type.label}</p>
+                    <p className="text-gray-500 text-xs mt-0.5">{type.desc}</p>
                   </button>
                 ))}
               </div>
@@ -112,22 +114,22 @@ export default function Appointments() {
             <ScrollReveal animation="fade-up">
               <div>
                 <div className="flex items-center justify-between mb-5">
-                  <h2 className="text-white font-semibold">Choose Date &amp; Time</h2>
-                  <button onClick={() => setStep(1)} className="text-muted text-xs hover:text-gold transition-colors">Back</button>
+                  <h2 className="text-gray-900 font-semibold">Choose Date &amp; Time</h2>
+                  <button onClick={() => setStep(1)} className="text-gray-400 text-xs hover:text-gold transition-colors">Back</button>
                 </div>
-                <div className="card mb-4">
-                  <label className="block text-xs text-muted mb-2">Select Date</label>
+                <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 mb-4">
+                  <label className="block text-xs text-gray-500 mb-2">Select Date</label>
                   <input type="date" min={minDateStr} required className="input-field" value={form.date}
                     onChange={(e) => setForm({ ...form, date: e.target.value })} />
                 </div>
                 {form.date && (
-                  <div className="card">
-                    <p className="text-xs text-muted mb-3">Available Time Slots</p>
+                  <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+                    <p className="text-xs text-gray-500 mb-3">Available Time Slots</p>
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                       {TIME_SLOTS.map((slot) => (
                         <button key={slot} onClick={() => setForm({ ...form, time: slot })}
                           className={`py-2 rounded-lg text-xs font-semibold transition-all duration-200 ${
-                            form.time === slot ? 'bg-gold text-bg' : 'border border-border text-muted hover:border-gold/50 hover:text-white'
+                            form.time === slot ? 'bg-gold text-bg' : 'border border-gray-200 text-gray-500 hover:border-gold/50 hover:text-gray-900'
                           }`}>
                           {slot}
                         </button>
@@ -147,30 +149,30 @@ export default function Appointments() {
             <ScrollReveal animation="fade-up">
               <form onSubmit={handleSubmit}>
                 <div className="flex items-center justify-between mb-5">
-                  <h2 className="text-white font-semibold">Your Details</h2>
-                  <button type="button" onClick={() => setStep(2)} className="text-muted text-xs hover:text-gold transition-colors">Back</button>
+                  <h2 className="text-gray-900 font-semibold">Your Details</h2>
+                  <button type="button" onClick={() => setStep(2)} className="text-gray-400 text-xs hover:text-gold transition-colors">Back</button>
                 </div>
-                <div className="card mb-4 border-gold/20 bg-gold/5">
+                <div className="bg-gold/5 rounded-2xl p-4 border border-gold/20 mb-4">
                   <p className="text-gold text-sm font-semibold">{selectedType?.label}</p>
-                  <p className="text-muted text-xs mt-1">
+                  <p className="text-gray-500 text-xs mt-1">
                     {new Date(form.date).toLocaleDateString('en-NG', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} at {form.time}
                   </p>
                 </div>
                 {error && <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-xs px-3 py-2.5 rounded-lg mb-4">{error}</div>}
-                <div className="card space-y-4">
+                <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 space-y-4">
                   {[
-                    { label: 'Full Name',     key: 'name',  type: 'text',  placeholder: 'Your full name' },
+                    { label: 'Full Name', key: 'name', type: 'text', placeholder: 'Your full name' },
                     { label: 'Email Address', key: 'email', type: 'email', placeholder: 'you@example.com' },
-                    { label: 'Phone Number',  key: 'phone', type: 'tel',   placeholder: '08012345678' },
+                    { label: 'Phone Number', key: 'phone', type: 'tel', placeholder: '08012345678' },
                   ].map(({ label, key, type, placeholder }) => (
                     <div key={key}>
-                      <label className="block text-xs text-muted mb-1.5">{label}</label>
+                      <label className="block text-xs text-gray-500 mb-1.5">{label}</label>
                       <input type={type} required className="input-field" placeholder={placeholder}
                         value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
                     </div>
                   ))}
                   <div>
-                    <label className="block text-xs text-muted mb-1.5">Additional Notes (optional)</label>
+                    <label className="block text-xs text-gray-500 mb-1.5">Additional Notes (optional)</label>
                     <textarea rows={3} className="input-field resize-none" placeholder="Anything you'd like us to know..."
                       value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
                   </div>
@@ -186,28 +188,28 @@ export default function Appointments() {
         {/* Right: Info panel */}
         <div className="space-y-4">
           <ScrollReveal animation="slide-left">
-            <div className="card">
-              <p className="text-white font-semibold mb-4">Office Hours</p>
+            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+              <p className="text-gray-900 font-semibold mb-4">Office Hours</p>
               <div className="space-y-3">
                 {[
                   { day: 'Monday - Friday', time: '9:00 AM - 5:00 PM' },
                   { day: 'Saturday',        time: '10:00 AM - 2:00 PM' },
                   { day: 'Sunday',          time: 'After Service' },
                 ].map(({ day, time }) => (
-                  <div key={day} className="flex justify-between py-2 border-b border-border last:border-0">
-                    <span className="text-muted text-xs">{day}</span>
+                  <div key={day} className="flex justify-between py-2 border-b border-gray-200 last:border-0">
+                    <span className="text-gray-500 text-xs">{day}</span>
                     <span className="text-gold text-xs font-semibold">{time}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="card mt-4">
-              <p className="text-white font-semibold mb-3">Contact Us Directly</p>
+            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 mt-4">
+              <p className="text-gray-900 font-semibold mb-3">Contact Us Directly</p>
               <div className="space-y-2">
-                <p className="text-muted text-xs">+234 800 000 0000</p>
-                <p className="text-muted text-xs">info@cacemancipation.org</p>
-                <p className="text-muted text-xs leading-relaxed">Lagos, Nigeria</p>
+                <p className="text-gray-500 text-xs">+234 800 000 0000</p>
+                <p className="text-gray-500 text-xs">info@cacemancipation.org</p>
+                <p className="text-gray-500 text-xs leading-relaxed">Lagos, Nigeria</p>
               </div>
             </div>
           </ScrollReveal>

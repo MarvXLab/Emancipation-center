@@ -10,12 +10,9 @@ export function useScrollReveal(options = {}) {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-          observer.unobserve(el)
-        }
+        setIsVisible(entry.isIntersecting)
       },
-      { threshold: options.threshold || 0.15, rootMargin: options.rootMargin || '0px' }
+      { threshold: options.threshold || 0.12, rootMargin: options.rootMargin || '0px' }
     )
 
     observer.observe(el)

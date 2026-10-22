@@ -63,32 +63,33 @@ export default function Programs() {
   }, [])
 
   return (
-    <main className="pt-14 min-h-screen bg-bg overflow-hidden">
+    <main className="pt-14 min-h-screen bg-white overflow-hidden">
 
       {/* Hero */}
-      <section className="relative py-14 px-4 bg-card overflow-hidden">
-        <div className="absolute inset-0 bg-cover bg-center opacity-10"
+      <section className="relative py-14 px-4 overflow-hidden">
+        <div className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=1200&q=80)' }} />
+        <div className="absolute inset-0 bg-[#0B0C1A]/80" />
         <div className="relative z-10 max-w-7xl mx-auto">
           <ScrollReveal animation="fade-up">
             <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-2">Stay Connected</p>
             <h1 className="text-3xl md:text-4xl font-bold text-white">Programs &amp; Announcements</h1>
             <div className="w-12 h-0.5 bg-gold rounded-full mt-3" />
-            <p className="text-muted text-sm mt-3 max-w-xl">Stay up to date with everything happening at CAC Emancipation Center.</p>
+            <p className="text-white/70 text-sm mt-3 max-w-xl">Stay up to date with everything happening at CAC Emancipation Center.</p>
           </ScrollReveal>
         </div>
       </section>
 
       {/* Weekly Schedule */}
-      <section className="py-14 px-4 bg-bg">
+      <section className="py-14 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
           <ScrollReveal animation="fade-up" className="mb-8">
-            <div className="flex items-end justify-between flex-wrap gap-4">
+            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 flex items-end justify-between flex-wrap gap-4">
               <div>
                 <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Every Week</p>
-                <h2 className="text-2xl font-bold text-white">Weekly Schedule</h2>
+                <h2 className="text-2xl font-bold text-gray-900">Weekly Schedule</h2>
               </div>
-              <p className="text-muted text-xs">
+              <p className="text-gray-500 text-xs">
                 Today is <span className="text-gold font-semibold">
                   {new Date().toLocaleDateString('en-NG', { weekday: 'long', month: 'long', day: 'numeric' })}
                 </span>
@@ -96,55 +97,44 @@ export default function Programs() {
             </div>
           </ScrollReveal>
 
-          <div
-            ref={scrollRef}
-            className="flex gap-4 overflow-x-auto pb-4 scroll-smooth"
-            style={{ scrollbarWidth: 'thin', scrollbarColor: '#F5C842 #13142A' }}
-          >
+          <div ref={scrollRef} className="flex gap-4 overflow-x-auto pb-4 scroll-smooth"
+            style={{ scrollbarWidth: 'thin', scrollbarColor: '#F5C842 #e5e7eb' }}>
             {WEEKLY.map((item) => {
               const isToday    = item.dayIndex === todayIndex
               const hasProgram = item.programs.length > 0
-
               return (
-                <div
-                  key={item.day}
-                  ref={isToday ? todayRef : null}
+                <div key={item.day} ref={isToday ? todayRef : null}
                   className={`flex-shrink-0 rounded-2xl border-2 transition-all duration-300 overflow-hidden flex flex-col ${
-                    isToday
-                      ? 'border-gold shadow-xl shadow-gold/10 w-72'
-                      : 'border-border hover:border-gold/40 w-56 opacity-60 hover:opacity-100'
-                  }`}
-                  style={{ minHeight: '280px' }}
-                >
-                  <div className={`px-5 py-4 flex-shrink-0 ${isToday ? 'bg-gold' : 'bg-card-2 border-b border-border'}`}>
+                    isToday ? 'border-gold shadow-xl shadow-gold/10 w-72' : 'border-gray-200 hover:border-gold/40 w-56 opacity-60 hover:opacity-100'
+                  }`} style={{ minHeight: '280px' }}>
+                  <div className={`px-5 py-4 flex-shrink-0 ${isToday ? 'bg-gold' : 'bg-gray-50 border-b border-gray-200'}`}>
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className={`text-xs font-bold tracking-widest uppercase ${isToday ? 'text-white/70' : 'text-muted'}`}>{item.short}</p>
-                        <p className="text-white text-xl font-extrabold leading-tight">{item.day}</p>
+                        <p className={`text-xs font-bold tracking-widest uppercase ${isToday ? 'text-white/70' : 'text-gray-400'}`}>{item.short}</p>
+                        <p className={`text-xl font-extrabold leading-tight ${isToday ? 'text-white' : 'text-gray-900'}`}>{item.day}</p>
                       </div>
                       {isToday && <span className="bg-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full">Today</span>}
                     </div>
                   </div>
-
-                  <div className="p-4 flex flex-col gap-3 flex-1 bg-card">
+                  <div className="p-4 flex flex-col gap-3 flex-1 bg-white">
                     {hasProgram ? (
                       item.programs.map((prog, i) => (
-                        <div key={i} className={`rounded-xl p-4 border ${isToday ? 'border-gold/30 bg-gold/5' : 'border-border bg-card-2'}`}>
+                        <div key={i} className={`rounded-xl p-4 border ${isToday ? 'border-gold/30 bg-gold/5' : 'border-gray-200 bg-gray-50'}`}>
                           <div className="flex items-center gap-2 mb-2">
-                            <div className={`w-2 h-2 rounded-full flex-shrink-0 ${isToday ? 'bg-gold' : 'bg-muted'}`} />
-                            <p className="text-white font-bold text-sm leading-tight">{prog.title}</p>
+                            <div className={`w-2 h-2 rounded-full flex-shrink-0 ${isToday ? 'bg-gold' : 'bg-gray-300'}`} />
+                            <p className="text-gray-900 font-bold text-sm leading-tight">{prog.title}</p>
                           </div>
                           <p className="text-gold text-xs font-semibold mb-2">{prog.time} - {prog.endTime}</p>
-                          <p className="text-muted text-xs leading-relaxed mb-3">{prog.desc}</p>
-                          <div className="flex flex-col gap-1 pt-2 border-t border-border">
-                            <p className="text-xs text-muted"><span className="font-medium text-white/80">Location:</span> {prog.location}</p>
-                            <p className="text-xs text-muted"><span className="font-medium text-white/80">Led by:</span> {prog.leader}</p>
+                          <p className="text-gray-500 text-xs leading-relaxed mb-3">{prog.desc}</p>
+                          <div className="flex flex-col gap-1 pt-2 border-t border-gray-200">
+                            <p className="text-xs text-gray-500"><span className="font-medium text-gray-700">Location:</span> {prog.location}</p>
+                            <p className="text-xs text-gray-500"><span className="font-medium text-gray-700">Led by:</span> {prog.leader}</p>
                           </div>
                         </div>
                       ))
                     ) : (
                       <div className="flex-1 flex items-center justify-center py-8">
-                        <p className="text-muted text-xs text-center">No scheduled program</p>
+                        <p className="text-gray-400 text-xs text-center">No scheduled program</p>
                       </div>
                     )}
                   </div>
@@ -152,35 +142,40 @@ export default function Programs() {
               )
             })}
           </div>
-          <p className="text-muted text-xs text-center mt-3">Scroll horizontally to see all days</p>
+          <p className="text-gray-400 text-xs text-center mt-3">Scroll horizontally to see all days</p>
         </div>
       </section>
 
       {/* Upcoming Events */}
-      <section className="py-14 px-4 bg-card/40">
+      <section className="py-14 px-4 bg-gray-50">
         <div className="max-w-7xl mx-auto">
           <ScrollReveal animation="fade-up" className="mb-8">
             <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Coming Up</p>
-            <h2 className="text-2xl font-bold text-white">Upcoming Events</h2>
+            <h2 className="text-2xl font-bold text-gray-900">Upcoming Events</h2>
           </ScrollReveal>
-
           <div className="grid md:grid-cols-2 gap-5">
             {UPCOMING.map((event, i) => (
               <ScrollReveal key={event.id} animation="fade-up" delay={i * 80}>
-                <div className={`card-hover h-full ${event.featured ? 'border-gold/30' : ''}`}>
+                <div className={`bg-white rounded-2xl border p-5 hover:border-gold/40 hover:shadow-md transition-all duration-200 h-full ${
+                  event.featured ? 'border-gold/30' : 'border-gray-200'
+                }`}>
                   <div className="flex items-start gap-4">
-                    <div className={`flex-shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center ${event.featured ? 'bg-gold' : 'bg-card-2 border border-border'}`}>
-                      <span className={`text-xs font-bold leading-none ${event.featured ? 'text-white/70' : 'text-muted'}`}>
+                    <div className={`flex-shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center ${
+                      event.featured ? 'bg-gold' : 'bg-gray-100 border border-gray-200'
+                    }`}>
+                      <span className={`text-xs font-bold leading-none ${event.featured ? 'text-white/70' : 'text-gray-400'}`}>
                         {new Date(event.date).toLocaleDateString('en-NG', { month: 'short' }).toUpperCase()}
                       </span>
-                      <span className="text-white text-xl font-extrabold leading-none">{new Date(event.date).getDate()}</span>
+                      <span className={`text-xl font-extrabold leading-none ${event.featured ? 'text-white' : 'text-gray-900'}`}>
+                        {new Date(event.date).getDate()}
+                      </span>
                     </div>
                     <div className="flex-1 min-w-0">
                       {event.featured && <span className="text-xs bg-gold text-bg px-2 py-0.5 rounded-full font-semibold mb-2 inline-block">Featured</span>}
-                      <h3 className="text-white font-bold leading-tight">{event.title}</h3>
+                      <h3 className="text-gray-900 font-bold leading-tight">{event.title}</h3>
                       <p className="text-gold text-xs font-medium mt-1">{formatDate(event.date, event.endDate)}</p>
-                      <p className="text-muted text-xs mt-0.5">{event.time} &bull; {event.location}</p>
-                      <p className="text-muted text-sm mt-2 leading-relaxed">{event.desc}</p>
+                      <p className="text-gray-500 text-xs mt-0.5">{event.time} &bull; {event.location}</p>
+                      <p className="text-gray-500 text-sm mt-2 leading-relaxed">{event.desc}</p>
                     </div>
                   </div>
                 </div>
@@ -191,26 +186,25 @@ export default function Programs() {
       </section>
 
       {/* Announcements */}
-      <section className="py-14 px-4 bg-bg">
+      <section className="py-14 px-4 bg-white">
         <div className="max-w-7xl mx-auto">
           <ScrollReveal animation="fade-up" className="mb-8">
             <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Notice Board</p>
-            <h2 className="text-2xl font-bold text-white">Announcements</h2>
+            <h2 className="text-2xl font-bold text-gray-900">Announcements</h2>
           </ScrollReveal>
-
           <div className="space-y-4 max-w-3xl">
             {ANNOUNCEMENTS.map((ann, i) => (
               <ScrollReveal key={ann.id} animation="fade-up" delay={i * 80}>
-                <div className="card-hover flex items-start gap-4">
+                <div className="bg-white rounded-2xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 flex items-start gap-4 p-5">
                   <div className="flex-shrink-0 w-1 self-stretch bg-gold rounded-full" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-white font-semibold text-sm">{ann.title}</h3>
-                      <span className="text-muted text-xs whitespace-nowrap flex-shrink-0 bg-card-2 px-2 py-1 rounded-lg border border-border">
+                      <h3 className="text-gray-900 font-semibold text-sm">{ann.title}</h3>
+                      <span className="text-gray-400 text-xs whitespace-nowrap flex-shrink-0 bg-gray-100 px-2 py-1 rounded-lg border border-gray-200">
                         {new Date(ann.date).toLocaleDateString('en-NG', { month: 'short', day: 'numeric' })}
                       </span>
                     </div>
-                    <p className="text-muted text-sm mt-2 leading-relaxed">{ann.body}</p>
+                    <p className="text-gray-500 text-sm mt-2 leading-relaxed">{ann.body}</p>
                   </div>
                 </div>
               </ScrollReveal>

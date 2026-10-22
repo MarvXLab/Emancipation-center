@@ -22,9 +22,7 @@ export function AuthProvider({ children }) {
     setLoading(false)
   }, [])
 
-  const login = async (email, password) => {
-    const res = await axios.post('/api/auth/login', { email, password })
-    const { user: userData, token } = res.data
+  function persist(userData, token) {
     setUser(userData)
     localStorage.setItem('cac_user', JSON.stringify(userData))
     localStorage.setItem('cac_token', token)
@@ -32,14 +30,24 @@ export function AuthProvider({ children }) {
     return userData
   }
 
+  const login = async (email, password) => {
+    const res = await axios.post('/api/auth/login', { email, password })
+    return persist(res.data.user, res.data.token)
+  }
+
   const register = async (name, email, password) => {
     const res = await axios.post('/api/auth/register', { name, email, password })
-    const { user: userData, token } = res.data
-    setUser(userData)
-    localStorage.setItem('cac_user', JSON.stringify(userData))
-    localStorage.setItem('cac_token', token)
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
-    return userData
+    return persist(res.data.user, res.data.token)
+  }
+
+  const loginWithGoogle = async (credential) => {
+    const res = await axios.post('/api/auth/google', { credential })
+    return persist(res.data.user, res.data.token)
+  }
+
+  const loginWithFacebook = async (accessToken, userID) => {
+    const res = await axios.post('/api/auth/facebook', { accessToken, userID })
+    return persist(res.data.user, res.data.token)
   }
 
   const logout = () => {
@@ -50,7 +58,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, loginWithGoogle, loginWithFacebook, logout }}>
       {children}
     </AuthContext.Provider>
   )

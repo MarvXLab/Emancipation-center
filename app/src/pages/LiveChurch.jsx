@@ -32,8 +32,7 @@ const platforms = [
 
 export default function LiveChurch() {
   return (
-    <main className="pt-14 min-h-screen bg-bg">
-
+    <main className="pt-14 min-h-screen bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid lg:grid-cols-3 gap-8">
 
         {/* ── Left: Player + Platforms ── */}
@@ -41,19 +40,21 @@ export default function LiveChurch() {
 
           {/* Live badge + title */}
           <ScrollReveal animation="fade-up">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="flex items-center gap-1.5 bg-red-600/20 border border-red-600/40 text-red-400 text-xs font-bold px-3 py-1 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                LIVE
-              </span>
-              <h1 className="text-white font-bold text-xl">Live Church</h1>
+            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="flex items-center gap-1.5 bg-red-600/10 border border-red-600/30 text-red-500 text-xs font-bold px-3 py-1 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                  LIVE
+                </span>
+                <h1 className="text-gray-900 font-bold text-xl">Live Church</h1>
+              </div>
+              <p className="text-gray-500 text-sm">Join us live from anywhere in the world. Experience the presence of God with our global community.</p>
             </div>
-            <p className="text-muted text-sm">Join us live from anywhere in the world. Experience the presence of God with our global community.</p>
           </ScrollReveal>
 
           {/* Player */}
           <ScrollReveal animation="scale-up">
-            <div className="relative w-full aspect-video bg-card-2 rounded-2xl overflow-hidden border border-border">
+            <div className="relative w-full aspect-video bg-gray-100 rounded-2xl overflow-hidden border border-gray-200">
               <iframe
                 src="https://www.youtube.com/embed/live_stream?channel=UCxxxxxx"
                 title="CAC Emancipation Center Live"
@@ -61,13 +62,13 @@ export default function LiveChurch() {
                 allowFullScreen
                 className="w-full h-full"
               />
-              <div className="absolute inset-0 flex items-center justify-center bg-bg/90">
+              <div className="absolute inset-0 flex items-center justify-center bg-gray-900/90">
                 <div className="text-center">
                   <div className="w-16 h-16 rounded-full bg-gold/10 border-2 border-gold flex items-center justify-center mx-auto mb-3">
                     <div className="w-0 h-0 border-t-[10px] border-t-transparent border-b-[10px] border-b-transparent border-l-[18px] border-l-gold ml-1" />
                   </div>
                   <p className="text-white font-semibold text-sm">Stream will appear here</p>
-                  <p className="text-muted text-xs mt-1">Join us during service times</p>
+                  <p className="text-gray-400 text-xs mt-1">Join us during service times</p>
                 </div>
               </div>
             </div>
@@ -75,46 +76,50 @@ export default function LiveChurch() {
 
           {/* Watch on platforms */}
           <ScrollReveal animation="fade-up">
-            <p className="text-muted text-xs font-semibold uppercase tracking-widest mb-3">Also Streaming On</p>
-            <div className="flex flex-col gap-2">
-              {platforms.map((p) => (
-                <a key={p.name} href="#" className="card-hover flex items-center gap-4 p-3">
-                  <div className={`w-8 h-8 rounded-lg ${p.color} flex items-center justify-center flex-shrink-0`}>
-                    <span className="text-white text-xs font-bold">{p.name[0]}</span>
-                  </div>
-                  <div>
-                    <p className="text-white text-sm font-semibold">{p.name}</p>
-                    <p className="text-muted text-xs">{p.handle}</p>
-                  </div>
-                  <span className="ml-auto text-muted text-xs">Watch &rarr;</span>
-                </a>
-              ))}
+            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+              <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest mb-3">Also Streaming On</p>
+              <div className="flex flex-col gap-2">
+                {platforms.map((p) => (
+                  <a key={p.name} href="#" className="flex items-center gap-4 p-3 rounded-xl border border-gray-200 hover:border-gold/40 hover:bg-gold/5 transition-all duration-200">
+                    <div className={`w-8 h-8 rounded-lg ${p.color} flex items-center justify-center flex-shrink-0`}>
+                      <span className="text-white text-xs font-bold">{p.name[0]}</span>
+                    </div>
+                    <div>
+                      <p className="text-gray-900 text-sm font-semibold">{p.name}</p>
+                      <p className="text-gray-500 text-xs">{p.handle}</p>
+                    </div>
+                    <span className="ml-auto text-gray-400 text-xs">Watch &rarr;</span>
+                  </a>
+                ))}
+              </div>
             </div>
           </ScrollReveal>
 
           {/* Previous Messages */}
           <ScrollReveal animation="fade-up">
-            <div className="flex items-center justify-between mb-4 mt-4">
-              <h2 className="text-white font-bold">Previous Messages</h2>
-              <span className="text-muted text-xs">{pastSermons.length} messages</span>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {pastSermons.map((s, i) => (
-                <div key={s.title} className="card-hover group cursor-pointer overflow-hidden p-0">
-                  <div className="relative aspect-video overflow-hidden">
-                    <img src={s.img} alt={s.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    <div className="absolute inset-0 bg-bg/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="w-9 h-9 rounded-full bg-gold flex items-center justify-center">
-                        <div className="w-0 h-0 border-t-[5px] border-t-transparent border-b-[5px] border-b-transparent border-l-[9px] border-l-bg ml-0.5" />
+            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-gray-900 font-bold">Previous Messages</h2>
+                <span className="text-gray-400 text-xs">{pastSermons.length} messages</span>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {pastSermons.map((s) => (
+                  <div key={s.title} className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white">
+                    <div className="relative aspect-video overflow-hidden">
+                      <img src={s.img} alt={s.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="w-9 h-9 rounded-full bg-gold flex items-center justify-center">
+                          <div className="w-0 h-0 border-t-[5px] border-t-transparent border-b-[5px] border-b-transparent border-l-[9px] border-l-[#0B0C1A] ml-0.5" />
+                        </div>
                       </div>
                     </div>
+                    <div className="p-3">
+                      <h3 className="text-gray-900 font-medium text-xs leading-tight mb-1 truncate">{s.title}</h3>
+                      <p className="text-gray-500 text-xs">{s.date} &bull; {s.duration}</p>
+                    </div>
                   </div>
-                  <div className="p-3">
-                    <h3 className="text-white font-medium text-xs leading-tight mb-1 truncate">{s.title}</h3>
-                    <p className="text-muted text-xs">{s.date} &bull; {s.duration}</p>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </ScrollReveal>
         </div>
@@ -124,48 +129,46 @@ export default function LiveChurch() {
           <ScrollReveal animation="slide-left">
 
             {/* Next Service */}
-            <div className="card border-gold/20">
+            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
               <p className="text-gold text-xs font-semibold uppercase tracking-widest mb-3">Next Service</p>
-              <h3 className="text-white font-bold mb-1">Sunday Service</h3>
-              <p className="text-muted text-xs mb-1">Apr 27, 2025 &bull; 8:00 AM &ndash; 12:00 PM</p>
-              <p className="text-muted text-xs mb-4">Main Auditorium</p>
+              <h3 className="text-gray-900 font-bold mb-1">Sunday Service</h3>
+              <p className="text-gray-500 text-xs mb-1">Apr 27, 2025 &bull; 8:00 AM &ndash; 12:00 PM</p>
+              <p className="text-gray-500 text-xs mb-4">Main Auditorium</p>
               <button className="btn-gold w-full text-center">Set Reminder</button>
             </div>
 
             {/* Upcoming Services */}
-            <div className="card mt-5">
-              <p className="text-white font-semibold mb-4">Upcoming Services</p>
+            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 mt-5">
+              <p className="text-gray-900 font-semibold mb-4">Upcoming Services</p>
               <div className="space-y-4">
                 {upcoming.map((u) => (
-                  <div key={u.title} className="flex items-start gap-3 pb-4 border-b border-border last:border-0 last:pb-0">
+                  <div key={u.title} className="flex items-start gap-3 pb-4 border-b border-gray-200 last:border-0 last:pb-0">
                     <div className="w-1.5 h-1.5 rounded-full bg-gold mt-1.5 flex-shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-white text-sm font-semibold">{u.title}</p>
-                      <p className="text-muted text-xs mt-0.5">{u.date}</p>
-                      <p className="text-muted text-xs">{u.time}</p>
-                      <p className="text-muted text-xs">{u.location}</p>
+                      <p className="text-gray-900 text-sm font-semibold">{u.title}</p>
+                      <p className="text-gray-500 text-xs mt-0.5">{u.date}</p>
+                      <p className="text-gray-500 text-xs">{u.time}</p>
+                      <p className="text-gray-500 text-xs">{u.location}</p>
                     </div>
-                    <button className="text-xs text-gold border border-gold/30 rounded-lg px-2.5 py-1 hover:bg-gold/10 transition-colors flex-shrink-0">
-                      Remind
-                    </button>
+                    <button className="text-xs text-gold border border-gold/30 rounded-lg px-2.5 py-1 hover:bg-gold/10 transition-colors flex-shrink-0">Remind</button>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Weekly Schedule */}
-            <div className="card mt-5">
-              <p className="text-white font-semibold mb-4">Weekly Schedule</p>
+            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 mt-5">
+              <p className="text-gray-900 font-semibold mb-4">Weekly Schedule</p>
               <div className="space-y-3">
                 {schedule.map((s) => (
-                  <div key={`${s.day}-${s.time}`} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                  <div key={`${s.day}-${s.time}`} className="flex items-center justify-between py-2 border-b border-gray-200 last:border-0">
                     <div>
-                      <p className="text-white text-sm font-medium">{s.title}</p>
-                      <p className="text-muted text-xs">{s.day}</p>
+                      <p className="text-gray-900 text-sm font-medium">{s.title}</p>
+                      <p className="text-gray-500 text-xs">{s.day}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-gold text-sm font-bold">{s.time}</p>
-                      <span className="text-xs text-muted bg-card-2 px-2 py-0.5 rounded-full">{s.type}</span>
+                      <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">{s.type}</span>
                     </div>
                   </div>
                 ))}
