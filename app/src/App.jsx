@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -17,6 +17,7 @@ const CreateAccount    = lazy(() => import('./pages/CreateAccount'))
 const Terms            = lazy(() => import('./pages/Terms'))
 const Privacy          = lazy(() => import('./pages/Privacy'))
 const Cookies          = lazy(() => import('./pages/Cookies'))
+const MyOrders         = lazy(() => import('./pages/MyOrders'))
 const AdminDashboard   = lazy(() => import('./pages/admin/AdminDashboard'))
 const AdminBooks       = lazy(() => import('./pages/admin/AdminBooks'))
 const AdminAppointments = lazy(() => import('./pages/admin/AdminAppointments'))
@@ -29,47 +30,59 @@ function PageLoader() {
   )
 }
 
+function AppShell() {
+  const location = useLocation()
+  const isHome = location.pathname === '/'
+
+  return (
+    <div className="min-h-screen bg-bg flex flex-col">
+      <Navbar />
+      <div className="flex-1">
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/live" element={<LiveChurch />} />
+            <Route path="/appointments" element={<Appointments />} />
+            <Route path="/programs" element={<Programs />} />
+            <Route path="/signin" element={<SignIn />} />
+            <Route path="/create-account" element={<CreateAccount />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/cookies" element={<Cookies />} />
+
+            <Route path="/books" element={
+              <ProtectedRoute><Books /></ProtectedRoute>
+            } />
+            <Route path="/checkout" element={
+              <ProtectedRoute><Checkout /></ProtectedRoute>
+            } />
+            <Route path="/my-orders" element={
+              <ProtectedRoute><MyOrders /></ProtectedRoute>
+            } />
+
+            <Route path="/admin" element={
+              <ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>
+            } />
+            <Route path="/admin/books" element={
+              <ProtectedRoute adminOnly><AdminBooks /></ProtectedRoute>
+            } />
+            <Route path="/admin/appointments" element={
+              <ProtectedRoute adminOnly><AdminAppointments /></ProtectedRoute>
+            } />
+          </Routes>
+        </Suspense>
+      </div>
+      {isHome && <Footer />}
+      <CookieBanner />
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <div className="min-h-screen bg-bg flex flex-col">
-          <Navbar />
-          <div className="flex-1">
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/live" element={<LiveChurch />} />
-                <Route path="/appointments" element={<Appointments />} />
-                <Route path="/programs" element={<Programs />} />
-                <Route path="/signin" element={<SignIn />} />
-                <Route path="/create-account" element={<CreateAccount />} />
-                <Route path="/terms" element={<Terms />} />
-                <Route path="/privacy" element={<Privacy />} />
-                <Route path="/cookies" element={<Cookies />} />
-
-                <Route path="/books" element={
-                  <ProtectedRoute><Books /></ProtectedRoute>
-                } />
-                <Route path="/checkout" element={
-                  <ProtectedRoute><Checkout /></ProtectedRoute>
-                } />
-
-                <Route path="/admin" element={
-                  <ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>
-                } />
-                <Route path="/admin/books" element={
-                  <ProtectedRoute adminOnly><AdminBooks /></ProtectedRoute>
-                } />
-                <Route path="/admin/appointments" element={
-                  <ProtectedRoute adminOnly><AdminAppointments /></ProtectedRoute>
-                } />
-              </Routes>
-            </Suspense>
-          </div>
-          <Footer />
-          <CookieBanner />
-        </div>
+        <AppShell />
       </AuthProvider>
     </BrowserRouter>
   )

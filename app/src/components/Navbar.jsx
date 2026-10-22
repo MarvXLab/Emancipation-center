@@ -49,10 +49,9 @@ function ProgramsIcon({ active }) {
 function LogoMark() {
   return (
     <div className="flex items-center gap-2.5 flex-shrink-0">
-      <img src="/church-logo-main.png" alt="CAC Logo" className="h-10 w-auto" />
+      <img src="/church-logo-main.png" alt="C.A.C Logo" className="h-10 w-auto" />
       <div className="leading-tight hidden sm:block">
-        <p className="text-white font-bold text-xs">CAC Emancipation</p>
-        <p className="text-gold text-xs font-medium">Center</p>
+        <p className="text-white font-bold text-xs">C.A.C Emancipation Center</p>
       </div>
     </div>
   )
@@ -119,6 +118,7 @@ export default function Navbar() {
                 {user.role === 'admin' && (
                   <Link to="/admin" className="text-gold text-xs font-semibold hover:text-gold-dark transition-colors">Admin</Link>
                 )}
+                <Link to="/my-orders" className="text-muted hover:text-white transition-colors text-xs font-medium">My Orders</Link>
                 <span className="text-muted text-xs truncate max-w-[100px]">{user.name}</span>
                 <button onClick={logout} className="text-xs text-muted hover:text-white transition-colors">Sign Out</button>
               </>

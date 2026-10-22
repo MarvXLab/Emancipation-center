@@ -52,10 +52,9 @@ export default function Footer() {
         {/* Brand row */}
         <div className="mb-10">
           <div className="flex items-center gap-3 mb-4">
-            <img src="/church-logo-main.png" alt="CAC Logo" className="h-12 w-auto" />
+            <img src="/church-logo-main.png" alt="C.A.C Logo" className="h-12 w-auto" />
             <div>
-              <p className="text-white font-bold text-sm leading-tight">CAC Emancipation</p>
-              <p className="text-gold text-xs font-medium">Center</p>
+              <p className="text-white font-bold text-sm leading-tight">C.A.C Emancipation Center</p>
             </div>
           </div>
           <p className="text-muted text-xs leading-relaxed mb-5 max-w-sm">

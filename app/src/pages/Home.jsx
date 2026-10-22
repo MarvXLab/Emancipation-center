@@ -187,9 +187,9 @@ export default function Home() {
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1507692049790-de58290a4334?w=1400&q=85)' }}
         />
-        <div className="absolute inset-0 bg-bg/88" />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(11,12,26,0.82) 0%, rgba(11,12,26,0.92) 100%)' }} />
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
-          <span className="text-white/5 font-extrabold text-[12rem] leading-none tracking-widest uppercase">JESUS</span>
+          <span className="text-white/4 font-extrabold text-[12rem] leading-none tracking-widest uppercase">JESUS</span>
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">

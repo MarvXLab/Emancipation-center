@@ -29,6 +29,19 @@ export default function Checkout() {
     e.preventDefault()
     setLoading(true)
     await new Promise((r) => setTimeout(r, 1500))
+    // Persist order to localStorage so user can view it in My Orders
+    const order = {
+      id: `CAC${Date.now().toString().slice(-6)}`,
+      date: new Date().toISOString(),
+      items: cart,
+      form,
+      subtotal,
+      shipping,
+      total,
+      status: 'in_transit',
+    }
+    const existing = JSON.parse(localStorage.getItem('cac_orders') || '[]')
+    localStorage.setItem('cac_orders', JSON.stringify([order, ...existing]))
     setLoading(false)
     setSubmitted(true)
   }
