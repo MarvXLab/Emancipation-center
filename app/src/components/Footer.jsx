@@ -131,8 +131,9 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-muted text-xs">&copy; {year} CAC Emancipation Center. All rights reserved.</p>
           <div className="flex gap-4">
-            <a href="#" className="text-muted text-xs hover:text-gold transition-colors">Privacy Policy</a>
-            <a href="#" className="text-muted text-xs hover:text-gold transition-colors">Terms of Service</a>
+            <Link to="/privacy" className="text-muted text-xs hover:text-gold transition-colors">Privacy Policy</Link>
+            <Link to="/terms" className="text-muted text-xs hover:text-gold transition-colors">Terms of Service</Link>
+            <Link to="/cookies" className="text-muted text-xs hover:text-gold transition-colors">Cookie Policy</Link>
           </div>
         </div>
       </div>

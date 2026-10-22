@@ -39,18 +39,31 @@ const books = [
   { title: 'Prayer Changes Things', price: '₦1,500', img: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&q=80' },
 ]
 
+const HERO_IMG = 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=85'
+
 export default function Home() {
   return (
     <main className="overflow-hidden bg-white">
 
       {/* ── Hero ── */}
       <section className="relative min-h-screen flex items-center">
+        {/* Base dark bg */}
         <div className="absolute inset-0 bg-[#0B0C1A]" />
+
+        {/* Desktop: right-side photo; Mobile: full-bleed photo behind everything */}
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat lg:hidden"
+          style={{ backgroundImage: `url(${HERO_IMG})` }}
+        />
+        {/* Mobile dark overlay so text stays readable */}
+        <div className="absolute inset-0 bg-[#0B0C1A]/75 lg:hidden" />
+
+        {/* Desktop background scene (church crowd) */}
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat hidden lg:block"
           style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1438232992991-995b671e4668?w=1600&q=80)' }}
         />
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, #0B0C1A 40%, #0B0C1Acc 65%, #0B0C1A55 85%, transparent 100%)' }} />
+        <div className="absolute inset-0 hidden lg:block" style={{ background: 'linear-gradient(to right, #0B0C1A 40%, #0B0C1Acc 65%, #0B0C1A55 85%, transparent 100%)' }} />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, #0B0C1A 0%, transparent 40%)' }} />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
@@ -83,16 +96,15 @@ export default function Home() {
             </ScrollReveal>
           </div>
 
-          {/* Right: hero image panel */}
+          {/* Right: hero image panel — desktop only */}
           <ScrollReveal animation="slide-left" delay={200}>
             <div className="hidden lg:block relative rounded-2xl overflow-hidden shadow-2xl" style={{ height: '420px' }}>
               <img
-                src="https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=85"
+                src={HERO_IMG}
                 alt="Church worship"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent" />
-              {/* Live badge */}
               <div className="absolute top-4 left-4 flex items-center gap-1.5 bg-red-600/90 text-white text-xs font-bold px-3 py-1.5 rounded-full">
                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                 LIVE SUNDAYS
@@ -132,31 +144,32 @@ export default function Home() {
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Mobile: horizontal scroll row; Desktop: 3-col grid */}
+          <div className="flex gap-3 overflow-x-auto pb-2 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-4"
+            style={{ scrollbarWidth: 'none' }}>
             {events.map((e, i) => (
-              <ScrollReveal key={e.title} animation="fade-up" delay={i * 80}>
-                {/* Square box: aspect-square forces equal width & height */}
-                <div className="relative aspect-square rounded-2xl overflow-hidden group cursor-pointer">
-                  {/* Unique bg image per card */}
+              <ScrollReveal key={e.title} animation="fade-up" delay={i * 80}
+                className="flex-shrink-0 w-56 sm:w-auto">
+                {/* Reduced height: aspect-[4/5] instead of aspect-square */}
+                <div className="relative rounded-2xl overflow-hidden group cursor-pointer" style={{ aspectRatio: '4/5' }}>
                   <div
                     className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
                     style={{ backgroundImage: `url(${e.img})` }}
                   />
-                  {/* Blue filter overlay */}
-                  <div className="absolute inset-0 bg-[#0f1e6e]/80" />
-                  {/* Content pinned to bottom */}
-                  <div className="absolute inset-0 z-10 flex flex-col justify-between p-5">
-                    {/* Date badge top-left */}
-                    <div className="w-12 h-12 bg-[#1a1c35]/90 rounded-xl flex flex-col items-center justify-center border border-white/10">
-                      <span className="text-gold text-[9px] font-bold leading-none uppercase">{e.month}</span>
-                      <span className="text-white text-lg font-extrabold leading-none mt-0.5">{e.day}</span>
+                  {/* Deep navy-blue overlay matching template */}
+                  <div className="absolute inset-0 bg-[#0a1550]/85" />
+                  <div className="absolute inset-0 z-10 flex flex-col justify-between p-4">
+                    {/* Date badge */}
+                    <div className="w-11 h-11 bg-[#0d1640]/90 rounded-xl flex flex-col items-center justify-center border border-white/10">
+                      <span className="text-gold text-[8px] font-bold leading-none uppercase">{e.month}</span>
+                      <span className="text-white text-base font-extrabold leading-none mt-0.5">{e.day}</span>
                     </div>
-                    {/* Info + button bottom */}
+                    {/* Info */}
                     <div>
-                      <h3 className="text-white font-bold text-sm leading-tight mb-1">{e.title}</h3>
-                      <p className="text-white/70 text-xs">{e.time}</p>
-                      <p className="text-white/70 text-xs mb-4">{e.location}</p>
-                      <button className="w-full text-center text-xs font-semibold text-gold border border-gold/50 rounded-lg py-2 hover:bg-gold/15 transition-colors">
+                      <h3 className="text-white font-bold text-xs leading-tight mb-1">{e.title}</h3>
+                      <p className="text-white/60 text-[11px]">{e.time}</p>
+                      <p className="text-white/60 text-[11px] mb-3">{e.location}</p>
+                      <button className="w-full text-center text-[11px] font-semibold text-gold border border-gold/40 rounded-lg py-1.5 hover:bg-gold/15 transition-colors">
                         Learn More
                       </button>
                     </div>
@@ -168,20 +181,18 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Scripture + Featured Sermon (side by side) ── */}
+      {/* ── Scripture + Featured Sermon ── */}
       <section className="relative py-20 px-4 overflow-hidden">
         <div
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1507692049790-de58290a4334?w=1400&q=85)' }}
         />
         <div className="absolute inset-0 bg-bg/88" />
-        {/* Large watermark text */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
           <span className="text-white/5 font-extrabold text-[12rem] leading-none tracking-widest uppercase">JESUS</span>
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-          {/* Scripture */}
           <ScrollReveal animation="slide-right">
             <blockquote>
               <p className="text-white text-xl md:text-2xl font-serif italic leading-relaxed">
@@ -194,10 +205,8 @@ export default function Home() {
             </blockquote>
           </ScrollReveal>
 
-          {/* Featured sermon — compact card matching template */}
           <ScrollReveal animation="slide-left">
             <div className="bg-[#0d0e1f]/70 border border-border rounded-2xl p-4 flex items-center gap-4 cursor-pointer hover:border-gold/30 transition-all duration-300">
-              {/* Thumbnail */}
               <div className="relative w-36 h-24 rounded-xl overflow-hidden flex-shrink-0">
                 <img
                   src="https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=400&q=85"
@@ -210,13 +219,11 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-              {/* Info */}
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] text-gold font-semibold uppercase tracking-widest mb-1">Watch Latest Sermon</p>
                 <p className="text-white font-bold text-sm leading-tight">Walking in Faith</p>
                 <p className="text-muted text-xs mt-1">Pastor John Doe &nbsp;|&nbsp; Apr 20, 2025</p>
               </div>
-              {/* Arrow */}
               <div className="flex-shrink-0 text-gold text-lg">&rsaquo;</div>
             </div>
           </ScrollReveal>
@@ -238,7 +245,6 @@ export default function Home() {
             </div>
           </ScrollReveal>
 
-          {/* 4 columns on desktop, 2 on tablet, 1 on mobile */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {sermons.map((s, i) => (
               <ScrollReveal key={s.title} animation="fade-up" delay={i * 70}>
@@ -281,7 +287,6 @@ export default function Home() {
             </div>
           </ScrollReveal>
 
-          {/* 4 columns on desktop, 2 on mobile — horizontal row */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {books.map((b, i) => (
               <ScrollReveal key={b.title} animation="fade-up" delay={i * 70}>

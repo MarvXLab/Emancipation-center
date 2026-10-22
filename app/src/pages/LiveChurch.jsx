@@ -1,18 +1,22 @@
 import ScrollReveal from '../components/ScrollReveal'
 
 const schedule = [
-  { day: 'Monday',    time: '6:00 PM – 8:00 PM',    title: 'Bible Study',          type: 'Teaching' },
-  { day: 'Tuesday',   time: '8:00 AM – 12:00 PM',   title: 'Deliverance Program',  type: 'Deliverance' },
-  { day: 'Thursday',  time: '6:00 PM – 7:30 PM',    title: 'Women Prayer Meeting', type: 'Prayer' },
-  { day: 'Friday',    time: '11:30 PM – 3:00 AM',   title: 'Night Vigil',          type: 'Prayer' },
-  { day: 'Sunday',    time: '8:00 AM – 12:00 PM',   title: 'Sunday Service',       type: 'Worship' },
+  { day: 'Monday',   time: '6:00 PM – 8:00 PM',   title: 'Bible Study',          type: 'Teaching' },
+  { day: 'Tuesday',  time: '8:00 AM – 12:00 PM',  title: 'Deliverance Program',  type: 'Deliverance' },
+  { day: 'Thursday', time: '6:00 PM – 7:30 PM',   title: 'Women Prayer Meeting', type: 'Prayer' },
+  { day: 'Friday',   time: '11:30 PM – 3:00 AM',  title: 'Night Vigil',          type: 'Prayer' },
+  { day: 'Sunday',   time: '8:00 AM – 12:00 PM',  title: 'Sunday Service',       type: 'Worship' },
 ]
 
 const upcoming = [
-  { title: 'Sunday Service',        date: 'Apr 27, 2025', time: '8:00 AM – 12:00 PM',  location: 'Main Auditorium' },
-  { title: 'Bible Study',           date: 'Apr 28, 2025', time: '6:00 PM – 8:00 PM',   location: 'Main Auditorium' },
-  { title: 'Women Prayer Meeting',  date: 'May 1, 2025',  time: '6:00 PM – 7:30 PM',   location: 'Prayer Hall' },
-  { title: 'Night Vigil',           date: 'May 2, 2025',  time: '11:30 PM – 3:00 AM',  location: 'Main Auditorium' },
+  { title: 'Sunday Service',       date: 'Apr 27, 2025', time: '8:00 AM – 12:00 PM', location: 'Main Auditorium',
+    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>) },
+  { title: 'Bible Study',          date: 'Apr 28, 2025', time: '6:00 PM – 8:00 PM',  location: 'Main Auditorium',
+    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>) },
+  { title: 'Women Prayer Meeting', date: 'May 1, 2025',  time: '6:00 PM – 7:30 PM',  location: 'Prayer Hall',
+    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>) },
+  { title: 'Night Vigil',          date: 'May 2, 2025',  time: '11:30 PM – 3:00 AM', location: 'Main Auditorium',
+    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>) },
 ]
 
 const pastSermons = [
@@ -25,9 +29,9 @@ const pastSermons = [
 ]
 
 const platforms = [
-  { name: 'YouTube',   handle: '@CACEmancipation', color: 'bg-red-600' },
-  { name: 'Facebook',  handle: 'CAC Emancipation', color: 'bg-blue-600' },
-  { name: 'TikTok',    handle: '@cacemancipation',  color: 'bg-zinc-800' },
+  { name: 'YouTube',  handle: '@CACEmancipation', color: 'bg-red-600',  href: '#' },
+  { name: 'Facebook', handle: 'CAC Emancipation', color: 'bg-blue-600', href: '#' },
+  { name: 'TikTok',   handle: '@cacemancipation',  color: 'bg-zinc-800', href: '#' },
 ]
 
 export default function LiveChurch() {
@@ -35,7 +39,7 @@ export default function LiveChurch() {
     <main className="pt-14 min-h-screen bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid lg:grid-cols-3 gap-8">
 
-        {/* ── Left: Player + Platforms ── */}
+        {/* ── Left: Player + Platforms + Previous Messages ── */}
         <div className="lg:col-span-2 space-y-6">
 
           {/* Live badge + title */}
@@ -80,7 +84,7 @@ export default function LiveChurch() {
               <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest mb-3">Also Streaming On</p>
               <div className="flex flex-col gap-2">
                 {platforms.map((p) => (
-                  <a key={p.name} href="#" className="flex items-center gap-4 p-3 rounded-xl border border-gray-200 hover:border-gold/40 hover:bg-gold/5 transition-all duration-200">
+                  <a key={p.name} href={p.href} className="flex items-center gap-4 p-3 rounded-xl border border-gray-200 hover:border-gold/40 hover:bg-gold/5 transition-all duration-200">
                     <div className={`w-8 h-8 rounded-lg ${p.color} flex items-center justify-center flex-shrink-0`}>
                       <span className="text-white text-xs font-bold">{p.name[0]}</span>
                     </div>
@@ -124,51 +128,56 @@ export default function LiveChurch() {
           </ScrollReveal>
         </div>
 
-        {/* ── Right: Next Service + Schedule ── */}
+        {/* ── Right: Next Service + Upcoming (dark navy) + Schedule ── */}
         <div className="space-y-5">
           <ScrollReveal animation="slide-left">
 
-            {/* Next Service */}
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+            {/* Next Service — dark navy card */}
+            <div className="bg-[#0B0C1A] rounded-2xl p-5 border border-[#1E2040]">
               <p className="text-gold text-xs font-semibold uppercase tracking-widest mb-3">Next Service</p>
-              <h3 className="text-gray-900 font-bold mb-1">Sunday Service</h3>
-              <p className="text-gray-500 text-xs mb-1">Apr 27, 2025 &bull; 8:00 AM &ndash; 12:00 PM</p>
-              <p className="text-gray-500 text-xs mb-4">Main Auditorium</p>
+              <h3 className="text-white font-bold mb-1">Sunday Service</h3>
+              <p className="text-gray-400 text-xs mb-1">Apr 27, 2025 &bull; 8:00 AM &ndash; 12:00 PM</p>
+              <p className="text-gray-400 text-xs mb-4">Main Auditorium</p>
               <button className="btn-gold w-full text-center">Set Reminder</button>
             </div>
 
-            {/* Upcoming Services */}
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 mt-5">
-              <p className="text-gray-900 font-semibold mb-4">Upcoming Services</p>
-              <div className="space-y-4">
+            {/* Upcoming Services — dark navy grid */}
+            <div className="bg-[#0B0C1A] rounded-2xl p-5 border border-[#1E2040] mt-5">
+              <p className="text-white font-semibold mb-4">Upcoming Services</p>
+              <div className="grid grid-cols-1 gap-3">
                 {upcoming.map((u) => (
-                  <div key={u.title} className="flex items-start gap-3 pb-4 border-b border-gray-200 last:border-0 last:pb-0">
-                    <div className="w-1.5 h-1.5 rounded-full bg-gold mt-1.5 flex-shrink-0" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-gray-900 text-sm font-semibold">{u.title}</p>
-                      <p className="text-gray-500 text-xs mt-0.5">{u.date}</p>
-                      <p className="text-gray-500 text-xs">{u.time}</p>
-                      <p className="text-gray-500 text-xs">{u.location}</p>
+                  <div key={u.title}
+                    className="flex items-start gap-3 bg-[#13142A] rounded-xl p-3 border border-[#1E2040] hover:border-gold/30 transition-all duration-200">
+                    {/* Icon circle */}
+                    <div className="w-9 h-9 rounded-lg bg-[#1a2a6c] flex items-center justify-center flex-shrink-0 text-gold">
+                      {u.icon}
                     </div>
-                    <button className="text-xs text-gold border border-gold/30 rounded-lg px-2.5 py-1 hover:bg-gold/10 transition-colors flex-shrink-0">Remind</button>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-white text-sm font-semibold leading-tight">{u.title}</p>
+                      <p className="text-gray-400 text-xs mt-0.5">{u.date}</p>
+                      <p className="text-gray-400 text-xs">{u.time}</p>
+                    </div>
+                    <button className="text-xs text-gold border border-gold/30 rounded-lg px-2.5 py-1 hover:bg-gold/10 transition-colors flex-shrink-0 whitespace-nowrap">
+                      Remind
+                    </button>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Weekly Schedule */}
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 mt-5">
-              <p className="text-gray-900 font-semibold mb-4">Weekly Schedule</p>
+            {/* Weekly Schedule — dark navy */}
+            <div className="bg-[#0B0C1A] rounded-2xl p-5 border border-[#1E2040] mt-5">
+              <p className="text-white font-semibold mb-4">Weekly Schedule</p>
               <div className="space-y-3">
                 {schedule.map((s) => (
-                  <div key={`${s.day}-${s.time}`} className="flex items-center justify-between py-2 border-b border-gray-200 last:border-0">
+                  <div key={`${s.day}-${s.time}`} className="flex items-center justify-between py-2 border-b border-[#1E2040] last:border-0">
                     <div>
-                      <p className="text-gray-900 text-sm font-medium">{s.title}</p>
-                      <p className="text-gray-500 text-xs">{s.day}</p>
+                      <p className="text-white text-sm font-medium">{s.title}</p>
+                      <p className="text-gray-400 text-xs">{s.day}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-gold text-sm font-bold">{s.time}</p>
-                      <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">{s.type}</span>
+                      <p className="text-gold text-xs font-bold">{s.time}</p>
+                      <span className="text-xs text-gray-400 bg-[#13142A] px-2 py-0.5 rounded-full border border-[#1E2040]">{s.type}</span>
                     </div>
                   </div>
                 ))}
