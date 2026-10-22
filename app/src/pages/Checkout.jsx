@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import ScrollReveal from '../components/ScrollReveal'
+import OrderSuccess from './OrderSuccess'
 
 const STEPS = ['Shipping', 'Payment', 'Review']
 
@@ -44,24 +45,7 @@ export default function Checkout() {
   }
 
   if (submitted) {
-    return (
-      <main className="min-h-screen pt-14 bg-bg flex items-center justify-center px-4">
-        <ScrollReveal animation="scale-up">
-          <div className="card text-center max-w-sm mx-auto py-10">
-            <div className="w-14 h-14 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-5">
-              <svg className="w-7 h-7 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <h2 className="text-white text-xl font-bold mb-2">Order Placed!</h2>
-            <p className="text-muted text-sm mb-5">
-              Thank you. We will contact you at <span className="text-gold">{form.email}</span> with delivery details.
-            </p>
-            <Link to="/books" className="btn-gold">Continue Shopping</Link>
-          </div>
-        </ScrollReveal>
-      </main>
-    )
+    return <OrderSuccess form={form} total={total} />
   }
 
   return (

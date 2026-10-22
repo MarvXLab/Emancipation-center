@@ -70,6 +70,19 @@
   }
 
   /* Section backgrounds */
-  .section-dark  { @apply bg-bg; }
-  .section-card  { @apply bg-card; }
+  /* Bottom padding for mobile tab bar */
+  main {
+    @apply pb-0 md:pb-0;
+  }
+}
+
+@keyframes truckRoute {
+  0%   { left: 80px;  top: 58px; }
+  25%  { left: 80px;  top: 128px; }
+  50%  { left: 230px; top: 128px; }
+  75%  { left: 230px; top: 58px; }
+  100% { left: 320px; top: 58px; }
+}
+@keyframes dash {
+  to { stroke-dashoffset: -24; }
 }
