@@ -49,9 +49,9 @@ function ProgramsIcon({ active }) {
 function LogoMark() {
   return (
     <div className="flex items-center gap-2.5 flex-shrink-0">
-      <img src="/church-logo-main.png" alt="C.A.C Logo" className="h-10 w-auto" />
-      <div className="leading-tight hidden sm:block">
-        <p className="text-white font-bold text-xs">C.A.C Emancipation Center</p>
+      <img src="/church-logo-main.png" alt="C.A.C Logo" className="h-9 w-auto" />
+      <div className="leading-tight">
+        <p className="text-white font-bold text-[11px] sm:text-xs whitespace-nowrap">C.A.C Emancipation Center</p>
       </div>
     </div>
   )

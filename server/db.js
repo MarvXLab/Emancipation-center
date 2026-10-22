@@ -22,4 +22,15 @@ export async function initDb() {
       created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `
+  await sql`
+    CREATE TABLE IF NOT EXISTS ratings (
+      id         SERIAL PRIMARY KEY,
+      book_id    INTEGER NOT NULL,
+      user_id    TEXT NOT NULL,
+      stars      INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+      review     TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (book_id, user_id)
+    )
+  `
 }
