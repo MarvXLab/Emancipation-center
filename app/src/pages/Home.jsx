@@ -3,16 +3,16 @@ import ScrollReveal from '../components/ScrollReveal'
 
 const quickStats = [
   {
-    label: 'Sunday Service', time: '8:00 AM – 12:00 PM', sub: 'Main Auditorium',
+    label: 'Sunday Service', time: '8:00 AM – 10:00 AM', sub: 'Main Sanctuary',
     icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>),
   },
   {
-    label: 'Bible Study', time: '6:00 PM – 8:00 PM', sub: 'Mondays • Main Auditorium',
-    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>),
+    label: 'Midweek Service', time: 'Wednesday • 6:00 PM', sub: 'Main Sanctuary',
+    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>),
   },
   {
-    label: 'Night Vigil', time: '11:30 PM – 3:00 AM', sub: 'Fridays • Main Auditorium',
-    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>),
+    label: 'Prayer Meeting', time: 'Friday • 7:00 PM', sub: 'Online & Physical',
+    icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>),
   },
 ]
 
@@ -47,12 +47,12 @@ export default function Home() {
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1438232992991-995b671e4668?w=1600&q=80)' }}
         />
-        {/* Strong left overlay matching template — left fully dark, right fades out */}
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, #0B0C1A 40%, #0B0C1Acc 65%, #0B0C1A55 85%, transparent 100%)' }} />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, #0B0C1A 0%, transparent 40%)' }} />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 w-full">
-          <div className="max-w-2xl">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20 w-full grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+          {/* Left: text */}
+          <div>
             <ScrollReveal animation="fade-in">
               <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-4">
                 Welcome to CAC Emancipation Center
@@ -79,20 +79,38 @@ export default function Home() {
               </div>
             </ScrollReveal>
           </div>
+
+          {/* Right: hero image panel */}
+          <ScrollReveal animation="slide-left" delay={200}>
+            <div className="hidden lg:block relative rounded-2xl overflow-hidden shadow-2xl" style={{ height: '420px' }}>
+              <img
+                src="https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=85"
+                alt="Church worship"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent" />
+              {/* Live badge */}
+              <div className="absolute top-4 left-4 flex items-center gap-1.5 bg-red-600/90 text-white text-xs font-bold px-3 py-1.5 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                LIVE SUNDAYS
+              </div>
+            </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* ── Quick Stats Strip ── */}
-      <section className="bg-card border-y border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-0 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
+      <section className="bg-[#0d0e1f] border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-border">
           {quickStats.map((s) => (
-            <div key={s.label} className="flex items-center gap-4 py-5 sm:px-8 first:pl-0 last:pr-0">
-              <div className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/20 flex items-center justify-center flex-shrink-0">
+            <div key={s.label} className="flex items-center gap-4 py-6 sm:px-10 first:pl-0 last:pr-0">
+              <div className="w-11 h-11 rounded-xl bg-[#1a1c35] flex items-center justify-center flex-shrink-0">
                 {s.icon}
               </div>
               <div>
-                <p className="text-white text-sm font-semibold">{s.label}</p>
-                <p className="text-muted text-xs mt-0.5">{s.time} &bull; {s.sub}</p>
+                <p className="text-white text-sm font-bold">{s.label}</p>
+                <p className="text-muted text-xs mt-0.5">{s.time}</p>
+                <p className="text-muted text-xs">{s.sub}</p>
               </div>
             </div>
           ))}
@@ -100,39 +118,44 @@ export default function Home() {
       </section>
 
       {/* ── Upcoming Events ── */}
-      <section className="py-16 px-4">
+      <section className="py-14 px-4 bg-bg">
         <div className="max-w-7xl mx-auto">
           <ScrollReveal animation="fade-up">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">What's Coming</p>
-                <h2 className="text-2xl font-bold text-white">Upcoming Events</h2>
-              </div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-white">Upcoming Events</h2>
               <Link to="/programs" className="text-gold text-xs font-semibold hover:text-gold-dark transition-colors">
-                View All &rarr;
+                View All Events &rarr;
               </Link>
             </div>
           </ScrollReveal>
 
-          {/* Always 3 columns on desktop, stack on mobile */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {events.map((e, i) => (
               <ScrollReveal key={e.title} animation="fade-up" delay={i * 80}>
-                <div className="card-hover group h-full flex flex-col">
-                  <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-14 h-14 bg-gold/10 border border-gold/20 rounded-xl flex flex-col items-center justify-center">
-                      <span className="text-gold text-[10px] font-bold leading-none uppercase">{e.month}</span>
-                      <span className="text-white text-xl font-extrabold leading-none mt-0.5">{e.day}</span>
+                <div className="relative group h-full flex flex-col rounded-xl overflow-hidden border border-border hover:border-gold/30 transition-all duration-300">
+                  {/* Background image */}
+                  <div
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1438232992991-995b671e4668?w=600&q=80)' }}
+                  />
+                  <div className="absolute inset-0 bg-[#0d0e1f]/80" />
+                  {/* Content */}
+                  <div className="relative z-10 p-5 flex flex-col h-full">
+                    <div className="flex items-start gap-4 mb-4">
+                      <div className="flex-shrink-0 w-14 h-14 bg-[#1a1c35]/80 rounded-xl flex flex-col items-center justify-center border border-border">
+                        <span className="text-gold text-[10px] font-bold leading-none uppercase">{e.month}</span>
+                        <span className="text-white text-xl font-extrabold leading-none mt-0.5">{e.day}</span>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-white font-bold text-sm leading-tight mb-1">{e.title}</h3>
+                        <p className="text-muted text-xs">{e.time}</p>
+                        <p className="text-muted text-xs">{e.location}</p>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-white font-semibold text-sm leading-tight mb-1">{e.title}</h3>
-                      <p className="text-muted text-xs">{e.time}</p>
-                      <p className="text-muted text-xs">{e.location}</p>
-                    </div>
+                    <button className="mt-auto w-full text-center text-xs font-semibold text-gold border border-gold/40 rounded-lg py-2.5 hover:bg-gold/10 transition-colors">
+                      Learn More
+                    </button>
                   </div>
-                  <button className="mt-4 w-full text-center text-xs font-semibold text-gold border border-gold/30 rounded-lg py-2 hover:bg-gold/10 transition-colors">
-                    Learn More
-                  </button>
                 </div>
               </ScrollReveal>
             ))}
@@ -146,7 +169,11 @@ export default function Home() {
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1507692049790-de58290a4334?w=1400&q=85)' }}
         />
-        <div className="absolute inset-0 bg-bg/85" />
+        <div className="absolute inset-0 bg-bg/88" />
+        {/* Large watermark text */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
+          <span className="text-white/5 font-extrabold text-[12rem] leading-none tracking-widest uppercase">JESUS</span>
+        </div>
 
         <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           {/* Scripture */}
@@ -162,25 +189,30 @@ export default function Home() {
             </blockquote>
           </ScrollReveal>
 
-          {/* Featured sermon card */}
+          {/* Featured sermon — compact card matching template */}
           <ScrollReveal animation="slide-left">
-            <div className="relative rounded-2xl overflow-hidden aspect-video shadow-2xl group cursor-pointer">
-              <img
-                src="https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=700&q=85"
-                alt="Walking in Faith"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-bg/90 via-bg/30 to-transparent flex flex-col justify-end p-5">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-gold flex items-center justify-center flex-shrink-0">
-                    <div className="w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-l-[10px] border-l-bg ml-0.5" />
-                  </div>
-                  <div>
-                    <p className="text-white text-sm font-semibold">Walking in Faith</p>
-                    <p className="text-muted text-xs">Pastor John Doe &bull; Apr 20, 2025</p>
+            <div className="bg-[#0d0e1f]/70 border border-border rounded-2xl p-4 flex items-center gap-4 cursor-pointer hover:border-gold/30 transition-all duration-300">
+              {/* Thumbnail */}
+              <div className="relative w-36 h-24 rounded-xl overflow-hidden flex-shrink-0">
+                <img
+                  src="https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=400&q=85"
+                  alt="Walking in Faith"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-bg/40 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-full bg-gold flex items-center justify-center">
+                    <div className="w-0 h-0 border-t-[5px] border-t-transparent border-b-[5px] border-b-transparent border-l-[9px] border-l-bg ml-0.5" />
                   </div>
                 </div>
               </div>
+              {/* Info */}
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] text-gold font-semibold uppercase tracking-widest mb-1">Watch Latest Sermon</p>
+                <p className="text-white font-bold text-sm leading-tight">Walking in Faith</p>
+                <p className="text-muted text-xs mt-1">Pastor John Doe &nbsp;|&nbsp; Apr 20, 2025</p>
+              </div>
+              {/* Arrow */}
+              <div className="flex-shrink-0 text-gold text-lg">&rsaquo;</div>
             </div>
           </ScrollReveal>
         </div>
