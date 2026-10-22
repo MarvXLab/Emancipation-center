@@ -58,19 +58,31 @@ router.post('/login', async (req, res) => {
   }
 })
 
-// Google OAuth — frontend sends the Google ID token, we verify it
+// Google OAuth — verify token with Google's tokeninfo endpoint (prevents forged tokens)
 router.post('/google', async (req, res) => {
   try {
     const { credential } = req.body
-    if (!credential) return res.status(400).json({ message: 'Google credential required' })
+    if (!credential || typeof credential !== 'string') {
+      return res.status(400).json({ message: 'Google credential required' })
+    }
 
-    // Decode the JWT from Google (no library needed — just decode the payload)
-    const parts = credential.split('.')
-    if (parts.length !== 3) return res.status(400).json({ message: 'Invalid Google token' })
+    // Verify with Google's tokeninfo — this validates the signature server-side
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    )
+    const payload = await verifyRes.json()
 
-    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'))
+    if (!verifyRes.ok || payload.error) {
+      return res.status(401).json({ message: 'Invalid Google token' })
+    }
+
+    // Verify the token was issued for our app
+    const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID
+    if (GOOGLE_CLIENT_ID && payload.aud !== GOOGLE_CLIENT_ID) {
+      return res.status(401).json({ message: 'Google token audience mismatch' })
+    }
+
     const { sub: googleId, email, name, picture } = payload
-
     if (!email) return res.status(400).json({ message: 'Could not get email from Google' })
 
     const users = readData('users.json')
@@ -92,14 +104,19 @@ router.post('/google', async (req, res) => {
   }
 })
 
-// Facebook OAuth — frontend sends the Facebook access token
+// Facebook OAuth — verify token with Facebook Graph API
 router.post('/facebook', async (req, res) => {
   try {
     const { accessToken, userID } = req.body
     if (!accessToken || !userID) return res.status(400).json({ message: 'Facebook token and userID required' })
 
+    // Sanitize userID — must be numeric only to prevent path traversal
+    if (!/^\d+$/.test(String(userID))) {
+      return res.status(400).json({ message: 'Invalid Facebook userID' })
+    }
+
     // Verify token with Facebook Graph API
-    const fbRes = await fetch(`https://graph.facebook.com/${userID}?fields=id,name,email,picture&access_token=${accessToken}`)
+    const fbRes = await fetch(`https://graph.facebook.com/${userID}?fields=id,name,email,picture&access_token=${encodeURIComponent(accessToken)}`)
     const fbData = await fbRes.json()
 
     if (fbData.error || fbData.id !== userID) {

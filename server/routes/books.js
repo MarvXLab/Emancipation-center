@@ -60,8 +60,19 @@ router.delete('/:id', authenticate, adminOnly, (req, res) => {
 router.post('/:id/rate', authenticate, async (req, res) => {
   try {
     const bookId = Number(req.params.id)
-    const { stars, review } = req.body
-    if (!stars || stars < 1 || stars > 5) return res.status(400).json({ message: 'Stars must be 1–5' })
+    if (!Number.isInteger(bookId) || bookId <= 0) {
+      return res.status(400).json({ message: 'Invalid book ID' })
+    }
+
+    const stars  = Number(req.body.stars)
+    // Strip all HTML tags from review to prevent stored XSS
+    const review = req.body.review
+      ? String(req.body.review).replace(/<[^>]*>/g, '').trim().slice(0, 500)
+      : null
+
+    if (!stars || stars < 1 || stars > 5) {
+      return res.status(400).json({ message: 'Stars must be 1–5' })
+    }
 
     // Verify user has purchased this book
     const purchased = await sql`
@@ -76,8 +87,8 @@ router.post('/:id/rate', authenticate, async (req, res) => {
 
     await sql`
       INSERT INTO ratings (book_id, user_id, stars, review)
-      VALUES (${bookId}, ${req.user.id}, ${stars}, ${review || null})
-      ON CONFLICT (book_id, user_id) DO UPDATE SET stars = ${stars}, review = ${review || null}
+      VALUES (${bookId}, ${req.user.id}, ${stars}, ${review})
+      ON CONFLICT (book_id, user_id) DO UPDATE SET stars = ${stars}, review = ${review}
     `
 
     const [updated] = await sql`

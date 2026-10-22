@@ -1,6 +1,8 @@
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
+import helmet from 'helmet'
+import { rateLimit } from 'express-rate-limit'
 import authRoutes from './routes/auth.js'
 import booksRoutes from './routes/books.js'
 import appointmentsRoutes from './routes/appointments.js'
@@ -11,6 +13,12 @@ import { initDb } from './db.js'
 const app = express()
 const PORT = process.env.PORT || 5000
 
+// Security headers
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: false, // handled by Cloudflare on frontend
+}))
+
 // Explicit allowed origins from env + always allow localhost dev
 const explicitOrigins = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(',').map((o) => o.trim())
@@ -18,29 +26,41 @@ const explicitOrigins = process.env.CLIENT_URL
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (mobile apps, curl, Render health checks)
     if (!origin) return callback(null, true)
-    // Allow localhost dev
     if (origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
       return callback(null, true)
     }
-    // Allow any Cloudflare Pages subdomain
-    if (origin.endsWith('.pages.dev')) return callback(null, true)
-    // Allow explicitly listed origins
+    // Only allow the exact production domain, not all *.pages.dev
     if (explicitOrigins.includes(origin)) return callback(null, true)
-
     callback(new Error(`CORS: origin ${origin} not allowed`))
   },
   credentials: true,
 }))
 
-app.use(express.json())
+app.use(express.json({ limit: '50kb' })) // prevent large payload attacks
 
-app.use('/api/auth', authRoutes)
-app.use('/api/books', booksRoutes)
-app.use('/api/appointments', appointmentsRoutes)
-app.use('/api/admin', adminRoutes)
-app.use('/api/orders', ordersRoutes)
+// Rate limiters
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20,
+  message: { message: 'Too many attempts, please try again in 15 minutes' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 120,
+  message: { message: 'Too many requests' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
+
+app.use('/api/auth', authLimiter, authRoutes)
+app.use('/api/books', apiLimiter, booksRoutes)
+app.use('/api/appointments', apiLimiter, appointmentsRoutes)
+app.use('/api/admin', apiLimiter, adminRoutes)
+app.use('/api/orders', apiLimiter, ordersRoutes)
 
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
 
