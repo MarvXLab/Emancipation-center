@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import ScrollReveal from '../components/ScrollReveal'
 
 const quickStats = [
-  { label: 'Sunday Service',  time: '8:00 AM – 12:00 PM', sub: 'Main Sanctuary' },
-  { label: 'Midweek Service', time: '6:00 PM – 8:00 PM',  sub: 'Wednesday' },
-  { label: 'Prayer Meeting',  time: '6:00 AM',             sub: 'Online & Physical' },
+  { label: 'Sunday Service',       time: '8:00 AM – 12:00 PM',  sub: 'Main Auditorium' },
+  { label: 'Bible Study',          time: '6:00 PM – 8:00 PM',   sub: 'Mondays • Main Auditorium' },
+  { label: 'Night Vigil',          time: '11:30 PM – 3:00 AM',  sub: 'Fridays • Main Auditorium' },
 ]
 
 const events = [

@@ -1,16 +1,18 @@
 import ScrollReveal from '../components/ScrollReveal'
 
 const schedule = [
-  { day: 'Sunday',    time: '8:00 AM',  title: 'First Service',        type: 'Worship' },
-  { day: 'Sunday',    time: '10:00 AM', title: 'Second Service',       type: 'Worship' },
-  { day: 'Wednesday', time: '6:00 PM',  title: 'Bible Study',          type: 'Teaching' },
-  { day: 'Friday',    time: '6:00 AM',  title: 'Prayer & Intercession', type: 'Prayer' },
+  { day: 'Monday',    time: '6:00 PM – 8:00 PM',    title: 'Bible Study',          type: 'Teaching' },
+  { day: 'Tuesday',   time: '8:00 AM – 12:00 PM',   title: 'Deliverance Program',  type: 'Deliverance' },
+  { day: 'Thursday',  time: '6:00 PM – 7:30 PM',    title: 'Women Prayer Meeting', type: 'Prayer' },
+  { day: 'Friday',    time: '11:30 PM – 3:00 AM',   title: 'Night Vigil',          type: 'Prayer' },
+  { day: 'Sunday',    time: '8:00 AM – 12:00 PM',   title: 'Sunday Service',       type: 'Worship' },
 ]
 
 const upcoming = [
-  { title: 'Sunday Service',   date: 'Apr 27, 2025', time: '8:00 AM - 12:00 PM',  location: 'Main Sanctuary' },
-  { title: 'Midweek Service',  date: 'Apr 30, 2025', time: '6:00 PM - 8:00 PM',   location: 'Main Sanctuary' },
-  { title: 'Prayer Meeting',   date: 'May 2, 2025',  time: '6:00 AM - 7:30 AM',   location: 'Online & Physical' },
+  { title: 'Sunday Service',        date: 'Apr 27, 2025', time: '8:00 AM – 12:00 PM',  location: 'Main Auditorium' },
+  { title: 'Bible Study',           date: 'Apr 28, 2025', time: '6:00 PM – 8:00 PM',   location: 'Main Auditorium' },
+  { title: 'Women Prayer Meeting',  date: 'May 1, 2025',  time: '6:00 PM – 7:30 PM',   location: 'Prayer Hall' },
+  { title: 'Night Vigil',           date: 'May 2, 2025',  time: '11:30 PM – 3:00 AM',  location: 'Main Auditorium' },
 ]
 
 const pastSermons = [
@@ -125,8 +127,8 @@ export default function LiveChurch() {
             <div className="card border-gold/20">
               <p className="text-gold text-xs font-semibold uppercase tracking-widest mb-3">Next Service</p>
               <h3 className="text-white font-bold mb-1">Sunday Service</h3>
-              <p className="text-muted text-xs mb-1">Apr 27, 2025 &bull; 8:00 AM - 12:00 PM</p>
-              <p className="text-muted text-xs mb-4">Main Sanctuary</p>
+              <p className="text-muted text-xs mb-1">Apr 27, 2025 &bull; 8:00 AM &ndash; 12:00 PM</p>
+              <p className="text-muted text-xs mb-4">Main Auditorium</p>
               <button className="btn-gold w-full text-center">Set Reminder</button>
             </div>
 
