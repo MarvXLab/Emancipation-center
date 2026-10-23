@@ -1,0 +1,221 @@
+import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import axios from 'axios'
+
+export default function AdminLive() {
+  const [config, setConfig]     = useState({ is_live: false, platform: 'youtube', stream_url: '', title: '' })
+  const [form, setForm]         = useState({ platform: 'youtube', stream_url: '', title: 'Sunday Service' })
+  const [loading, setLoading]   = useState(true)
+  const [saving, setSaving]     = useState(false)
+  const [error, setError]       = useState('')
+  const [success, setSuccess]   = useState('')
+
+  useEffect(() => {
+    axios.get('/api/live')
+      .then((res) => {
+        setConfig(res.data)
+        setForm({
+          platform:   res.data.platform   || 'youtube',
+          stream_url: '',
+          title:      res.data.title      || 'Sunday Service',
+        })
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [])
+
+  const save = async (goLive) => {
+    setError('')
+    setSuccess('')
+    setSaving(true)
+    try {
+      const res = await axios.put('/api/live', {
+        is_live:    goLive,
+        platform:   form.platform,
+        stream_url: goLive ? form.stream_url : config.stream_url,
+        title:      form.title,
+      })
+      setConfig(res.data)
+      setSuccess(goLive ? 'Church is now LIVE' : 'Stream has been stopped')
+      if (goLive) setForm((f) => ({ ...f, stream_url: '' }))
+    } catch (e) {
+      setError(e?.response?.data?.message || 'Failed to update live config')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const platformExamples = {
+    youtube:  'https://www.youtube.com/watch?v=VIDEO_ID  or  https://youtu.be/VIDEO_ID',
+    facebook: 'https://www.facebook.com/CACEmancipation/videos/VIDEO_ID',
+  }
+
+  return (
+    <main className="pt-14 min-h-screen bg-bg">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+
+        {/* Header */}
+        <div className="flex items-center gap-3 mb-8">
+          <Link to="/admin" className="text-muted hover:text-white transition-colors">
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+          </Link>
+          <div>
+            <p className="text-gold text-xs font-semibold tracking-widest uppercase">Admin</p>
+            <h1 className="text-2xl font-bold text-white">Live Stream Control</h1>
+          </div>
+        </div>
+
+        {/* Current status card */}
+        <div className={`rounded-2xl border p-6 mb-6 flex items-center justify-between ${
+          config.is_live
+            ? 'bg-red-500/10 border-red-500/30'
+            : 'bg-card border-border'
+        }`}>
+          <div className="flex items-center gap-4">
+            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+              config.is_live ? 'bg-red-500/20' : 'bg-[#1a2a6c]'
+            }`}>
+              {config.is_live ? (
+                <span className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
+              ) : (
+                <svg className="w-5 h-5 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              )}
+            </div>
+            <div>
+              <p className={`font-bold text-lg ${config.is_live ? 'text-red-400' : 'text-white'}`}>
+                {config.is_live ? 'LIVE NOW' : 'OFFLINE'}
+              </p>
+              {config.is_live && (
+                <p className="text-muted text-sm mt-0.5">{config.title}</p>
+              )}
+              {config.updated_at && (
+                <p className="text-muted text-xs mt-0.5">
+                  Last updated {new Date(config.updated_at).toLocaleString()}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {config.is_live && (
+            <button
+              onClick={() => save(false)}
+              disabled={saving}
+              className="bg-red-500/20 border border-red-500/40 text-red-400 text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-red-500/30 transition-colors disabled:opacity-50"
+            >
+              {saving ? 'Stopping...' : 'Stop Stream'}
+            </button>
+          )}
+        </div>
+
+        {/* Config form */}
+        <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+          <h2 className="text-white font-semibold">Stream Settings</h2>
+
+          {/* Platform selector */}
+          <div>
+            <label className="block text-xs text-muted mb-2 font-medium uppercase tracking-widest">Platform</label>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { value: 'youtube',  label: 'YouTube',  img: '/youtube.png' },
+                { value: 'facebook', label: 'Facebook', img: '/facebook.png' },
+              ].map((p) => (
+                <button
+                  key={p.value}
+                  type="button"
+                  onClick={() => setForm((f) => ({ ...f, platform: p.value }))}
+                  className={`flex items-center gap-3 p-4 rounded-xl border transition-all duration-200 ${
+                    form.platform === p.value
+                      ? 'border-gold bg-gold/5'
+                      : 'border-border hover:border-gold/40'
+                  }`}
+                >
+                  <img src={p.img} alt={p.label} className="w-6 h-6 object-contain" />
+                  <span className={`text-sm font-semibold ${form.platform === p.value ? 'text-gold' : 'text-white'}`}>
+                    {p.label}
+                  </span>
+                  {form.platform === p.value && (
+                    <svg className="w-4 h-4 text-gold ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                    </svg>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Stream title */}
+          <div>
+            <label className="block text-xs text-muted mb-2 font-medium uppercase tracking-widest">
+              Stream Title
+            </label>
+            <input
+              type="text"
+              maxLength={100}
+              placeholder="e.g. Sunday Service, Night Vigil..."
+              className="input-field w-full"
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+            />
+          </div>
+
+          {/* Stream URL */}
+          <div>
+            <label className="block text-xs text-muted mb-2 font-medium uppercase tracking-widest">
+              Stream URL
+            </label>
+            <input
+              type="url"
+              placeholder={platformExamples[form.platform]}
+              className="input-field w-full font-mono text-sm"
+              value={form.stream_url}
+              onChange={(e) => setForm((f) => ({ ...f, stream_url: e.target.value }))}
+            />
+            <p className="text-muted text-xs mt-2">
+              Paste the full {form.platform === 'youtube' ? 'YouTube' : 'Facebook'} live video URL.
+              The server will extract the video ID and build a safe embed URL automatically.
+            </p>
+          </div>
+
+          {error   && <p className="text-red-400 text-sm bg-red-400/10 border border-red-400/20 rounded-xl px-4 py-3">{error}</p>}
+          {success && <p className="text-green-400 text-sm bg-green-400/10 border border-green-400/20 rounded-xl px-4 py-3">{success}</p>}
+
+          <button
+            onClick={() => save(true)}
+            disabled={saving || !form.stream_url.trim()}
+            className="btn-gold w-full text-center disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            <span className="w-2 h-2 rounded-full bg-bg animate-pulse" />
+            {saving ? 'Going Live...' : 'Go Live'}
+          </button>
+        </div>
+
+        {/* Instructions */}
+        <div className="bg-card border border-border rounded-2xl p-6 mt-6 space-y-4">
+          <h3 className="text-white font-semibold text-sm">How to go live</h3>
+          <ol className="space-y-3">
+            {[
+              'Start your stream on YouTube or Facebook as you normally would using your phone or OBS.',
+              'Copy the live video URL from YouTube Studio or Facebook.',
+              'Paste it in the Stream URL field above and click Go Live.',
+              'The website will immediately show the live player to all visitors.',
+              'When the service ends, click Stop Stream to return the site to offline mode.',
+            ].map((step, i) => (
+              <li key={i} className="flex items-start gap-3">
+                <span className="w-6 h-6 rounded-full bg-[#1a2a6c] border border-border text-gold text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                  {i + 1}
+                </span>
+                <p className="text-muted text-sm leading-relaxed">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+      </div>
+    </main>
+  )
+}

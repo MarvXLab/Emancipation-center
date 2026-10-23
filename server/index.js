@@ -8,6 +8,7 @@ import booksRoutes from './routes/books.js'
 import appointmentsRoutes from './routes/appointments.js'
 import adminRoutes from './routes/admin.js'
 import ordersRoutes from './routes/orders.js'
+import liveRoutes from './routes/live.js'
 import { initDb } from './db.js'
 
 const app = express()
@@ -61,6 +62,7 @@ app.use('/api/books', apiLimiter, booksRoutes)
 app.use('/api/appointments', apiLimiter, appointmentsRoutes)
 app.use('/api/admin', apiLimiter, adminRoutes)
 app.use('/api/orders', apiLimiter, ordersRoutes)
+app.use('/api/live', apiLimiter, liveRoutes)
 
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
 

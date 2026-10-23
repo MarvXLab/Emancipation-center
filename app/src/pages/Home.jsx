@@ -1,4 +1,6 @@
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import axios from 'axios'
 import ScrollReveal from '../components/ScrollReveal'
 
 const quickStats = [
@@ -42,6 +44,14 @@ const books = [
 const HERO_IMG = 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=85'
 
 export default function Home() {
+  const [isLive, setIsLive] = useState(false)
+
+  useEffect(() => {
+    axios.get('/api/live')
+      .then((res) => setIsLive(res.data?.is_live === true))
+      .catch(() => {})
+  }, [])
+
   return (
     <main className="overflow-hidden bg-white">
 
@@ -90,7 +100,10 @@ export default function Home() {
 
             <ScrollReveal animation="fade-up" delay={300}>
               <div className="flex flex-wrap gap-3 mt-8">
-                <Link to="/live" className="btn-gold px-7 py-3 text-sm font-semibold">Watch Live</Link>
+                <Link to="/live" className="btn-gold px-7 py-3 text-sm font-semibold flex items-center gap-2">
+                  {isLive && <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />}
+                  {isLive ? 'Watch Live Now' : 'Watch Live'}
+                </Link>
                 <Link to="/programs" className="btn-ghost px-7 py-3 text-sm font-semibold">Our Beliefs</Link>
               </div>
             </ScrollReveal>
@@ -105,9 +118,10 @@ export default function Home() {
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-bg/70 via-transparent to-transparent" />
-              <div className="absolute top-4 left-4 flex items-center gap-1.5 bg-red-600/90 text-white text-xs font-bold px-3 py-1.5 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                LIVE SUNDAYS
+              <div className="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white text-xs font-bold"
+                style={{ background: isLive ? 'rgba(239,68,68,0.9)' : 'rgba(26,42,108,0.9)' }}>
+                <span className={`w-1.5 h-1.5 rounded-full bg-white ${isLive ? 'animate-pulse' : ''}`} />
+                {isLive ? 'LIVE NOW' : 'LIVE SUNDAYS'}
               </div>
             </div>
           </ScrollReveal>

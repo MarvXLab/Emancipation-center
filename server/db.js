@@ -33,4 +33,19 @@ export async function initDb() {
       UNIQUE (book_id, user_id)
     )
   `
+  await sql`
+    CREATE TABLE IF NOT EXISTS live_config (
+      id           INTEGER PRIMARY KEY DEFAULT 1,
+      is_live      BOOLEAN NOT NULL DEFAULT FALSE,
+      platform     TEXT NOT NULL DEFAULT 'youtube',
+      stream_url   TEXT NOT NULL DEFAULT '',
+      title        TEXT NOT NULL DEFAULT 'Sunday Service',
+      updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CHECK (id = 1)
+    )
+  `
+  await sql`
+    INSERT INTO live_config (id) VALUES (1)
+    ON CONFLICT (id) DO NOTHING
+  `
 }

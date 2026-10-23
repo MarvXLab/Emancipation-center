@@ -55,6 +55,13 @@ export default function AdminDashboard() {
                   <span className="text-white text-sm font-medium">Manage Appointments</span>
                   <span className="text-muted group-hover:text-gold transition-colors">&rarr;</span>
                 </Link>
+                <Link to="/admin/live" className="flex items-center justify-between p-4 bg-red-500/10 rounded-xl border border-red-500/20 hover:border-red-500/40 transition-all duration-200 group">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                    <span className="text-white text-sm font-medium">Live Stream Control</span>
+                  </div>
+                  <span className="text-muted group-hover:text-red-400 transition-colors">&rarr;</span>
+                </Link>
               </div>
             </div>
 

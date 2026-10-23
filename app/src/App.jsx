@@ -21,6 +21,7 @@ const MyOrders         = lazy(() => import('./pages/MyOrders'))
 const AdminDashboard   = lazy(() => import('./pages/admin/AdminDashboard'))
 const AdminBooks       = lazy(() => import('./pages/admin/AdminBooks'))
 const AdminAppointments = lazy(() => import('./pages/admin/AdminAppointments'))
+const AdminLive        = lazy(() => import('./pages/admin/AdminLive'))
 
 function PageLoader() {
   return (
@@ -68,6 +69,9 @@ function AppShell() {
             } />
             <Route path="/admin/appointments" element={
               <ProtectedRoute adminOnly><AdminAppointments /></ProtectedRoute>
+            } />
+            <Route path="/admin/live" element={
+              <ProtectedRoute adminOnly><AdminLive /></ProtectedRoute>
             } />
           </Routes>
         </Suspense>
