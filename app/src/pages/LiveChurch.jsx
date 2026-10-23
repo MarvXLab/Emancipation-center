@@ -11,6 +11,7 @@ const schedule = [
 ]
 
 const staticSermons = [
+  { title: 'CAC Emancipation Center Program', date: 'Apr 2025', duration: 'Full Program', img: 'https://img.youtube.com/vi/5_GyD9A4kPs/hqdefault.jpg', embedUrl: 'https://www.youtube.com/embed/5_GyD9A4kPs', isRecent: true },
   { title: 'Walking in Divine Purpose',   date: 'Dec 15, 2024', duration: '52 min', img: 'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=400&q=80' },
   { title: 'The Power of Covenant',       date: 'Dec 8, 2024',  duration: '48 min', img: 'https://images.unsplash.com/photo-1519491050282-cf00c82424b4?w=400&q=80' },
   { title: 'Faith That Moves Mountains',  date: 'Dec 1, 2024',  duration: '55 min', img: 'https://images.unsplash.com/photo-1438232992991-995b671e4668?w=400&q=80' },
@@ -70,6 +71,7 @@ function CountdownUnit({ value, label }) {
 export default function LiveChurch() {
   const [liveConfig, setLiveConfig]   = useState(null)
   const [loadingLive, setLoadingLive] = useState(true)
+  const [activeVideo, setActiveVideo] = useState(null)
   const nextSunday = getNextSunday()
   const countdown  = useCountdown(nextSunday.getTime())
 
@@ -231,6 +233,7 @@ export default function LiveChurch() {
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {sermons.map((s, i) => (
                   <div key={i}
+                    onClick={() => s.embedUrl && setActiveVideo(s)}
                     className="group cursor-pointer overflow-hidden rounded-xl border border-[#1E2040] hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-[#13142A]">
                     <div className="relative aspect-video overflow-hidden">
                       <img src={s.img} alt={s.title}
@@ -314,6 +317,30 @@ export default function LiveChurch() {
           </ScrollReveal>
         </div>
       </div>
+      {/* Video Modal */}
+      {activeVideo && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={() => setActiveVideo(null)}>
+          <div className="w-full max-w-3xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-white font-semibold text-sm">{activeVideo.title}</p>
+              <button onClick={() => setActiveVideo(null)} className="text-gray-400 hover:text-white transition-colors">
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div className="aspect-video rounded-2xl overflow-hidden">
+              <iframe
+                src={`${activeVideo.embedUrl}?autoplay=1`}
+                title={activeVideo.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
