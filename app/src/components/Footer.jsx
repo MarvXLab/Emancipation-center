@@ -112,8 +112,8 @@ export default function Footer() {
             <div className="min-w-[160px] sm:min-w-0">
               <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Contact Us</h4>
               <ul className="space-y-3 text-muted text-sm">
-                <li>+234 800 000 0000</li>
-                <li>info@cacemancipation.org</li>
+                <li>+2348166004635</li>
+                <li>emancipationcenter0@gmail.com</li>
                 <li className="leading-relaxed">Lagos, Nigeria</li>
               </ul>
               <div className="mt-5 pt-5 border-t border-border">
