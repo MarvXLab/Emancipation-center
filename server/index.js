@@ -9,6 +9,7 @@ import appointmentsRoutes from './routes/appointments.js'
 import adminRoutes from './routes/admin.js'
 import ordersRoutes from './routes/orders.js'
 import liveRoutes from './routes/live.js'
+import bannersRoutes from './routes/banners.js'
 import eventsRoutes from './routes/events.js'
 import { initDb } from './db.js'
 
@@ -65,6 +66,7 @@ app.use('/api/admin', apiLimiter, adminRoutes)
 app.use('/api/orders', apiLimiter, ordersRoutes)
 app.use('/api/live', apiLimiter, liveRoutes)
 app.use('/api/events', apiLimiter, eventsRoutes)
+app.use('/api/banners', apiLimiter, bannersRoutes)
 
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
 

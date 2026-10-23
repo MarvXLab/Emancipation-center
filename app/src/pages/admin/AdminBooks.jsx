@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import axios from 'axios'
 
 const CATEGORIES = ['Devotional', 'Teaching', 'Prayer', 'Leadership', 'Children']
-
 const emptyBook = { title: '', author: '', price: '', category: 'Teaching', description: '' }
+const emptyBanner = { img: '', title: '', subtitle: '' }
 
 export default function AdminBooks() {
   const [books, setBooks] = useState([])
@@ -13,6 +13,9 @@ export default function AdminBooks() {
   const [form, setForm] = useState(emptyBook)
   const [saving, setSaving] = useState(false)
   const [deleteId, setDeleteId] = useState(null)
+  const [banners, setBanners] = useState([])
+  const [bannerForm, setBannerForm] = useState(emptyBanner)
+  const [bannerSaving, setBannerSaving] = useState(false)
 
   const fetchBooks = () => {
     setLoading(true)
@@ -22,7 +25,36 @@ export default function AdminBooks() {
       .finally(() => setLoading(false))
   }
 
-  useEffect(() => { fetchBooks() }, [])
+  const fetchBanners = () => {
+    axios.get('/api/banners').then((res) => setBanners(res.data)).catch(() => {})
+  }
+
+  useEffect(() => { fetchBooks(); fetchBanners() }, [])
+
+  const addBanner = async (e) => {
+    e.preventDefault()
+    if (!bannerForm.img.trim()) return
+    setBannerSaving(true)
+    try {
+      await axios.post('/api/banners', bannerForm)
+      fetchBanners()
+      setBannerForm(emptyBanner)
+    } catch {
+      setBanners((prev) => [...prev, { id: Date.now(), ...bannerForm }])
+      setBannerForm(emptyBanner)
+    } finally {
+      setBannerSaving(false)
+    }
+  }
+
+  const deleteBanner = async (id) => {
+    try {
+      await axios.delete(`/api/banners/${id}`)
+      fetchBanners()
+    } catch {
+      setBanners((prev) => prev.filter((b) => b.id !== id))
+    }
+  }
 
   const openAdd = () => {
     setEditing(null)
@@ -120,8 +152,48 @@ export default function AdminBooks() {
               </div>
             </div>
           )}
-        </div>
-      </section>
+          {/* Banner Management */}
+          <div className="mt-12">
+            <h2 className="text-white font-bold text-xl mb-6">Banner Management</h2>
+            <form onSubmit={addBanner} className="card mb-6 space-y-4">
+              <h3 className="text-white font-semibold">Add Banner</h3>
+              <div>
+                <label className="block text-sm text-muted mb-2">Image URL</label>
+                <input type="url" required className="input-field" placeholder="https://..." value={bannerForm.img}
+                  onChange={(e) => setBannerForm({ ...bannerForm, img: e.target.value })} />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-muted mb-2">Title</label>
+                  <input type="text" className="input-field" placeholder="e.g. New Arrivals" value={bannerForm.title}
+                    onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })} />
+                </div>
+                <div>
+                  <label className="block text-sm text-muted mb-2">Subtitle</label>
+                  <input type="text" className="input-field" placeholder="e.g. Fresh titles added" value={bannerForm.subtitle}
+                    onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })} />
+                </div>
+              </div>
+              <button type="submit" disabled={bannerSaving} className="btn-gold disabled:opacity-60">
+                {bannerSaving ? 'Adding...' : 'Add Banner'}
+              </button>
+            </form>
+
+            {banners.length > 0 && (
+              <div className="space-y-3">
+                {banners.map((b) => (
+                  <div key={b.id} className="card flex items-center gap-4">
+                    <img src={b.img} alt={b.title} className="w-20 h-12 object-cover rounded-lg flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-white text-sm font-semibold truncate">{b.title || 'No title'}</p>
+                      <p className="text-muted text-xs truncate">{b.subtitle || 'No subtitle'}</p>
+                    </div>
+                    <button onClick={() => deleteBanner(b.id)} className="text-muted hover:text-red-400 transition-colors text-sm flex-shrink-0">Remove</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

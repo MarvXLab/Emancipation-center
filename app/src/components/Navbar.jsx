@@ -112,19 +112,19 @@ export default function Navbar() {
           </ul>
 
           {/* Desktop right auth */}
-          <div className="hidden md:flex items-center gap-3 flex-shrink-0">
+          <div className="hidden md:flex items-center gap-2 flex-shrink-0">
             {user ? (
               <>
                 {user.role === 'admin' && (
-                  <Link to="/admin" className="text-gold text-xs font-semibold hover:text-gold-dark transition-colors">Admin</Link>
+                  <Link to="/admin" className="text-xs font-semibold text-gold border border-gold/30 rounded-lg px-3 py-1.5 hover:bg-gold/10 transition-colors">Admin</Link>
                 )}
-                <Link to="/my-orders" className="text-muted hover:text-white transition-colors text-xs font-medium">My Orders</Link>
-                <span className="text-muted text-xs truncate max-w-[100px]">{user.name}</span>
-                <button onClick={logout} className="text-xs text-muted hover:text-white transition-colors">Sign Out</button>
+                <Link to="/my-orders" className="text-xs font-medium text-muted border border-border rounded-lg px-3 py-1.5 hover:border-gold/40 hover:text-white transition-colors">My Orders</Link>
+                <span className="text-muted text-xs truncate max-w-[100px] border border-border rounded-lg px-3 py-1.5">{user.name}</span>
+                <button onClick={logout} className="text-xs font-semibold text-muted border border-border rounded-lg px-3 py-1.5 hover:border-red-400/50 hover:text-red-400 transition-colors">Sign Out</button>
               </>
             ) : (
               <>
-                <Link to="/signin" className="text-muted hover:text-white transition-colors text-sm font-medium">Sign In</Link>
+                <Link to="/signin" className="text-muted hover:text-white transition-colors text-sm font-medium border border-border rounded-lg px-3 py-1.5 hover:border-gold/40">Sign In</Link>
                 <Link to="/create-account" className="btn-gold py-2 px-4">Join Us</Link>
               </>
             )}

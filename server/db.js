@@ -63,4 +63,13 @@ export async function initDb() {
       created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `
+  await sql`
+    CREATE TABLE IF NOT EXISTS banners (
+      id         SERIAL PRIMARY KEY,
+      img        TEXT NOT NULL,
+      title      TEXT NOT NULL DEFAULT '',
+      subtitle   TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `
 }

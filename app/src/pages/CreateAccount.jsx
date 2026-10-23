@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useToast } from '../components/Toast'
 
 // Modal that pops up when user tries to sign up via Google or Facebook
 function TermsModal({ provider, onAccept, onDecline }) {
@@ -67,7 +68,6 @@ function TermsModal({ provider, onAccept, onDecline }) {
 export default function CreateAccount() {
   const [form, setForm]         = useState({ name: '', email: '', password: '', confirm: '' })
   const [agreed, setAgreed]     = useState(false)
-  const [error, setError]       = useState('')
   const [loading, setLoading]   = useState(false)
   const [oauthLoading, setOauthLoading] = useState('')
   const [termsModal, setTermsModal]     = useState(null) // 'google' | 'facebook' | null
@@ -76,6 +76,7 @@ export default function CreateAccount() {
   const location   = useLocation()
   const from       = location.state?.from?.pathname || '/books'
   const googleBtnRef = useRef(null)
+  const toast = useToast()
 
   useEffect(() => {
     if (!window.google) return
@@ -99,7 +100,6 @@ export default function CreateAccount() {
   const handleTermsAccept = async () => {
     const provider = termsModal
     setTermsModal(null)
-    setError('')
     setOauthLoading(provider)
 
     try {
@@ -123,7 +123,7 @@ export default function CreateAccount() {
       }
       navigate(from, { replace: true })
     } catch (err) {
-      setError(err?.message || `${provider === 'google' ? 'Google' : 'Facebook'} sign-up failed. Please try again.`)
+      toast(err?.message || `${provider === 'google' ? 'Google' : 'Facebook'} sign-up failed. Please try again.`, 'error')
     } finally {
       setOauthLoading('')
     }
@@ -136,16 +136,15 @@ export default function CreateAccount() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
-    if (!agreed) { setError('Please agree to the Terms and Conditions to continue'); return }
-    if (form.password !== form.confirm) { setError('Passwords do not match'); return }
-    if (form.password.length < 6) { setError('Password must be at least 6 characters'); return }
+    if (!agreed) { toast('Please agree to the Terms and Conditions to continue', 'error'); return }
+    if (form.password !== form.confirm) { toast('Passwords do not match', 'error'); return }
+    if (form.password.length < 6) { toast('Password must be at least 6 characters', 'error'); return }
     setLoading(true)
     try {
       await register(form.name, form.email, form.password)
       navigate(from, { replace: true })
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed. Please try again.')
+      toast(err.response?.data?.message || 'Registration failed. Please try again.', 'error')
     } finally {
       setLoading(false)
     }
@@ -169,12 +168,6 @@ export default function CreateAccount() {
         </div>
 
         <div className="card space-y-4">
-          {error && (
-            <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-xs px-3 py-2.5 rounded-lg">
-              {error}
-            </div>
-          )}
-
           {/* Google button rendered by SDK */}
           <div ref={googleBtnRef} className="w-full overflow-hidden rounded-lg" />
 

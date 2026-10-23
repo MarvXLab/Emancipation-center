@@ -166,21 +166,18 @@ export default function Home() {
             {events.map((e, i) => (
               <ScrollReveal key={e.title} animation="fade-up" delay={i * 80}
                 className="flex-shrink-0 w-56 sm:w-auto">
-                {/* Reduced height: aspect-[4/5] instead of aspect-square */}
                 <div className="relative rounded-2xl overflow-hidden group cursor-pointer" style={{ aspectRatio: '4/5' }}>
                   <div
                     className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
                     style={{ backgroundImage: `url(${e.img})` }}
                   />
-                  {/* Deep navy-blue overlay matching template */}
-                  <div className="absolute inset-0 bg-[#0a1550]/85" />
+                  {/* Transparent top, dark bottom for text readability */}
+                  <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 30%, rgba(10,21,80,0.97) 100%)' }} />
                   <div className="absolute inset-0 z-10 flex flex-col justify-between p-4">
-                    {/* Date badge */}
                     <div className="w-11 h-11 bg-[#0d1640]/90 rounded-xl flex flex-col items-center justify-center border border-white/10">
                       <span className="text-gold text-[8px] font-bold leading-none uppercase">{e.month}</span>
                       <span className="text-white text-base font-extrabold leading-none mt-0.5">{e.day}</span>
                     </div>
-                    {/* Info */}
                     <div>
                       <h3 className="text-white font-bold text-xs leading-tight mb-1">{e.title}</h3>
                       <p className="text-white/60 text-[11px]">{e.time}</p>
@@ -204,9 +201,6 @@ export default function Home() {
           style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1507692049790-de58290a4334?w=1400&q=85)' }}
         />
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(11,12,26,0.82) 0%, rgba(11,12,26,0.92) 100%)' }} />
-        <div className="absolute inset-0 hidden md:flex items-center justify-center pointer-events-none select-none">
-          <span className="text-white/4 font-extrabold text-[12rem] leading-none tracking-widest uppercase">JESUS</span>
-        </div>
 
         <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           <ScrollReveal animation="slide-right">
@@ -247,7 +241,7 @@ export default function Home() {
       </section>
 
       {/* ── Previous Messages ── */}
-      <section className="py-16 px-4 bg-white">
+      <section className="py-16 px-4 bg-white" style={{ marginTop: 0 }}>
         <div className="max-w-7xl mx-auto">
           <ScrollReveal animation="fade-up">
             <div className="flex items-center justify-between mb-8">

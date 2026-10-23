@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
 import axios from 'axios'
 import ScrollReveal from '../components/ScrollReveal'
+import { useToast } from '../components/Toast'
 
 const CATEGORIES = ['All', 'Teaching', 'Prayer', 'Devotional', 'Leadership', 'Children']
 
@@ -16,7 +17,83 @@ const fallbackBooks = [
   { id: 8, title: 'Intercession Manual',        author: 'Pastor Emmanuel', price: 2000, category: 'Prayer',     rating: 4.4, ratingCount: 18, img: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&q=80' },
 ]
 
-// Star display component
+// Skeleton card
+function SkeletonCard() {
+  return (
+    <div className="bg-card border border-border rounded-2xl overflow-hidden animate-pulse">
+      <div className="bg-[#1a1b2e]" style={{ aspectRatio: '3/4' }} />
+      <div className="p-3 space-y-2">
+        <div className="h-3 bg-[#1a1b2e] rounded w-3/4" />
+        <div className="h-2 bg-[#1a1b2e] rounded w-1/2" />
+        <div className="h-2 bg-[#1a1b2e] rounded w-1/3" />
+        <div className="flex justify-between items-center pt-1">
+          <div className="h-4 bg-[#1a1b2e] rounded w-16" />
+          <div className="w-7 h-7 bg-[#1a1b2e] rounded-lg" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Banner slider
+function BannerSlider({ banners }) {
+  const [current, setCurrent] = useState(0)
+  const timerRef = useRef(null)
+
+  const go = (idx) => {
+    setCurrent((idx + banners.length) % banners.length)
+  }
+
+  useEffect(() => {
+    if (banners.length < 2) return
+    timerRef.current = setInterval(() => setCurrent((c) => (c + 1) % banners.length), 4000)
+    return () => clearInterval(timerRef.current)
+  }, [banners.length])
+
+  if (!banners.length) return null
+
+  return (
+    <div className="relative w-full rounded-2xl overflow-hidden mb-8" style={{ height: '160px' }}>
+      {banners.map((b, i) => (
+        <div
+          key={i}
+          className="absolute inset-0 transition-opacity duration-700"
+          style={{ opacity: i === current ? 1 : 0 }}
+        >
+          <img src={b.img} alt={b.title} className="w-full h-full object-cover" />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, rgba(11,12,26,0.85) 0%, rgba(11,12,26,0.3) 100%)' }} />
+          <div className="absolute inset-0 flex flex-col justify-center px-6">
+            {b.title && <p className="text-white font-bold text-lg leading-tight">{b.title}</p>}
+            {b.subtitle && <p className="text-gold text-sm mt-1">{b.subtitle}</p>}
+          </div>
+        </div>
+      ))}
+      {banners.length > 1 && (
+        <>
+          <button onClick={() => go(current - 1)}
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 flex items-center justify-center text-white hover:bg-black/70 transition-colors">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button onClick={() => go(current + 1)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/50 flex items-center justify-center text-white hover:bg-black/70 transition-colors">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+            {banners.map((_, i) => (
+              <button key={i} onClick={() => go(i)}
+                className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${i === current ? 'bg-gold w-4' : 'bg-white/40'}`} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 function Stars({ rating, size = 'sm', interactive = false, onRate }) {
   const [hovered, setHovered] = useState(0)
   const sizeClass = size === 'lg' ? 'w-6 h-6' : size === 'md' ? 'w-4 h-4' : 'w-3 h-3'
@@ -127,9 +204,7 @@ function BookDrawer({ book, onClose, onAddToCart, onRate, hasPurchased }) {
             <img src={book.img} alt={book.title} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full bg-[#1a2a6c] flex items-center justify-center">
-              <svg className="w-12 h-12 text-gold/40" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-              </svg>
+              <img src="/book.png" alt="book" className="w-16 h-16 object-contain opacity-40" />
             </div>
           )}
           <div className="absolute top-3 right-3 bg-gold text-bg text-xs font-extrabold px-3 py-1 rounded-full">
@@ -174,6 +249,7 @@ function BookDrawer({ book, onClose, onAddToCart, onRate, hasPurchased }) {
 
 export default function Books() {
   const navigate = useNavigate()
+  const toast = useToast()
   const [books, setBooks]           = useState([])
   const [cart, setCart]             = useState([])
   const [category, setCategory]     = useState('All')
@@ -183,6 +259,10 @@ export default function Books() {
   const [selectedBook, setSelected] = useState(null)
   const [ratingBook, setRatingBook] = useState(null)
   const [purchasedIds, setPurchasedIds] = useState(new Set())
+  const [banners, setBanners]       = useState([
+    { img: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1200&q=80', title: 'New Arrivals', subtitle: 'Fresh titles added to the store' },
+    { img: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=1200&q=80', title: 'Ministry Resources', subtitle: 'Books to grow your faith' },
+  ])
 
   useEffect(() => {
     axios.get('/api/books')
@@ -190,13 +270,16 @@ export default function Books() {
       .catch(() => setBooks(fallbackBooks))
       .finally(() => setLoading(false))
 
-    // Load purchased book IDs so we know who can rate
     axios.get('/api/orders')
       .then((res) => {
         const ids = new Set()
         res.data.forEach((order) => order.items?.forEach((item) => ids.add(item.id)))
         setPurchasedIds(ids)
       })
+      .catch(() => {})
+
+    axios.get('/api/banners')
+      .then((res) => { if (res.data?.length) setBanners(res.data) })
       .catch(() => {})
   }, [])
 
@@ -213,6 +296,7 @@ export default function Books() {
       if (existing) return prev.map((i) => i.id === book.id ? { ...i, qty: i.qty + 1 } : i)
       return [...prev, { ...book, qty: 1 }]
     })
+    toast(`${book.title} added to cart`, 'success')
     setCartOpen(true)
   }
 
@@ -245,21 +329,33 @@ export default function Books() {
               <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Ministry Store</p>
               <h1 className="text-2xl font-extrabold text-white">Books</h1>
             </div>
-            <button onClick={() => setCartOpen(true)}
-              className="relative flex items-center gap-2 bg-card border border-border rounded-xl px-4 py-2 text-white text-sm font-medium hover:border-gold/40 transition-colors">
-              <svg className="w-4 h-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-              Cart
-              {cartCount > 0 && (
-                <span className="bg-gold text-bg text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
-            </button>
+            <div className="flex items-center gap-2">
+              <Link to="/my-orders"
+                className="flex items-center gap-2 bg-card border border-border rounded-xl px-4 py-2 text-white text-sm font-medium hover:border-gold/40 transition-colors">
+                <svg className="w-4 h-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+                My Orders
+              </Link>
+              <button onClick={() => setCartOpen(true)}
+                className="relative flex items-center gap-2 bg-card border border-border rounded-xl px-4 py-2 text-white text-sm font-medium hover:border-gold/40 transition-colors">
+                <svg className="w-4 h-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                Cart
+                {cartCount > 0 && (
+                  <span className="bg-gold text-bg text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
+            </div>
           </div>
         </ScrollReveal>
+
+        {/* Banner */}
+        <BannerSlider banners={banners} />
 
         {/* Search */}
         <ScrollReveal animation="fade-up" className="mb-5">
@@ -333,8 +429,8 @@ export default function Books() {
 
         {/* Main grid */}
         {loading ? (
-          <div className="flex justify-center py-20">
-            <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            {Array.from({ length: 8 }).map((_, i) => <SkeletonCard key={i} />)}
           </div>
         ) : (
           <>
@@ -353,10 +449,7 @@ export default function Books() {
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       ) : (
                         <div className="w-full h-full bg-[#1a2a6c] flex items-center justify-center">
-                          <svg className="w-8 h-8 text-gold/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                              d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                          </svg>
+                          <img src="/book.png" alt="book" className="w-12 h-12 object-contain opacity-40" />
                         </div>
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-[#13142A]/90 via-transparent to-transparent" />
