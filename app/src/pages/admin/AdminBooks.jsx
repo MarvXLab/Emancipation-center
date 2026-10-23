@@ -152,6 +152,7 @@ export default function AdminBooks() {
               </div>
             </div>
           )}
+
           {/* Banner Management */}
           <div className="mt-12">
             <h2 className="text-white font-bold text-xl mb-6">Banner Management</h2>
@@ -194,6 +195,8 @@ export default function AdminBooks() {
               </div>
             )}
           </div>
+        </div>
+      </section>
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
