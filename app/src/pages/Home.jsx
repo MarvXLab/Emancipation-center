@@ -5,7 +5,7 @@ import ScrollReveal from '../components/ScrollReveal'
 
 const quickStats = [
   {
-    label: 'Sunday Service', time: '8:00 AM – 10:00 AM', sub: 'Main Sanctuary',
+    label: 'Sunday Service', time: '8:00 AM – 12:00 PM', sub: 'Main Sanctuary',
     icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>),
   },
   {
@@ -13,7 +13,7 @@ const quickStats = [
     icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>),
   },
   {
-    label: 'Prayer Meeting', time: 'Friday • 7:00 PM', sub: 'Online & Physical',
+    label: 'Night Vigil', time: 'Friday • 11:30 PM – 3:00 AM', sub: 'Online & Physical',
     icon: (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5 text-gold"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>),
   },
 ]
@@ -301,12 +301,16 @@ export default function Home() {
             {books.map((b, i) => (
               <ScrollReveal key={b.title} animation="fade-up" delay={i * 70}>
                 <div className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white">
-                  <div className="aspect-[3/4] overflow-hidden">
+                  <div className="aspect-[3/4] overflow-hidden relative">
                     <img
                       src={b.img}
                       alt={b.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      onError={(e) => { e.target.style.display='none'; e.target.nextSibling.style.display='flex' }}
                     />
+                    <div className="w-full h-full bg-[#1a2a6c] items-center justify-center hidden absolute inset-0">
+                      <img src="/book.png" alt="book" className="w-12 h-12 object-contain opacity-40" />
+                    </div>
                   </div>
                   <div className="p-3">
                     <h3 className="text-gray-900 font-semibold text-xs leading-tight mb-2">{b.title}</h3>
