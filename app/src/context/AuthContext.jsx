@@ -1,10 +1,9 @@
 import { createContext, useContext, useState, useEffect } from 'react'
 import axios from 'axios'
 
-// In production VITE_API_URL = https://your-server.onrender.com
-// In dev it falls back to '' so Vite proxy handles /api/* → localhost:5000
 const API = import.meta.env.VITE_API_URL || ''
 axios.defaults.baseURL = API
+axios.defaults.withCredentials = true // send httpOnly cookie on every request
 
 const AuthContext = createContext(null)
 
@@ -13,53 +12,46 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // Restore user identity from localStorage (non-sensitive display data only)
+    // The actual auth token lives in the httpOnly cookie — never in JS
     const stored = localStorage.getItem('cac_user')
-    const token = localStorage.getItem('cac_token')
-    if (stored && token) {
-      try {
-        setUser(JSON.parse(stored))
-        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
-      } catch {
-        localStorage.removeItem('cac_user')
-        localStorage.removeItem('cac_token')
-      }
+    if (stored) {
+      try { setUser(JSON.parse(stored)) } catch { localStorage.removeItem('cac_user') }
     }
     setLoading(false)
   }, [])
 
-  function persist(userData, token) {
+  function persist(userData) {
     setUser(userData)
+    // Only store non-sensitive display info (name, email, role) — no token
     localStorage.setItem('cac_user', JSON.stringify(userData))
-    localStorage.setItem('cac_token', token)
-    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
     return userData
   }
 
   const login = async (email, password) => {
     const res = await axios.post('/api/auth/login', { email, password })
-    return persist(res.data.user, res.data.token)
+    return persist(res.data.user)
   }
 
   const register = async (name, email, password) => {
     const res = await axios.post('/api/auth/register', { name, email, password })
-    return persist(res.data.user, res.data.token)
+    return persist(res.data.user)
   }
 
   const loginWithGoogle = async (credential) => {
     const res = await axios.post('/api/auth/google', { credential })
-    return persist(res.data.user, res.data.token)
+    return persist(res.data.user)
   }
 
   const loginWithFacebook = async (accessToken, userID) => {
     const res = await axios.post('/api/auth/facebook', { accessToken, userID })
-    return persist(res.data.user, res.data.token)
+    return persist(res.data.user)
   }
 
-  const logout = () => {
+  const logout = async () => {
+    try { await axios.post('/api/auth/logout') } catch { /* ignore */ }
     setUser(null)
     localStorage.removeItem('cac_user')
-    localStorage.removeItem('cac_token')
-    delete axios.defaults.headers.common['Authorization']
   }
 
   return (

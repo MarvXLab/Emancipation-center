@@ -86,17 +86,26 @@ export async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `
-  // Seed default admin if not exists
   await sql`
-    INSERT INTO users (id, name, email, password, role, provider)
-    VALUES (
-      'admin-001',
-      'Admin',
-      'admin@cacemancipation.org',
-      '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
-      'admin',
-      'email'
+    CREATE TABLE IF NOT EXISTS login_attempts (
+      id         SERIAL PRIMARY KEY,
+      email      TEXT NOT NULL,
+      ip         TEXT NOT NULL,
+      success    BOOLEAN NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
-    ON CONFLICT (id) DO NOTHING
   `
+  await sql`CREATE INDEX IF NOT EXISTS idx_login_attempts_email_time ON login_attempts (email, created_at)`
+  await sql`
+    CREATE TABLE IF NOT EXISTS audit_log (
+      id         SERIAL PRIMARY KEY,
+      user_id    TEXT,
+      email      TEXT,
+      action     TEXT NOT NULL,
+      ip         TEXT,
+      meta       JSONB,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `
+  await sql`CREATE INDEX IF NOT EXISTS idx_audit_log_user ON audit_log (user_id, created_at)`
 }

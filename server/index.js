@@ -2,6 +2,7 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
+import cookieParser from 'cookie-parser'
 import { rateLimit } from 'express-rate-limit'
 import authRoutes from './routes/auth.js'
 import booksRoutes from './routes/books.js'
@@ -33,14 +34,15 @@ app.use(cors({
     if (origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
       return callback(null, true)
     }
-    // Only allow the exact production domain, not all *.pages.dev
     if (explicitOrigins.includes(origin)) return callback(null, true)
     callback(new Error(`CORS: origin ${origin} not allowed`))
   },
-  credentials: true,
+  credentials: true, // required for cookies
+  exposedHeaders: ['set-cookie'],
 }))
 
 app.use(express.json({ limit: '50kb' })) // prevent large payload attacks
+app.use(cookieParser())
 
 // Rate limiters
 const authLimiter = rateLimit({
