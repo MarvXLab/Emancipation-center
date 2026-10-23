@@ -23,6 +23,7 @@ const AdminBooks       = lazy(() => import('./pages/admin/AdminBooks'))
 const AdminAppointments = lazy(() => import('./pages/admin/AdminAppointments'))
 const AdminLive        = lazy(() => import('./pages/admin/AdminLive'))
 const AdminEvents      = lazy(() => import('./pages/admin/AdminEvents'))
+const Watch            = lazy(() => import('./pages/Watch'))
 
 function PageLoader() {
   return (
@@ -44,6 +45,7 @@ function AppShell() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/live" element={<LiveChurch />} />
+            <Route path="/watch" element={<Watch />} />
             <Route path="/appointments" element={<Appointments />} />
             <Route path="/programs" element={<Programs />} />
             <Route path="/signin" element={<SignIn />} />
