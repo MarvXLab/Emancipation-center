@@ -2,12 +2,17 @@ import { Router } from 'express'
 import { readData, writeData } from '../middleware/fileStore.js'
 import { authenticate, adminOnly } from '../middleware/auth.js'
 import { sql } from '../db.js'
+import { cacheGet, cacheSet, cacheDel } from '../middleware/cache.js'
+
+const BOOKS_KEY = 'books:all'
 
 const router = Router()
 
 router.get('/', async (req, res) => {
+  const cached = cacheGet(BOOKS_KEY)
+  if (cached) return res.set('Cache-Control', 'public, max-age=60').json(cached)
+
   const books = readData('books.json')
-  // Attach avg rating + count to each book
   try {
     const rows = await sql`
       SELECT book_id, ROUND(AVG(stars)::numeric, 1) as avg, COUNT(*) as count
@@ -16,9 +21,11 @@ router.get('/', async (req, res) => {
     const ratingMap = {}
     rows.forEach((r) => { ratingMap[r.book_id] = { avg: parseFloat(r.avg), count: parseInt(r.count) } })
     const enriched = books.map((b) => ({ ...b, rating: ratingMap[b.id]?.avg || 0, ratingCount: ratingMap[b.id]?.count || 0 }))
-    res.json(enriched)
+    cacheSet(BOOKS_KEY, enriched, 60_000)
+    res.set('Cache-Control', 'public, max-age=60').json(enriched)
   } catch {
-    res.json(books.map((b) => ({ ...b, rating: 0, ratingCount: 0 })))
+    const fallback = books.map((b) => ({ ...b, rating: 0, ratingCount: 0 }))
+    res.json(fallback)
   }
 })
 
@@ -36,6 +43,7 @@ router.post('/', authenticate, adminOnly, (req, res) => {
   const newBook = { id: Date.now(), title, author, price: Number(price), category, description: description || '' }
   books.push(newBook)
   writeData('books.json', books)
+  cacheDel(BOOKS_KEY)
   res.status(201).json(newBook)
 })
 
@@ -45,6 +53,7 @@ router.put('/:id', authenticate, adminOnly, (req, res) => {
   if (idx === -1) return res.status(404).json({ message: 'Book not found' })
   books[idx] = { ...books[idx], ...req.body, id: books[idx].id }
   writeData('books.json', books)
+  cacheDel(BOOKS_KEY)
   res.json(books[idx])
 })
 
@@ -53,6 +62,7 @@ router.delete('/:id', authenticate, adminOnly, (req, res) => {
   const filtered = books.filter((b) => b.id !== Number(req.params.id))
   if (filtered.length === books.length) return res.status(404).json({ message: 'Book not found' })
   writeData('books.json', filtered)
+  cacheDel(BOOKS_KEY)
   res.json({ message: 'Book deleted' })
 })
 
@@ -95,6 +105,7 @@ router.post('/:id/rate', authenticate, async (req, res) => {
       SELECT ROUND(AVG(stars)::numeric, 1) as avg, COUNT(*) as count
       FROM ratings WHERE book_id = ${bookId}
     `
+    cacheDel(BOOKS_KEY)
     res.json({ avg: parseFloat(updated.avg), count: parseInt(updated.count) })
   } catch (err) {
     console.error('Rating error:', err)

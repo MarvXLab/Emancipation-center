@@ -1,6 +1,9 @@
 import { Router } from 'express'
 import { authenticate, adminOnly } from '../middleware/auth.js'
 import { sql } from '../db.js'
+import { cacheGet, cacheSet, cacheDel } from '../middleware/cache.js'
+
+const EVENTS_KEY = 'events:upcoming'
 
 const router = Router()
 
@@ -11,6 +14,8 @@ function sanitizeText(val, max = 200) {
 
 // GET /api/events — public
 router.get('/', async (req, res) => {
+  const cached = cacheGet(EVENTS_KEY)
+  if (cached) return res.set('Cache-Control', 'public, max-age=60').json(cached)
   try {
     const rows = await sql`
       SELECT * FROM events
@@ -18,8 +23,8 @@ router.get('/', async (req, res) => {
       ORDER BY date ASC, time ASC
       LIMIT 20
     `
-    res.set('Cache-Control', 'public, max-age=60')
-    res.json(rows)
+    cacheSet(EVENTS_KEY, rows, 60_000)
+    res.set('Cache-Control', 'public, max-age=60').json(rows)
   } catch (err) {
     console.error('Events fetch error:', err)
     res.status(500).json({ message: 'Failed to fetch events' })
@@ -50,6 +55,7 @@ router.post('/', authenticate, adminOnly, async (req, res) => {
       )
       RETURNING *
     `
+    cacheDel(EVENTS_KEY)
     res.status(201).json(row)
   } catch (err) {
     console.error('Event create error:', err)
@@ -83,6 +89,7 @@ router.put('/:id', authenticate, adminOnly, async (req, res) => {
       RETURNING *
     `
     if (!row) return res.status(404).json({ message: 'Event not found' })
+    cacheDel(EVENTS_KEY)
     res.json(row)
   } catch (err) {
     console.error('Event update error:', err)
@@ -96,6 +103,7 @@ router.delete('/:id', authenticate, adminOnly, async (req, res) => {
     const id = parseInt(req.params.id, 10)
     if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ message: 'Invalid event ID' })
     await sql`DELETE FROM events WHERE id = ${id}`
+    cacheDel(EVENTS_KEY)
     res.json({ message: 'Event deleted' })
   } catch (err) {
     console.error('Event delete error:', err)
