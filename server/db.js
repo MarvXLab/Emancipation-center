@@ -72,4 +72,31 @@ export async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `
+  await sql`
+    CREATE TABLE IF NOT EXISTS users (
+      id         TEXT PRIMARY KEY,
+      name       TEXT NOT NULL,
+      email      TEXT NOT NULL UNIQUE,
+      password   TEXT,
+      role       TEXT NOT NULL DEFAULT 'user',
+      provider   TEXT NOT NULL DEFAULT 'email',
+      google_id  TEXT,
+      facebook_id TEXT,
+      picture    TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `
+  // Seed default admin if not exists
+  await sql`
+    INSERT INTO users (id, name, email, password, role, provider)
+    VALUES (
+      'admin-001',
+      'Admin',
+      'admin@cacemancipation.org',
+      '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
+      'admin',
+      'email'
+    )
+    ON CONFLICT (id) DO NOTHING
+  `
 }
