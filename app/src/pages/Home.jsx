@@ -18,38 +18,21 @@ const quickStats = [
   },
 ]
 
-const events = [
-  { month: 'APR', day: '26', title: 'Annual Revival Conference', time: '10:00 AM – 4:00 PM', location: 'Main Sanctuary',
-    img: 'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=600&q=80' },
-  { month: 'MAY', day: '03', title: 'Youth Fellowship', time: '2:00 PM – 5:00 PM', location: 'Youth Hall',
-    img: 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=600&q=80' },
-  { month: 'MAY', day: '10', title: 'Marriage Seminar', time: '9:00 AM – 1:00 PM', location: 'Conference Room',
-    img: 'https://images.unsplash.com/photo-1438232992991-995b671e4668?w=600&q=80' },
-]
-
-const sermons = [
-  { title: 'Walking in Faith',      speaker: 'Pastor John Doe', date: 'Apr 20, 2025', img: 'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=500&q=80' },
-  { title: 'The Power of Prayer',   speaker: 'Pastor John Doe', date: 'Apr 13, 2025', img: 'https://images.unsplash.com/photo-1519491050282-cf00c82424b4?w=500&q=80' },
-  { title: "Living God's Purpose",  speaker: 'Pastor John Doe', date: 'Apr 06, 2025', img: 'https://images.unsplash.com/photo-1438232992991-995b671e4668?w=500&q=80' },
-  { title: 'Overcoming Trials',     speaker: 'Pastor John Doe', date: 'Mar 30, 2025', img: 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=500&q=80' },
-]
-
-const books = [
-  { title: 'The Power of Faith',    price: '₦1,500', img: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&q=80' },
-  { title: 'Kingdom Living',        price: '₦1,500', img: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?w=300&q=80' },
-  { title: 'Destined for More',     price: '₦1,500', img: 'https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=300&q=80' },
-  { title: 'Prayer Changes Things', price: '₦1,500', img: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&q=80' },
-]
+const events = []
+const sermons = []
+const books = []
 
 const HERO_IMG = 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=85'
 
 export default function Home() {
-  const [isLive, setIsLive] = useState(false)
+  const [isLive, setIsLive]   = useState(false)
+  const [events, setEvents]   = useState([])
+  const [books, setBooks]     = useState([])
 
   useEffect(() => {
-    axios.get('/api/live')
-      .then((res) => setIsLive(res.data?.is_live === true))
-      .catch(() => {})
+    axios.get('/api/live').then((res) => setIsLive(res.data?.is_live === true)).catch(() => {})
+    axios.get('/api/events').then((res) => setEvents(res.data.slice(0, 3))).catch(() => {})
+    axios.get('/api/books').then((res) => setBooks(res.data.slice(0, 4))).catch(() => {})
   }, [])
 
   return (
@@ -160,37 +143,38 @@ export default function Home() {
             </div>
           </ScrollReveal>
 
-          {/* Mobile: horizontal scroll row; Desktop: 3-col grid */}
-          <div className="flex gap-3 overflow-x-auto pb-2 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-4"
-            style={{ scrollbarWidth: 'none' }}>
-            {events.map((e, i) => (
-              <ScrollReveal key={e.title} animation="fade-up" delay={i * 80}
-                className="flex-shrink-0 w-56 sm:w-auto">
-                <div className="relative rounded-2xl overflow-hidden group cursor-pointer" style={{ aspectRatio: '4/5' }}>
-                  <div
-                    className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
-                    style={{ backgroundImage: `url(${e.img})` }}
-                  />
-                  {/* Transparent top, dark bottom for text readability */}
-                  <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 30%, rgba(10,21,80,0.97) 100%)' }} />
-                  <div className="absolute inset-0 z-10 flex flex-col justify-between p-4">
-                    <div className="w-11 h-11 bg-[#0d1640]/90 rounded-xl flex flex-col items-center justify-center border border-white/10">
-                      <span className="text-gold text-[8px] font-bold leading-none uppercase">{e.month}</span>
-                      <span className="text-white text-base font-extrabold leading-none mt-0.5">{e.day}</span>
+          {events.length > 0 ? (
+            <div className="flex gap-3 overflow-x-auto pb-2 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-4"
+              style={{ scrollbarWidth: 'none' }}>
+              {events.map((e, i) => {
+                const d = new Date(e.date + 'T00:00:00')
+                const month = d.toLocaleDateString('en-NG', { month: 'short' }).toUpperCase()
+                const day   = d.getDate()
+                return (
+                  <ScrollReveal key={e.id} animation="fade-up" delay={i * 80} className="flex-shrink-0 w-56 sm:w-auto">
+                    <div className="relative rounded-2xl overflow-hidden group cursor-pointer" style={{ aspectRatio: '4/5' }}>
+                      <div className="absolute inset-0 bg-[#0a1550]" />
+                      <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 30%, rgba(10,21,80,0.97) 100%)' }} />
+                      <div className="absolute inset-0 z-10 flex flex-col justify-between p-4">
+                        <div className="w-11 h-11 bg-[#0d1640]/90 rounded-xl flex flex-col items-center justify-center border border-white/10">
+                          <span className="text-gold text-[8px] font-bold leading-none uppercase">{month}</span>
+                          <span className="text-white text-base font-extrabold leading-none mt-0.5">{day}</span>
+                        </div>
+                        <div>
+                          <h3 className="text-white font-bold text-xs leading-tight mb-1">{e.title}</h3>
+                          <p className="text-white/60 text-[11px]">{e.time}</p>
+                          <p className="text-white/60 text-[11px] mb-3">{e.location}</p>
+                          <button className="w-full text-center text-[11px] font-semibold text-gold border border-gold/40 rounded-lg py-1.5 hover:bg-gold/15 transition-colors">Learn More</button>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-white font-bold text-xs leading-tight mb-1">{e.title}</h3>
-                      <p className="text-white/60 text-[11px]">{e.time}</p>
-                      <p className="text-white/60 text-[11px] mb-3">{e.location}</p>
-                      <button className="w-full text-center text-[11px] font-semibold text-gold border border-gold/40 rounded-lg py-1.5 hover:bg-gold/15 transition-colors">
-                        Learn More
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
+                  </ScrollReveal>
+                )
+              })}
+            </div>
+          ) : (
+            <p className="text-gray-400 text-sm text-center py-10">No upcoming events at this time.</p>
+          )}
         </div>
       </section>
 
@@ -218,11 +202,7 @@ export default function Home() {
           <ScrollReveal animation="slide-left">
             <div className="bg-[#0d0e1f]/70 border border-border rounded-2xl p-4 flex items-center gap-4 cursor-pointer hover:border-gold/30 transition-all duration-300">
               <div className="relative w-36 h-24 rounded-xl overflow-hidden flex-shrink-0">
-                <img
-                  src="https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=400&q=85"
-                  alt="Walking in Faith"
-                  className="w-full h-full object-cover"
-                />
+                <img src="https://img.youtube.com/vi/5_GyD9A4kPs/hqdefault.jpg" alt="Latest Program" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-bg/40 flex items-center justify-center">
                   <div className="w-8 h-8 rounded-full bg-gold flex items-center justify-center">
                     <div className="w-0 h-0 border-t-[5px] border-t-transparent border-b-[5px] border-b-transparent border-l-[9px] border-l-bg ml-0.5" />
@@ -230,9 +210,9 @@ export default function Home() {
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-gold font-semibold uppercase tracking-widest mb-1">Watch Latest Sermon</p>
-                <p className="text-white font-bold text-sm leading-tight">Walking in Faith</p>
-                <p className="text-muted text-xs mt-1">Pastor John Doe &nbsp;|&nbsp; Apr 20, 2025</p>
+                <p className="text-[10px] text-gold font-semibold uppercase tracking-widest mb-1">Watch Latest Program</p>
+                <p className="text-white font-bold text-sm leading-tight">CAC Emancipation Center Program</p>
+                <p className="text-muted text-xs mt-1">Apr 2025</p>
               </div>
               <div className="flex-shrink-0 text-gold text-lg">&rsaquo;</div>
             </div>
@@ -255,30 +235,30 @@ export default function Home() {
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {sermons.map((s, i) => (
-              <ScrollReveal key={s.title} animation="fade-up" delay={i * 70}>
-                <div className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white">
-                  <div className="relative aspect-video overflow-hidden">
-                    <img
-                      src={s.img}
-                      alt={s.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <div className="w-10 h-10 rounded-full bg-gold flex items-center justify-center">
-                        <div className="w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-l-[10px] border-l-[#0B0C1A] ml-0.5" />
+          {sermons.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {sermons.map((s, i) => (
+                <ScrollReveal key={i} animation="fade-up" delay={i * 70}>
+                  <div className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white">
+                    <div className="relative aspect-video overflow-hidden">
+                      <img src={s.img} alt={s.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <div className="w-10 h-10 rounded-full bg-gold flex items-center justify-center">
+                          <div className="w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-l-[10px] border-l-[#0B0C1A] ml-0.5" />
+                        </div>
                       </div>
                     </div>
+                    <div className="p-4">
+                      <h3 className="text-gray-900 font-semibold text-sm leading-tight mb-1">{s.title}</h3>
+                      <p className="text-gray-500 text-xs">{s.date}</p>
+                    </div>
                   </div>
-                  <div className="p-4">
-                    <h3 className="text-gray-900 font-semibold text-sm leading-tight mb-1">{s.title}</h3>
-                    <p className="text-gray-500 text-xs">{s.speaker} &bull; {s.date}</p>
-                  </div>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
+                </ScrollReveal>
+              ))}
+            </div>
+          ) : (
+            <p className="text-gray-400 text-sm text-center py-10">No previous messages yet. Check back after the next service.</p>
+          )}
         </div>
       </section>
 
@@ -297,32 +277,34 @@ export default function Home() {
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {books.map((b, i) => (
-              <ScrollReveal key={b.title} animation="fade-up" delay={i * 70}>
-                <div className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white">
-                  <div className="aspect-[3/4] overflow-hidden relative">
-                    <img
-                      src={b.img}
-                      alt={b.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      onError={(e) => { e.target.style.display='none'; e.target.nextSibling.style.display='flex' }}
-                    />
-                    <div className="w-full h-full bg-[#1a2a6c] items-center justify-center hidden absolute inset-0">
-                      <img src="/book.png" alt="book" className="w-12 h-12 object-contain opacity-40" />
+          {books.length > 0 ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {books.map((b, i) => (
+                <ScrollReveal key={b.id} animation="fade-up" delay={i * 70}>
+                  <div className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white">
+                    <div className="aspect-[3/4] overflow-hidden relative">
+                      {b.img ? (
+                        <img src={b.img} alt={b.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      ) : (
+                        <div className="w-full h-full bg-[#1a2a6c] flex items-center justify-center">
+                          <img src="/book.png" alt="book" className="w-12 h-12 object-contain opacity-40" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-3">
+                      <h3 className="text-gray-900 font-semibold text-xs leading-tight mb-2">{b.title}</h3>
+                      <div className="flex flex-col gap-1.5">
+                        <span className="text-gold font-bold text-sm">₦{Number(b.price).toLocaleString()}</span>
+                        <Link to="/books" className="w-full text-center bg-gold text-bg text-[11px] font-semibold py-1.5 rounded-lg hover:bg-gold-dark transition-colors">Order Now</Link>
+                      </div>
                     </div>
                   </div>
-                  <div className="p-3">
-                    <h3 className="text-gray-900 font-semibold text-xs leading-tight mb-2">{b.title}</h3>
-                    <div className="flex flex-col gap-1.5">
-                      <span className="text-gold font-bold text-sm">{b.price}</span>
-                      <Link to="/books" className="w-full text-center bg-gold text-bg text-[11px] font-semibold py-1.5 rounded-lg hover:bg-gold-dark transition-colors">Order Now</Link>
-                    </div>
-                  </div>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
+                </ScrollReveal>
+              ))}
+            </div>
+          ) : (
+            <p className="text-gray-400 text-sm text-center py-10">No books available yet.</p>
+          )}
         </div>
       </section>
 

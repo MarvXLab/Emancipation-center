@@ -1,4 +1,5 @@
-import { useRef, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import axios from 'axios'
 import ScrollReveal from '../components/ScrollReveal'
 
 const WEEKLY = [
@@ -26,18 +27,8 @@ const WEEKLY = [
   },
 ]
 
-const ANNOUNCEMENTS = [
-  { id: 1, title: 'New Service Time Update', date: '2025-01-05', body: 'Please note that our Sunday second service has been moved from 10:00 AM to 10:30 AM effective from January 12, 2025.' },
-  { id: 2, title: 'Choir Auditions Open', date: '2025-01-03', body: 'The music department is holding auditions for new choir members every Saturday in January from 2:00 PM to 4:00 PM. All voices welcome.' },
-  { id: 3, title: 'Church Library Now Open', date: '2024-12-28', body: 'Our church library is now open to all members. Visit the library desk after Sunday services to register and borrow books.' },
-]
-
-const UPCOMING = [
-  { id: 1, title: 'Annual Convention 2025', date: '2025-01-10', endDate: '2025-01-12', time: '9:00 AM', location: 'Main Auditorium', desc: 'A three-day convention of worship, teaching and fellowship.', featured: true },
-  { id: 2, title: 'Youth Summit 2025', date: '2025-01-24', time: '10:00 AM', location: 'Youth Hall', desc: 'Empowering the next generation with purpose and vision.', featured: true },
-  { id: 3, title: 'Marriage Enrichment Seminar', date: '2025-02-07', time: '9:00 AM', location: 'Conference Room A', desc: 'Building stronger homes through godly principles.', featured: false },
-  { id: 4, title: 'Women of Virtue Conference', date: '2025-02-21', time: '10:00 AM', location: 'Main Auditorium', desc: 'A gathering of women to celebrate, encourage and equip one another.', featured: false },
-]
+const ANNOUNCEMENTS = []
+const UPCOMING = []
 
 function formatDate(dateStr, endDateStr) {
   const date = new Date(dateStr)
@@ -52,8 +43,10 @@ export default function Programs() {
   const todayIndex = new Date().getDay()
   const scrollRef  = useRef(null)
   const todayRef   = useRef(null)
+  const [upcoming, setUpcoming] = useState([])
 
   useEffect(() => {
+    axios.get('/api/events').then((res) => setUpcoming(res.data)).catch(() => {})
     if (todayRef.current && scrollRef.current) {
       const container = scrollRef.current
       const card      = todayRef.current
@@ -154,33 +147,30 @@ export default function Programs() {
             <h2 className="text-2xl font-bold text-gray-900">Upcoming Events</h2>
           </ScrollReveal>
           <div className="grid md:grid-cols-2 gap-5">
-            {UPCOMING.map((event, i) => (
+            {upcoming.length > 0 ? upcoming.map((event, i) => (
               <ScrollReveal key={event.id} animation="fade-up" delay={i * 80}>
-                <div className={`bg-white rounded-2xl border p-5 hover:border-gold/40 hover:shadow-md transition-all duration-200 h-full ${
-                  event.featured ? 'border-gold/30' : 'border-gray-200'
-                }`}>
+                <div className="bg-white rounded-2xl border border-gray-200 p-5 hover:border-gold/40 hover:shadow-md transition-all duration-200 h-full">
                   <div className="flex items-start gap-4">
-                    <div className={`flex-shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center ${
-                      event.featured ? 'bg-gold' : 'bg-gray-100 border border-gray-200'
-                    }`}>
-                      <span className={`text-xs font-bold leading-none ${event.featured ? 'text-white/70' : 'text-gray-400'}`}>
-                        {new Date(event.date).toLocaleDateString('en-NG', { month: 'short' }).toUpperCase()}
+                    <div className="flex-shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center bg-gold">
+                      <span className="text-xs font-bold leading-none text-white/70">
+                        {new Date(event.date + 'T00:00:00').toLocaleDateString('en-NG', { month: 'short' }).toUpperCase()}
                       </span>
-                      <span className={`text-xl font-extrabold leading-none ${event.featured ? 'text-white' : 'text-gray-900'}`}>
-                        {new Date(event.date).getDate()}
+                      <span className="text-xl font-extrabold leading-none text-white">
+                        {new Date(event.date + 'T00:00:00').getDate()}
                       </span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      {event.featured && <span className="text-xs bg-gold text-bg px-2 py-0.5 rounded-full font-semibold mb-2 inline-block">Featured</span>}
                       <h3 className="text-gray-900 font-bold leading-tight">{event.title}</h3>
-                      <p className="text-gold text-xs font-medium mt-1">{formatDate(event.date, event.endDate)}</p>
+                      <p className="text-gold text-xs font-medium mt-1">{formatDate(event.date)}</p>
                       <p className="text-gray-500 text-xs mt-0.5">{event.time} &bull; {event.location}</p>
-                      <p className="text-gray-500 text-sm mt-2 leading-relaxed">{event.desc}</p>
+                      {event.description && <p className="text-gray-500 text-sm mt-2 leading-relaxed">{event.description}</p>}
                     </div>
                   </div>
                 </div>
               </ScrollReveal>
-            ))}
+            )) : (
+              <p className="text-gray-400 text-sm col-span-2 text-center py-10">No upcoming events. Check back soon.</p>
+            )}
           </div>
         </div>
       </section>
@@ -193,7 +183,7 @@ export default function Programs() {
             <h2 className="text-2xl font-bold text-gray-900">Announcements</h2>
           </ScrollReveal>
           <div className="space-y-4 max-w-3xl">
-            {ANNOUNCEMENTS.map((ann, i) => (
+            {ANNOUNCEMENTS.length > 0 ? ANNOUNCEMENTS.map((ann, i) => (
               <ScrollReveal key={ann.id} animation="fade-up" delay={i * 80}>
                 <div className="bg-white rounded-2xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 flex items-start gap-4 p-5">
                   <div className="flex-shrink-0 w-1 self-stretch bg-gold rounded-full" />
@@ -208,7 +198,9 @@ export default function Programs() {
                   </div>
                 </div>
               </ScrollReveal>
-            ))}
+            )) : (
+              <p className="text-gray-400 text-sm text-center py-10">No announcements at this time.</p>
+            )}
           </div>
         </div>
       </section>
