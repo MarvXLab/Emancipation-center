@@ -105,16 +105,21 @@ function toFacebookEmbed(url) {
 }
 
 // GET /api/live — public, returns current live state
+// Cache-Control header lets Cloudflare cache this for 15s
+// so 20k concurrent users polling every 30s = ~2 requests/min to the origin
 router.get('/', async (req, res) => {
   try {
     const [config] = await sql`SELECT * FROM live_config WHERE id = 1`
-    if (!config) return res.json({ is_live: false, platform: 'youtube', stream_url: '', title: '' })
+    if (!config) return res.json({ is_live: false, platform: 'youtube', stream_url: '', title: '', last_stream_url: '', last_stream_title: '' })
+    res.set('Cache-Control', 'public, max-age=15, stale-while-revalidate=10')
     res.json({
-      is_live:    config.is_live,
-      platform:   config.platform,
-      stream_url: config.stream_url,
-      title:      config.title,
-      updated_at: config.updated_at,
+      is_live:           config.is_live,
+      platform:          config.platform,
+      stream_url:        config.stream_url,
+      title:             config.title,
+      last_stream_url:   config.last_stream_url   || '',
+      last_stream_title: config.last_stream_title || '',
+      updated_at:        config.updated_at,
     })
   } catch (err) {
     console.error('Live config fetch error:', err)
@@ -168,6 +173,8 @@ router.put('/', authenticate, adminOnly, async (req, res) => {
           platform   = ${platform},
           stream_url = ${safeUrl},
           title      = ${safeTitle},
+          last_stream_url   = CASE WHEN ${!is_live} AND stream_url != '' THEN stream_url ELSE last_stream_url END,
+          last_stream_title = CASE WHEN ${!is_live} AND title != '' THEN title ELSE last_stream_title END,
           updated_at = NOW()
       WHERE id = 1
     `

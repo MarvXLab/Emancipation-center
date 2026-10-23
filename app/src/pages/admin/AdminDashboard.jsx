@@ -62,6 +62,10 @@ export default function AdminDashboard() {
                   </div>
                   <span className="text-muted group-hover:text-red-400 transition-colors">&rarr;</span>
                 </Link>
+                <Link to="/admin/events" className="flex items-center justify-between p-4 bg-card-2 rounded-xl border border-border hover:border-gold/40 transition-all duration-200 group">
+                  <span className="text-white text-sm font-medium">Manage Events</span>
+                  <span className="text-muted group-hover:text-gold transition-colors">&rarr;</span>
+                </Link>
               </div>
             </div>
 

@@ -35,17 +35,32 @@ export async function initDb() {
   `
   await sql`
     CREATE TABLE IF NOT EXISTS live_config (
-      id           INTEGER PRIMARY KEY DEFAULT 1,
-      is_live      BOOLEAN NOT NULL DEFAULT FALSE,
-      platform     TEXT NOT NULL DEFAULT 'youtube',
-      stream_url   TEXT NOT NULL DEFAULT '',
-      title        TEXT NOT NULL DEFAULT 'Sunday Service',
-      updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      id                 INTEGER PRIMARY KEY DEFAULT 1,
+      is_live            BOOLEAN NOT NULL DEFAULT FALSE,
+      platform           TEXT NOT NULL DEFAULT 'youtube',
+      stream_url         TEXT NOT NULL DEFAULT '',
+      title              TEXT NOT NULL DEFAULT 'Sunday Service',
+      last_stream_url    TEXT NOT NULL DEFAULT '',
+      last_stream_title  TEXT NOT NULL DEFAULT '',
+      updated_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       CHECK (id = 1)
     )
   `
   await sql`
     INSERT INTO live_config (id) VALUES (1)
     ON CONFLICT (id) DO NOTHING
+  `
+  await sql`ALTER TABLE live_config ADD COLUMN IF NOT EXISTS last_stream_url TEXT NOT NULL DEFAULT ''`
+  await sql`ALTER TABLE live_config ADD COLUMN IF NOT EXISTS last_stream_title TEXT NOT NULL DEFAULT ''`
+  await sql`
+    CREATE TABLE IF NOT EXISTS events (
+      id          SERIAL PRIMARY KEY,
+      title       TEXT NOT NULL,
+      date        DATE NOT NULL,
+      time        TEXT NOT NULL,
+      location    TEXT NOT NULL DEFAULT 'Main Auditorium',
+      description TEXT NOT NULL DEFAULT '',
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
   `
 }
