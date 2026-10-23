@@ -8,6 +8,7 @@ const TYPES = [
   { id: 'marriage',    label: 'Marriage Counselling',   desc: 'Pre-marital or marital counselling with our family team.' },
   { id: 'dedication',  label: 'Child Dedication',       desc: 'Schedule a child dedication ceremony.' },
   { id: 'membership',  label: 'Membership Inquiry',     desc: 'Learn about becoming a member of CAC Emancipation Center.' },
+  { id: 'other',       label: 'Other',                  desc: 'Something else? Describe what you need below.' },
 ]
 
 const TIME_SLOTS = ['9:00 AM', '10:00 AM', '11:00 AM', '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM']
@@ -101,7 +102,7 @@ function CalendarWidget({ selectedDate, onSelect }) {
 
 export default function Appointments() {
   const [step, setStep]           = useState(1)
-  const [form, setForm]           = useState({ type: '', date: '', time: '', name: '', email: '', phone: '', message: '' })
+  const [form, setForm]           = useState({ type: '', customType: '', date: '', time: '', name: '', email: '', phone: '', message: '' })
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading]     = useState(false)
   const [events, setEvents]       = useState([])
@@ -128,7 +129,7 @@ export default function Appointments() {
   const reset = () => {
     setSubmitted(false)
     setStep(1)
-    setForm({ type: '', date: '', time: '', name: '', email: '', phone: '', message: '' })
+    setForm({ type: '', customType: '', date: '', time: '', name: '', email: '', phone: '', message: '' })
   }
 
   if (submitted) {
@@ -195,7 +196,10 @@ export default function Appointments() {
               <div className="space-y-3">
                 {TYPES.map((type) => (
                   <button key={type.id}
-                    onClick={() => { setForm({ ...form, type: type.id }); setStep(2) }}
+                    onClick={() => {
+                      setForm({ ...form, type: type.id, customType: '' })
+                      if (type.id !== 'other') setStep(2)
+                    }}
                     className={`w-full text-left p-4 rounded-xl border transition-all duration-200 ${
                       form.type === type.id
                         ? 'border-gold bg-gold/5'
@@ -205,6 +209,28 @@ export default function Appointments() {
                     <p className="text-gray-500 text-xs mt-0.5">{type.desc}</p>
                   </button>
                 ))}
+                {form.type === 'other' && (
+                  <div className="bg-gray-50 rounded-xl p-4 border border-gold/30 space-y-3">
+                    <div>
+                      <label className="block text-xs text-gray-500 mb-1.5">Describe your appointment</label>
+                      <input
+                        type="text"
+                        required
+                        maxLength={100}
+                        className="input-field"
+                        placeholder="e.g. Deliverance session, House blessing..."
+                        value={form.customType}
+                        onChange={(e) => setForm({ ...form, customType: e.target.value })}
+                      />
+                    </div>
+                    <button
+                      onClick={() => { if (form.customType.trim()) setStep(2) }}
+                      disabled={!form.customType.trim()}
+                      className="btn-gold w-full text-center disabled:opacity-50">
+                      Continue
+                    </button>
+                  </div>
+                )}
               </div>
             </ScrollReveal>
           )}
@@ -266,7 +292,9 @@ export default function Appointments() {
                 </div>
 
                 <div className="bg-gold/5 rounded-2xl p-4 border border-gold/20 mb-4">
-                  <p className="text-gold text-sm font-semibold">{selectedType?.label}</p>
+                  <p className="text-gold text-sm font-semibold">
+                    {form.type === 'other' ? form.customType : selectedType?.label}
+                  </p>
                   <p className="text-gray-500 text-xs mt-1">
                     {new Date(form.date + 'T00:00:00').toLocaleDateString('en-NG', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} at {form.time}
                   </p>

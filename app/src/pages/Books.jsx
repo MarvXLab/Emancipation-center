@@ -235,7 +235,7 @@ export default function Books() {
   const featured = [...books].sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 4)
 
   return (
-    <main className="pt-14 min-h-screen bg-[#0B0C1A]">
+    <main className="pt-14 min-h-screen bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
         {/* Header */}

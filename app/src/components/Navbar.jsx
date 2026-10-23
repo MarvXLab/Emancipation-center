@@ -133,9 +133,12 @@ export default function Navbar() {
           {/* Mobile top bar: just logo + auth */}
           <div className="flex md:hidden items-center gap-2 ml-auto">
             {user ? (
-              <button onClick={logout} className="text-xs text-muted hover:text-white border border-border rounded-lg px-3 py-1.5">
-                Sign Out
-              </button>
+              <>
+                <Link to="/my-orders" className="text-xs text-muted hover:text-white border border-border rounded-lg px-3 py-1.5">Orders</Link>
+                <button onClick={logout} className="text-xs text-muted hover:text-white border border-border rounded-lg px-3 py-1.5">
+                  Sign Out
+                </button>
+              </>
             ) : (
               <Link to="/signin" className="text-xs btn-gold py-1.5 px-3">Sign In</Link>
             )}

@@ -57,7 +57,7 @@ function useCountdown(target) {
 function CountdownUnit({ value, label }) {
   return (
     <div className="flex flex-col items-center">
-      <div className="bg-[#0B0C1A] rounded-xl w-14 h-14 flex items-center justify-center border border-gray-200">
+      <div className="bg-[#13142A] rounded-xl w-14 h-14 flex items-center justify-center border border-[#1E2040]">
         <span className="text-white font-extrabold text-xl tabular-nums">
           {String(value).padStart(2, '0')}
         </span>
@@ -104,14 +104,14 @@ export default function LiveChurch() {
 
   return (
     <main className="pt-14 min-h-screen bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid lg:grid-cols-3 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid lg:grid-cols-3 gap-4">
 
         {/* ── Left: Player + platforms + past sermons ── */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-4">
 
           {/* Header */}
           <ScrollReveal animation="fade-up">
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+            <div className="bg-[#0B0C1A] rounded-2xl p-5 border border-[#1E2040]">
               <div className="flex items-center gap-3 mb-2">
                 {isLive ? (
                   <span className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-bold px-3 py-1.5 rounded-full">
@@ -119,14 +119,14 @@ export default function LiveChurch() {
                     LIVE NOW
                   </span>
                 ) : (
-                  <span className="flex items-center gap-2 bg-gray-100 border border-gray-200 text-gray-500 text-xs font-bold px-3 py-1.5 rounded-full">
-                    <span className="w-2 h-2 rounded-full bg-gray-400" />
+                  <span className="flex items-center gap-2 bg-[#13142A] border border-[#1E2040] text-gray-400 text-xs font-bold px-3 py-1.5 rounded-full">
+                    <span className="w-2 h-2 rounded-full bg-gray-500" />
                     OFFLINE
                   </span>
                 )}
-                <h1 className="text-gray-900 font-bold text-xl">Live Church</h1>
+                <h1 className="text-white font-bold text-xl">Live Church</h1>
               </div>
-              <p className="text-gray-500 text-sm">
+              <p className="text-gray-400 text-sm">
                 Join us live from anywhere in the world. Stream quality and subtitles are available via the player settings.
               </p>
             </div>
@@ -135,7 +135,7 @@ export default function LiveChurch() {
           {/* Player */}
           <ScrollReveal animation="scale-up">
             {loadingLive ? (
-              <div className="w-full aspect-video bg-gray-100 rounded-2xl border border-gray-200 flex items-center justify-center">
+              <div className="w-full aspect-video bg-[#0B0C1A] rounded-2xl border border-[#1E2040] flex items-center justify-center">
                 <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin" />
               </div>
             ) : isLive ? (
@@ -167,16 +167,16 @@ export default function LiveChurch() {
                 </p>
               </div>
             ) : (
-              <div className="w-full aspect-video bg-gray-50 border border-gray-200 rounded-2xl flex flex-col items-center justify-center gap-6 px-6">
+              <div className="w-full aspect-video bg-[#0B0C1A] border border-[#1E2040] rounded-2xl flex flex-col items-center justify-center gap-6 px-6">
                 <div className="text-center">
-                  <div className="w-16 h-16 rounded-2xl bg-[#0B0C1A] flex items-center justify-center mx-auto mb-4">
+                  <div className="w-16 h-16 rounded-2xl bg-[#13142A] border border-[#1E2040] flex items-center justify-center mx-auto mb-4">
                     <svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
                         d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                     </svg>
                   </div>
-                  <p className="text-gray-900 font-bold text-lg mb-1">Not Live Right Now</p>
-                  <p className="text-gray-500 text-sm">Join us this Sunday for our live service</p>
+                  <p className="text-white font-bold text-lg mb-1">Not Live Right Now</p>
+                  <p className="text-gray-400 text-sm">Join us this Sunday for our live service</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <CountdownUnit value={countdown.days}    label="Days"    />
@@ -187,7 +187,7 @@ export default function LiveChurch() {
                   <span className="text-gold font-bold text-2xl pb-5">:</span>
                   <CountdownUnit value={countdown.seconds} label="Sec"     />
                 </div>
-                <p className="text-gray-400 text-xs">
+                <p className="text-gray-500 text-xs">
                   Next service: Sunday{' '}
                   {nextSunday.toLocaleDateString('en-NG', { month: 'long', day: 'numeric', year: 'numeric' })}{' '}
                   at 8:00 AM
@@ -198,20 +198,20 @@ export default function LiveChurch() {
 
           {/* Platforms */}
           <ScrollReveal animation="fade-up">
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+            <div className="bg-[#0B0C1A] rounded-2xl p-5 border border-[#1E2040]">
               <p className="text-gray-400 text-xs font-semibold uppercase tracking-widest mb-4">Also Streaming On</p>
               <div className="flex flex-col gap-2">
                 {platforms.map((p) => (
                   <a key={p.name} href={p.href} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-3 rounded-xl border border-gray-200 hover:border-gold/40 hover:bg-gold/5 transition-all duration-200">
-                    <div className="w-9 h-9 rounded-xl bg-white border border-gray-200 flex items-center justify-center flex-shrink-0">
+                    className="flex items-center gap-4 p-3 rounded-xl border border-[#1E2040] hover:border-gold/40 hover:bg-gold/5 transition-all duration-200">
+                    <div className="w-9 h-9 rounded-xl bg-[#13142A] border border-[#1E2040] flex items-center justify-center flex-shrink-0">
                       <img src={p.icon} alt={p.name} className="w-5 h-5 object-contain" />
                     </div>
                     <div>
-                      <p className="text-gray-900 text-sm font-semibold">{p.name}</p>
-                      <p className="text-gray-500 text-xs">{p.handle}</p>
+                      <p className="text-white text-sm font-semibold">{p.name}</p>
+                      <p className="text-gray-400 text-xs">{p.handle}</p>
                     </div>
-                    <svg className="w-4 h-4 text-gray-400 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="w-4 h-4 text-gray-500 ml-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                         d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
@@ -223,15 +223,15 @@ export default function LiveChurch() {
 
           {/* Previous Messages */}
           <ScrollReveal animation="fade-up">
-            <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+            <div className="bg-[#0B0C1A] rounded-2xl p-5 border border-[#1E2040]">
               <div className="flex items-center justify-between mb-5">
-                <h2 className="text-gray-900 font-bold">Previous Messages</h2>
+                <h2 className="text-white font-bold">Previous Messages</h2>
                 <span className="text-gray-400 text-xs">{sermons.length} messages</span>
               </div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {sermons.map((s, i) => (
                   <div key={i}
-                    className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white">
+                    className="group cursor-pointer overflow-hidden rounded-xl border border-[#1E2040] hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-[#13142A]">
                     <div className="relative aspect-video overflow-hidden">
                       <img src={s.img} alt={s.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -252,8 +252,8 @@ export default function LiveChurch() {
                       </div>
                     </div>
                     <div className="p-3">
-                      <h3 className="text-gray-900 font-medium text-xs leading-tight mb-1 truncate">{s.title}</h3>
-                      <p className="text-gray-500 text-xs">{s.date}</p>
+                      <h3 className="text-white font-medium text-xs leading-tight mb-1 truncate">{s.title}</h3>
+                      <p className="text-gray-400 text-xs">{s.date}</p>
                     </div>
                   </div>
                 ))}
@@ -263,7 +263,7 @@ export default function LiveChurch() {
         </div>
 
         {/* ── Right sidebar: dark navy ── */}
-        <div className="space-y-5">
+        <div className="space-y-4">
           <ScrollReveal animation="slide-left">
 
             {/* Next Service */}
