@@ -149,20 +149,38 @@ export default function LiveChurch() {
                     sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
                   />
                 </div>
-                <p className="text-gray-400 text-xs text-center">
-                  Use the gear icon in the player to change quality (480p / 720p / 1080p) or enable subtitles.
-                  Having trouble?{' '}
-                  <a
-                    href={liveConfig.platform === 'youtube'
-                      ? 'https://www.youtube.com/@CACEmancipation'
-                      : 'https://www.facebook.com/CACEmancipation'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gold hover:underline"
+                <div className="flex items-center justify-between">
+                  <p className="text-gray-400 text-xs">
+                    Having trouble?{' '}
+                    <a
+                      href={liveConfig.platform === 'youtube'
+                        ? 'https://www.youtube.com/@emancipation-center'
+                        : 'https://www.facebook.com/CACEmancipation'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-gold hover:underline"
+                    >
+                      Watch on {liveConfig.platform === 'youtube' ? 'YouTube' : 'Facebook'}
+                    </a>
+                  </p>
+                  <button
+                    onClick={() => {
+                      const url = window.location.href
+                      if (navigator.share) {
+                        navigator.share({ title: liveConfig.title || 'CAC Emancipation Center Live', text: 'Join us live!', url })
+                      } else {
+                        navigator.clipboard.writeText(url)
+                        alert('Link copied to clipboard!')
+                      }
+                    }}
+                    className="flex items-center gap-2 text-xs font-semibold text-gold border border-gold/30 rounded-lg px-4 py-2 hover:bg-gold/10 transition-colors"
                   >
-                    Watch directly on {liveConfig.platform === 'youtube' ? 'YouTube' : 'Facebook'}
-                  </a>
-                </p>
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                    </svg>
+                    Share Live
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="w-full aspect-video bg-[#0B0C1A] border border-[#1E2040] rounded-2xl flex flex-col items-center justify-center gap-6 px-6">
