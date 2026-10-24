@@ -8,10 +8,11 @@ import { sql } from '../db.js'
 const router = Router()
 
 const COOKIE_NAME = 'cac_token'
+const IS_PROD = process.env.NODE_ENV === 'production'
 const COOKIE_OPTS = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'strict',
+  secure: IS_PROD,
+  sameSite: IS_PROD ? 'none' : 'lax', // 'none' required for cross-origin (pages.dev → onrender.com)
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
 }
 

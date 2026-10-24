@@ -38,8 +38,7 @@ app.use(cors({
     if (explicitOrigins.includes(origin)) return callback(null, true)
     callback(new Error(`CORS: origin ${origin} not allowed`))
   },
-  credentials: true, // required for cookies
-  exposedHeaders: ['set-cookie'],
+  credentials: true,
 }))
 
 // Webhook must use raw body — register before express.json()
