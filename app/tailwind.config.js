@@ -4,15 +4,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg:       '#0B0C1A',
-        'bg-2':   '#0F1020',
-        card:     '#13142A',
-        'card-2': '#1A1B35',
+        bg:       '#ffffff',
+        'bg-2':   '#f8f8f8',
+        card:     '#ffffff',
+        'card-2': '#f4f4f6',
         gold:     '#F5C842',
         'gold-dark': '#D4A017',
-        border:   '#1E2040',
-        muted:    '#8B8FA8',
+        border:   '#e5e7eb',
+        muted:    '#6b7280',
         navy:     '#0B0C1A',
+        dark:     '#0B0C1A',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
