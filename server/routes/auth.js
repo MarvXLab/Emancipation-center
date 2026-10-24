@@ -81,7 +81,7 @@ router.post('/register', async (req, res) => {
     const token = signToken(user)
     await audit('register', { userId: user.id, email: normalizedEmail, ip })
     res.cookie(COOKIE_NAME, token, COOKIE_OPTS)
-    res.status(201).json({ user: safeUser(user) })
+    res.status(201).json({ token, user: safeUser(user) })
   } catch {
     res.status(500).json({ message: 'Server error' })
   }
@@ -118,7 +118,7 @@ router.post('/login', async (req, res) => {
     await audit('login', { userId: user.id, email: normalizedEmail, ip })
     const token = signToken(user)
     res.cookie(COOKIE_NAME, token, COOKIE_OPTS)
-    res.json({ user: safeUser(user) })
+    res.json({ token, user: safeUser(user) })
   } catch {
     res.status(500).json({ message: 'Server error' })
   }
@@ -163,7 +163,7 @@ router.post('/google', async (req, res) => {
     await audit('login_google', { userId: user.id, email: normalizedEmail, ip })
     const token = signToken(user)
     res.cookie(COOKIE_NAME, token, COOKIE_OPTS)
-    res.json({ user: safeUser(user) })
+    res.json({ token, user: safeUser(user) })
   } catch {
     res.status(500).json({ message: 'Server error during Google sign-in' })
   }
@@ -200,7 +200,7 @@ router.post('/facebook', async (req, res) => {
     await audit('login_facebook', { userId: user.id, email: emailToUse, ip })
     const token = signToken(user)
     res.cookie(COOKIE_NAME, token, COOKIE_OPTS)
-    res.json({ user: safeUser(user) })
+    res.json({ token, user: safeUser(user) })
   } catch {
     res.status(500).json({ message: 'Server error during Facebook sign-in' })
   }

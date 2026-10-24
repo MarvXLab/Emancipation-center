@@ -73,7 +73,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="fixed bottom-28 md:bottom-6 right-4 z-[100] flex flex-col gap-2 items-end">
+      <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 items-end">
         {toasts.map((t) => (
           <Toast key={t.id} {...t} onRemove={remove} />
         ))}
