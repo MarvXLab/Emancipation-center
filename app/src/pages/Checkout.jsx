@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
@@ -21,21 +21,57 @@ export default function Checkout() {
   })
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading]     = useState(false)
+  const [error, setError]         = useState('')
+
+  // Load Paystack inline script once
+  useEffect(() => {
+    if (document.getElementById('paystack-js')) return
+    const s = document.createElement('script')
+    s.id  = 'paystack-js'
+    s.src = 'https://js.paystack.co/v1/inline.js'
+    s.async = true
+    document.body.appendChild(s)
+  }, [])
 
   const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0)
   const shipping = subtotal > 10000 ? 0 : 1500
   const total    = subtotal + shipping
 
+  const placeOrder = async (paystackRef = null) => {
+    setLoading(true)
+    setError('')
+    try {
+      await axios.post('/api/orders', { items: cart, form, subtotal, shipping, total, paystackRef })
+      setSubmitted(true)
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to place order. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setLoading(true)
-    try {
-      await axios.post('/api/orders', { items: cart, form, subtotal, shipping, total })
-    } catch (err) {
-      console.error('Order save failed:', err)
+    if (form.paymentMethod === 'paystack') {
+      const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY
+      if (!publicKey || !window.PaystackPop) {
+        setError('Payment system not ready. Please refresh and try again.')
+        return
+      }
+      const handler = window.PaystackPop.setup({
+        key: publicKey,
+        email: form.email,
+        amount: total * 100, // kobo
+        currency: 'NGN',
+        ref: `CAC-${Date.now()}`,
+        metadata: { name: form.name, phone: form.phone },
+        onSuccess: (tx) => placeOrder(tx.reference),
+        onCancel: () => setError('Payment was cancelled.'),
+      })
+      handler.openIframe()
+    } else {
+      placeOrder(null)
     }
-    setLoading(false)
-    setSubmitted(true)
   }
 
   if (cart.length === 0 && !submitted) {
@@ -155,6 +191,7 @@ export default function Checkout() {
                     {loading ? 'Processing...' : `Place Order — ₦${total.toLocaleString()}`}
                   </button>
                 </div>
+                {error && <p className="text-red-400 text-xs text-center mt-2">{error}</p>}
               </div>
             )}
           </form>

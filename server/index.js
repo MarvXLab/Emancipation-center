@@ -4,6 +4,7 @@ import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
 import { rateLimit } from 'express-rate-limit'
+import paymentsRoutes from './routes/payments.js'
 import authRoutes from './routes/auth.js'
 import booksRoutes from './routes/books.js'
 import appointmentsRoutes from './routes/appointments.js'
@@ -40,6 +41,9 @@ app.use(cors({
   credentials: true, // required for cookies
   exposedHeaders: ['set-cookie'],
 }))
+
+// Webhook must use raw body — register before express.json()
+app.use('/api/payments', paymentsRoutes)
 
 app.use(express.json({ limit: '50kb' })) // prevent large payload attacks
 app.use(cookieParser())

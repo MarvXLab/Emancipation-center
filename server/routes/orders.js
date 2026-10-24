@@ -5,18 +5,38 @@ import { sql } from '../db.js'
 
 const router = Router()
 
-// POST /api/orders — place a new order (requires auth)
+// Verify Paystack transaction server-side before trusting it
+async function verifyPaystack(reference) {
+  const secret = process.env.PAYSTACK_SECRET_KEY
+  const res = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+    headers: { Authorization: `Bearer ${secret}` },
+  })
+  const data = await res.json()
+  return data?.data?.status === 'success' ? data.data : null
+}
+
+// POST /api/orders — place order, verify Paystack if applicable
 router.post('/', authenticate, async (req, res) => {
   try {
-    const { items, form, subtotal, shipping, total } = req.body
+    const { items, form, subtotal, shipping, total, paystackRef } = req.body
     if (!items?.length || !form || total == null) {
       return res.status(400).json({ message: 'Missing order data' })
     }
 
+    // If Paystack was chosen, verify the transaction server-side
+    if (form.paymentMethod === 'paystack') {
+      if (!paystackRef) return res.status(400).json({ message: 'Payment reference missing' })
+      const tx = await verifyPaystack(paystackRef)
+      if (!tx) return res.status(402).json({ message: 'Payment could not be verified' })
+      // Verify amount matches (Paystack amount is in kobo)
+      if (tx.amount !== total * 100) return res.status(402).json({ message: 'Payment amount mismatch' })
+    }
+
     const id = `CAC${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 100)}`
+    const status = form.paymentMethod === 'paystack' ? 'paid' : 'in_transit'
 
     await sql`
-      INSERT INTO orders (id, user_id, user_email, items, form, subtotal, shipping, total, status)
+      INSERT INTO orders (id, user_id, user_email, items, form, subtotal, shipping, total, status, paystack_ref)
       VALUES (
         ${id},
         ${req.user.id},
@@ -26,7 +46,8 @@ router.post('/', authenticate, async (req, res) => {
         ${subtotal},
         ${shipping},
         ${total},
-        'in_transit'
+        ${status},
+        ${paystackRef || null}
       )
     `
 
@@ -46,19 +67,16 @@ router.get('/', authenticate, async (req, res) => {
       WHERE user_id = ${req.user.id}
       ORDER BY created_at DESC
     `
-
-    const orders = rows.map((r) => ({
-      id:        r.id,
-      date:      r.created_at,
-      items:     r.items,
-      form:      r.form,
-      subtotal:  r.subtotal,
-      shipping:  r.shipping,
-      total:     r.total,
-      status:    r.status,
-    }))
-
-    res.json(orders)
+    res.json(rows.map((r) => ({
+      id:       r.id,
+      date:     r.created_at,
+      items:    r.items,
+      form:     r.form,
+      subtotal: r.subtotal,
+      shipping: r.shipping,
+      total:    r.total,
+      status:   r.status,
+    })))
   } catch (err) {
     console.error('Order fetch error:', err)
     res.status(500).json({ message: 'Failed to fetch orders' })

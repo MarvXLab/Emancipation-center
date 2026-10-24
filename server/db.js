@@ -10,18 +10,20 @@ export const sql = neon(process.env.DATABASE_URL)
 export async function initDb() {
   await sql`
     CREATE TABLE IF NOT EXISTS orders (
-      id          TEXT PRIMARY KEY,
-      user_id     TEXT NOT NULL,
-      user_email  TEXT NOT NULL,
-      items       JSONB NOT NULL,
-      form        JSONB NOT NULL,
-      subtotal    INTEGER NOT NULL,
-      shipping    INTEGER NOT NULL,
-      total       INTEGER NOT NULL,
-      status      TEXT NOT NULL DEFAULT 'in_transit',
-      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      id            TEXT PRIMARY KEY,
+      user_id       TEXT NOT NULL,
+      user_email    TEXT NOT NULL,
+      items         JSONB NOT NULL,
+      form          JSONB NOT NULL,
+      subtotal      INTEGER NOT NULL,
+      shipping      INTEGER NOT NULL,
+      total         INTEGER NOT NULL,
+      status        TEXT NOT NULL DEFAULT 'in_transit',
+      paystack_ref  TEXT,
+      created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `
+  await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS paystack_ref TEXT`
   await sql`
     CREATE TABLE IF NOT EXISTS ratings (
       id         SERIAL PRIMARY KEY,
