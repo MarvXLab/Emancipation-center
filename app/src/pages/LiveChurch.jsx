@@ -1,20 +1,20 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import ScrollReveal from '../components/ScrollReveal'
 
 const schedule = [
-  { day: 'Monday',   time: '6:00 PM 8:00 PM',   title: 'Bible Study',          type: 'Teaching'    },
-  { day: 'Tuesday',  time: '8:00 AM 12:00 PM',  title: 'Deliverance Program',  type: 'Deliverance' },
-  { day: 'Thursday', time: '6:00 PM 7:30 PM',   title: 'Women Prayer Meeting', type: 'Prayer'      },
-  { day: 'Friday',   time: '11:30 PM 3:00 AM',  title: 'Night Vigil',          type: 'Prayer'      },
-  { day: 'Sunday',   time: '8:00 AM 12:00 PM',  title: 'Sunday Service',       type: 'Worship'     },
+  { day: 'Monday',   time: '6:00 PM to 8:00 PM',   title: 'Bible Study',          type: 'Teaching'    },
+  { day: 'Tuesday',  time: '8:00 AM to 12:00 PM',  title: 'Deliverance Program',  type: 'Deliverance' },
+  { day: 'Thursday', time: '6:00 PM to 7:30 PM',   title: 'Women Prayer Meeting', type: 'Prayer'      },
+  { day: 'Friday',   time: '11:30 PM to 3:00 AM',  title: 'Night Vigil',          type: 'Prayer'      },
+  { day: 'Sunday',   time: '8:00 AM to 12:00 PM',  title: 'Sunday Service',       type: 'Worship'     },
 ]
 
 const platforms = [
   { name: 'YouTube',  handle: '@emancipation-center', icon: '/youtube.png',  href: 'https://www.youtube.com/@emancipation-center' },
-  { name: 'Facebook', handle: 'CAC Emancipation', icon: '/facebook.png', href: '#' },
-  { name: 'TikTok',   handle: '@cacemancipation',  icon: '/tik-tok.png',  href: '#' },
+  { name: 'Facebook', handle: 'CAC Emancipation',     icon: '/facebook.png', href: '#' },
+  { name: 'TikTok',   handle: '@cacemancipation',     icon: '/tik-tok.png',  href: '#' },
 ]
 
 function getNextSunday() {
@@ -62,36 +62,66 @@ function CountdownUnit({ value, label }) {
 
 export default function LiveChurch() {
   const [liveConfig, setLiveConfig]   = useState(null)
+  // null = still loading, false = confirmed offline, object = data received
   const [loadingLive, setLoadingLive] = useState(true)
   const [sermons, setSermons]         = useState([])
+  const retryRef = useRef(null)
   const navigate = useNavigate()
   const nextSunday = getNextSunday()
   const countdown  = useCountdown(nextSunday.getTime())
 
   useEffect(() => {
-    const fetchLive = () => {
+    let retryCount = 0
+
+    const fetchLive = (isRetry = false) => {
       axios.get('/api/live')
-        .then((res) => setLiveConfig(res.data))
-        .catch(() => setLiveConfig({ is_live: false }))
-        .finally(() => setLoadingLive(false))
+        .then((res) => {
+          retryCount = 0
+          setLiveConfig(res.data)
+          setLoadingLive(false)
+        })
+        .catch(() => {
+          // Server may be waking up (Render cold start) — retry up to 4 times
+          // before giving up and showing offline
+          if (retryCount < 4) {
+            retryCount++
+            retryRef.current = setTimeout(() => fetchLive(true), 8000)
+          } else {
+            setLiveConfig({ is_live: false })
+            setLoadingLive(false)
+          }
+        })
     }
+
     fetchLive()
-    const iv = setInterval(fetchLive, 30000)
-    return () => clearInterval(iv)
+    const iv = setInterval(() => fetchLive(), 30000)
+    return () => {
+      clearInterval(iv)
+      clearTimeout(retryRef.current)
+    }
   }, [])
 
   useEffect(() => {
     axios.get('/api/sermons').then((res) => setSermons(res.data)).catch(() => {})
   }, [])
 
-  const isLive = liveConfig?.is_live === true
+  const isLive     = liveConfig?.is_live === true
   const isFacebook = liveConfig?.platform === 'facebook'
+
+  const handleShare = () => {
+    const url = window.location.href
+    if (navigator.share) {
+      navigator.share({ title: liveConfig?.title || 'CAC Emancipation Center Live', text: 'Join us live!', url })
+    } else {
+      navigator.clipboard.writeText(url)
+    }
+  }
 
   return (
     <main className="pt-14 min-h-screen bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid lg:grid-cols-3 gap-4">
 
-        {/* ── Left: Player + platforms + past sermons ── */}
+        {/* Left: Player + platforms + past sermons */}
         <div className="lg:col-span-2 space-y-4">
 
           {/* Header */}
@@ -120,23 +150,18 @@ export default function LiveChurch() {
           {/* Player */}
           <ScrollReveal animation="scale-up">
             {loadingLive ? (
-              <div className="w-full aspect-video bg-[#0B0C1A] rounded-2xl border border-[#1E2040] flex items-center justify-center">
+              <div className="w-full aspect-video bg-[#0B0C1A] rounded-2xl border border-[#1E2040] flex flex-col items-center justify-center gap-3">
                 <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin" />
+                <p className="text-gray-400 text-xs">Connecting to server...</p>
               </div>
             ) : isLive ? (
               <div className="space-y-3">
                 {isFacebook ? (
-                  // Facebook embeds require domain allowlisting — link out instead
                   <div className="w-full aspect-video bg-[#0B0C1A] rounded-2xl border border-[#1E2040] flex flex-col items-center justify-center gap-4 px-6">
                     <img src="/facebook.png" alt="Facebook" className="w-12 h-12 object-contain" />
                     <p className="text-white font-bold text-lg">Live on Facebook</p>
                     <p className="text-gray-400 text-sm text-center">{liveConfig.title}</p>
-                    <a
-                      href={liveConfig.stream_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-gold text-center"
-                    >
+                    <a href={liveConfig.stream_url} target="_blank" rel="noopener noreferrer" className="btn-gold text-center">
                       Watch on Facebook
                     </a>
                   </div>
@@ -156,26 +181,16 @@ export default function LiveChurch() {
                   <p className="text-gray-400 text-xs">
                     Having trouble?{' '}
                     <a
-                      href={liveConfig.platform === 'youtube'
-                        ? 'https://www.youtube.com/@emancipation-center'
-                        : 'https://www.facebook.com/CACEmancipation'}
+                      href={isFacebook ? 'https://www.facebook.com/CACEmancipation' : 'https://www.youtube.com/@emancipation-center'}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-gold hover:underline"
                     >
-                      Watch on {liveConfig.platform === 'youtube' ? 'YouTube' : 'Facebook'}
+                      Watch on {isFacebook ? 'Facebook' : 'YouTube'}
                     </a>
                   </p>
                   <button
-                    onClick={() => {
-                      const url = window.location.href
-                      if (navigator.share) {
-                        navigator.share({ title: liveConfig.title || 'CAC Emancipation Center Live', text: 'Join us live!', url })
-                      } else {
-                        navigator.clipboard.writeText(url)
-                        alert('Link copied to clipboard!')
-                      }
-                    }}
+                    onClick={handleShare}
                     className="flex items-center gap-2 text-xs font-semibold text-gold border border-gold/30 rounded-lg px-4 py-2 hover:bg-gold/10 transition-colors"
                   >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -186,6 +201,7 @@ export default function LiveChurch() {
                 </div>
               </div>
             ) : (
+              <div className="w-full aspect-video bg-[#0B0C1A] border border-[#1E2040] rounded-2xl flex flex-col items-center justify-center gap-6 px-6">
                 <div className="text-center">
                   <div className="w-16 h-16 rounded-2xl bg-[#13142A] border border-[#1E2040] flex items-center justify-center mx-auto mb-4">
                     <svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -206,9 +222,7 @@ export default function LiveChurch() {
                   <CountdownUnit value={countdown.seconds} label="Sec"     />
                 </div>
                 <p className="text-gray-500 text-xs">
-                  Next service: Sunday{' '}
-                  {nextSunday.toLocaleDateString('en-NG', { month: 'long', day: 'numeric', year: 'numeric' })}{' '}
-                  at 8:00 AM
+                  Next service: Sunday {nextSunday.toLocaleDateString('en-NG', { month: 'long', day: 'numeric', year: 'numeric' })} at 8:00 AM
                 </p>
               </div>
             )}
@@ -246,42 +260,45 @@ export default function LiveChurch() {
                 <h2 className="text-white font-bold">Previous Messages</h2>
                 <span className="text-gray-400 text-xs">{sermons.length} messages</span>
               </div>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {sermons.map((s, i) => (
-                  <div key={i}
-                    onClick={() => s.embedUrl && navigate(`/watch?v=${encodeURIComponent(s.embedUrl)}&title=${encodeURIComponent(s.title)}`)}
-                    className="group cursor-pointer overflow-hidden rounded-xl border border-[#1E2040] hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-[#13142A]">
-                    <div className="relative aspect-video overflow-hidden">
-                      <img src={s.img} alt={s.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                      <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <div className="w-10 h-10 rounded-full bg-gold flex items-center justify-center">
-                          <svg className="w-4 h-4 text-bg ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M8 5v14l11-7z" />
-                          </svg>
+              {sermons.length === 0 ? (
+                <p className="text-gray-500 text-sm text-center py-6">No messages uploaded yet</p>
+              ) : (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {sermons.map((s) => (
+                    <div
+                      key={s.id}
+                      onClick={() => navigate(`/watch?v=${encodeURIComponent(s.embedUrl)}&title=${encodeURIComponent(s.title)}`)}
+                      className="group cursor-pointer overflow-hidden rounded-xl border border-[#1E2040] hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-[#13142A]"
+                    >
+                      <div className="relative aspect-video overflow-hidden">
+                        <img
+                          src={s.thumbnail}
+                          alt={s.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="w-10 h-10 rounded-full bg-gold flex items-center justify-center">
+                            <svg className="w-4 h-4 text-bg ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M8 5v14l11-7z" />
+                            </svg>
+                          </div>
                         </div>
                       </div>
-                      {s.isRecent && (
-                        <div className="absolute top-2 left-2 bg-red-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">
-                          RECENT
-                        </div>
-                      )}
-                      <div className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                        {s.duration}
+                      <div className="p-3">
+                        <h3 className="text-white font-medium text-xs leading-tight mb-1 truncate">{s.title}</h3>
+                        <p className="text-gray-400 text-xs">
+                          {new Date(s.date).toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        </p>
                       </div>
                     </div>
-                    <div className="p-3">
-                      <h3 className="text-white font-medium text-xs leading-tight mb-1 truncate">{s.title}</h3>
-                      <p className="text-gray-400 text-xs">{s.date}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </ScrollReveal>
         </div>
 
-        {/* ── Right sidebar: dark navy ── */}
+        {/* Right sidebar */}
         <div className="space-y-4">
           <ScrollReveal animation="slide-left">
 
@@ -292,13 +309,15 @@ export default function LiveChurch() {
               <p className="text-gray-400 text-xs mb-1">
                 {nextSunday.toLocaleDateString('en-NG', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
               </p>
-              <p className="text-gray-400 text-xs mb-4">8:00 AM – 12:00 PM &bull; Main Auditorium</p>
+              <p className="text-gray-400 text-xs mb-4">8:00 AM to 12:00 PM &bull; Main Auditorium</p>
+
+              {/* Only show countdown when NOT live */}
               {isLive ? (
                 <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3">
                   <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse flex-shrink-0" />
                   <span className="text-red-400 text-sm font-bold">We are LIVE right now!</span>
                 </div>
-              ) : (
+              ) : !loadingLive ? (
                 <div className="flex items-center gap-2 flex-wrap">
                   <CountdownUnit value={countdown.days}    label="D" />
                   <span className="text-gold font-bold text-lg pb-4">:</span>
@@ -306,11 +325,11 @@ export default function LiveChurch() {
                   <span className="text-gold font-bold text-lg pb-4">:</span>
                   <CountdownUnit value={countdown.minutes} label="M" />
                 </div>
-              )}
+              ) : null}
             </div>
 
             {/* Weekly Schedule */}
-            <div className="bg-[#0B0C1A] rounded-2xl p-5 border border-[#1E2040] mt-5">
+            <div className="bg-[#0B0C1A] rounded-2xl p-5 border border-[#1E2040] mt-4">
               <p className="text-white font-semibold mb-4">Weekly Schedule</p>
               <div className="space-y-0">
                 {schedule.map((s, i) => (

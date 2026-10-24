@@ -77,6 +77,13 @@ app.use('/api/banners', apiLimiter, bannersRoutes)
 
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
 
+// Keep-alive ping every 10 minutes to prevent Render free tier spin-down
+setInterval(async () => {
+  try {
+    await fetch(`http://localhost:${PORT}/api/health`)
+  } catch { /* ignore */ }
+}, 10 * 60 * 1000)
+
 initDb()
   .then(() => app.listen(PORT, () => console.log(`Server running on port ${PORT}`)))
   .catch((err) => { console.error('DB init failed:', err); process.exit(1) })
