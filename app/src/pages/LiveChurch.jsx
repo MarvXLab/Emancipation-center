@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import ScrollReveal from '../components/ScrollReveal'
+import { useToast } from '../components/Toast'
 
 const schedule = [
   { day: 'Monday',   time: '6:00 PM to 8:00 PM',   title: 'Bible Study',          type: 'Teaching'    },
@@ -47,6 +48,13 @@ function useCountdown(target) {
   return time
 }
 
+function extractVideoId(embedUrl) {
+  try {
+    const match = embedUrl.match(/\/embed\/([\w-]{6,20})/)
+    return match ? match[1] : null
+  } catch { return null }
+}
+
 function CountdownUnit({ value, label }) {
   return (
     <div className="flex flex-col items-center">
@@ -67,6 +75,7 @@ export default function LiveChurch() {
   const [sermons, setSermons]         = useState([])
   const retryRef = useRef(null)
   const navigate = useNavigate()
+  const toast    = useToast()
   const nextSunday = getNextSunday()
   const countdown  = useCountdown(nextSunday.getTime())
 
@@ -105,15 +114,41 @@ export default function LiveChurch() {
     axios.get('/api/sermons').then((res) => setSermons(res.data)).catch(() => {})
   }, [])
 
-  const isLive     = liveConfig?.is_live === true
-  const isFacebook = liveConfig?.platform === 'facebook'
+  const isLive      = liveConfig?.is_live === true
+  const isFacebook  = liveConfig?.platform === 'facebook'
+  const justEnded   = !isLive && !!liveConfig?.last_stream_url
 
   const handleShare = () => {
-    const url = window.location.href
-    if (navigator.share) {
-      navigator.share({ title: liveConfig?.title || 'CAC Emancipation Center Live', text: 'Join us live!', url })
-    } else {
+    const url = `${window.location.origin}/live`
+    const text = isLive
+      ? `We are LIVE now! Join CAC Emancipation Center: ${url}`
+      : `Watch our latest service at CAC Emancipation Center: ${url}`
+
+    const copyFallback = () => {
+      try {
+        const el = document.createElement('textarea')
+        el.value = url
+        el.style.position = 'fixed'
+        el.style.opacity = '0'
+        document.body.appendChild(el)
+        el.focus()
+        el.select()
+        document.execCommand('copy')
+        document.body.removeChild(el)
+        toast('Link copied to clipboard', 'success')
+      } catch {
+        toast('Copy this link: ' + url, 'info')
+      }
+    }
+
+    if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) {
+      navigator.share({ title: liveConfig?.title || 'CAC Emancipation Center', text, url }).catch(() => {})
+    } else if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(url)
+        .then(() => toast('Link copied to clipboard', 'success'))
+        .catch(copyFallback)
+    } else {
+      copyFallback()
     }
   }
 
@@ -157,13 +192,15 @@ export default function LiveChurch() {
             ) : isLive ? (
               <div className="space-y-3">
                 {isFacebook ? (
-                  <div className="w-full aspect-video bg-[#0B0C1A] rounded-2xl border border-[#1E2040] flex flex-col items-center justify-center gap-4 px-6">
-                    <img src="/facebook.png" alt="Facebook" className="w-12 h-12 object-contain" />
-                    <p className="text-white font-bold text-lg">Live on Facebook</p>
-                    <p className="text-gray-400 text-sm text-center">{liveConfig.title}</p>
-                    <a href={liveConfig.stream_url} target="_blank" rel="noopener noreferrer" className="btn-gold text-center">
-                      Watch on Facebook
-                    </a>
+                  <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-[#1E2040]">
+                    <iframe
+                      src={`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(liveConfig.stream_url)}&show_text=false&width=1280&mute=0`}
+                      title={liveConfig.title}
+                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="w-full h-full"
+                      style={{ border: 'none', overflow: 'hidden' }}
+                    />
                   </div>
                 ) : (
                   <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-red-500/30 shadow-lg">
@@ -198,6 +235,41 @@ export default function LiveChurch() {
                     </svg>
                     Share Live
                   </button>
+                </div>
+              </div>
+            ) : justEnded ? (
+              <div className="space-y-3">
+                <div className="w-full bg-[#0B0C1A] border border-gold/30 rounded-2xl p-5 flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <svg className="w-5 h-5 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-gold font-bold text-sm">Oops! You missed the live service</p>
+                    <p className="text-gray-400 text-xs mt-1">The program has ended but you can watch the full recording below.</p>
+                  </div>
+                </div>
+                <div
+                  className="relative w-full aspect-video bg-[#0B0C1A] rounded-2xl overflow-hidden border border-[#1E2040] cursor-pointer group"
+                  onClick={() => navigate(`/watch?v=${encodeURIComponent(liveConfig.last_stream_url)}&title=${encodeURIComponent(liveConfig.last_stream_title || 'Recent Service')}`)}
+                >
+                  {extractVideoId(liveConfig.last_stream_url) && (
+                    <img
+                      src={`https://img.youtube.com/vi/${extractVideoId(liveConfig.last_stream_url)}/hqdefault.jpg`}
+                      alt={liveConfig.last_stream_title || 'Recent Service'}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center gap-3">
+                    <div className="w-14 h-14 rounded-full bg-gold flex items-center justify-center shadow-lg">
+                      <svg className="w-6 h-6 text-bg ml-1" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    </div>
+                    <p className="text-white font-bold text-sm">{liveConfig.last_stream_title || 'Recent Service'}</p>
+                    <p className="text-gray-300 text-xs">Watch Recap</p>
+                  </div>
                 </div>
               </div>
             ) : (

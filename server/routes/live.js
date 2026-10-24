@@ -147,6 +147,9 @@ router.put('/', authenticate, adminOnly, async (req, res) => {
       ? String(title).replace(/<[^>]*>/g, '').trim().slice(0, 100)
       : 'Sunday Service'
 
+    // Read current config so we can preserve last_stream when stopping
+    const [config] = await sql`SELECT stream_url, title, last_stream_url, last_stream_title FROM live_config WHERE id = 1`
+
     // Validate and sanitize URL — required when going live
     let safeUrl = ''
     if (is_live) {
@@ -168,15 +171,23 @@ router.put('/', authenticate, adminOnly, async (req, res) => {
       }
     }
 
+    // When stopping the stream, save the current stream as last_stream before clearing
+    let lastUrl   = config?.last_stream_url   || ''
+    let lastTitle = config?.last_stream_title || ''
+    if (!is_live && config?.stream_url) {
+      lastUrl   = config.stream_url
+      lastTitle = config.title || safeTitle
+    }
+
     await sql`
       UPDATE live_config
-      SET is_live    = ${is_live},
-          platform   = ${platform},
-          stream_url = ${safeUrl},
-          title      = ${safeTitle},
-          last_stream_url   = CASE WHEN ${!is_live} AND stream_url != '' THEN stream_url ELSE last_stream_url END,
-          last_stream_title = CASE WHEN ${!is_live} AND title != '' THEN title ELSE last_stream_title END,
-          updated_at = NOW()
+      SET is_live           = ${is_live},
+          platform          = ${platform},
+          stream_url        = ${safeUrl},
+          title             = ${safeTitle},
+          last_stream_url   = ${lastUrl},
+          last_stream_title = ${lastTitle},
+          updated_at        = NOW()
       WHERE id = 1
     `
 
