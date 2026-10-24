@@ -8,10 +8,14 @@ router.post('/webhook', async (req, res) => {
   const secret = process.env.PAYSTACK_SECRET_KEY
   if (!secret) return res.sendStatus(400)
 
+  // req.body is a raw Buffer from express.raw() — use it directly for HMAC
+  const rawBody = req.body
+  if (!rawBody || !Buffer.isBuffer(rawBody)) return res.sendStatus(400)
+
   const signature = req.headers['x-paystack-signature']
   const hash = crypto
     .createHmac('sha512', secret)
-    .update(JSON.stringify(req.body))
+    .update(rawBody)
     .digest('hex')
 
   if (hash !== signature) {
@@ -19,7 +23,14 @@ router.post('/webhook', async (req, res) => {
     return res.sendStatus(401)
   }
 
-  const { event, data } = req.body
+  let payload
+  try {
+    payload = JSON.parse(rawBody.toString('utf8'))
+  } catch {
+    return res.sendStatus(400)
+  }
+
+  const { event, data } = payload
 
   if (event === 'charge.success') {
     try {

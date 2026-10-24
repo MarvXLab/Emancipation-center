@@ -43,7 +43,8 @@ app.use(cors({
   credentials: true,
 }))
 
-// Webhook must use raw body — register before express.json()
+// Webhook needs raw body for HMAC verification — must be before express.json()
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }))
 app.use('/api/payments', paymentsRoutes)
 
 app.use(express.json({ limit: '50kb' })) // prevent large payload attacks
