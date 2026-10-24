@@ -46,7 +46,6 @@ export default function Footer() {
 
   return (
     <footer className="bg-navy border-t border-white/10">
-      {/* Top grid: brand full-width on mobile, 4-col on desktop */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
 
         {/* Brand row */}
@@ -57,7 +56,7 @@ export default function Footer() {
               <p className="text-white font-bold text-sm leading-tight">C.A.C Emancipation Center</p>
             </div>
           </div>
-          <p className="text-white/70 text-xs leading-relaxed mb-5 max-w-sm">
+          <p className="text-white/60 text-xs leading-relaxed mb-5 max-w-sm">
             A community of believers committed to worship, discipleship and impacting lives through the power of the gospel.
           </p>
           <div className="flex gap-2">
@@ -74,13 +73,14 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Link columns: horizontal scroll on mobile, 3-col grid on desktop */}
+        {/* Link columns */}
         <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
           <div className="flex gap-10 sm:grid sm:grid-cols-3 min-w-max sm:min-w-0">
 
             {/* Quick Links */}
             <div className="min-w-[140px] sm:min-w-0">
               <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Quick Links</h4>
+              <ul className="space-y-2.5">
                 {[
                   { label: 'Home',          to: '/' },
                   { label: 'Live Church',   to: '/live' },
@@ -98,6 +98,7 @@ export default function Footer() {
             {/* Resources */}
             <div className="min-w-[140px] sm:min-w-0">
               <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Resources</h4>
+              <ul className="space-y-2.5">
                 {['Sermons', 'Bible Study', 'Prayer Requests', 'Give Online', 'Contact Us'].map((item) => (
                   <li key={item}>
                     <a href="#" className="text-white/60 text-sm hover:text-gold transition-colors">{item}</a>
