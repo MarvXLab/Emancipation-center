@@ -82,13 +82,14 @@ router.post('/verify', async (req, res) => {
     const result = await sql`
       UPDATE orders SET status = 'paid', paystack_ref = ${reference}
       WHERE id = ${orderId} AND status = 'pending_payment'
-      RETURNING id
+      RETURNING id, form, total
     `
     if (!result.length) {
-      // Already paid or doesn't exist — still return success (idempotent)
-      return res.json({ message: 'Payment verified' })
+      // Already paid — fetch the order and return it
+      const [existing] = await sql`SELECT id, form, total FROM orders WHERE id = ${orderId}`
+      return res.json({ message: 'Payment verified', order: existing || null })
     }
-    res.json({ message: 'Payment verified' })
+    res.json({ message: 'Payment verified', order: result[0] })
   } catch (err) {
     console.error('Verify error:', err)
     res.status(500).json({ message: 'Verification failed' })
