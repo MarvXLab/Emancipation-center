@@ -34,7 +34,7 @@ router.get('/', async (req, res) => {
 // POST /api/events — admin only
 router.post('/', authenticate, adminOnly, async (req, res) => {
   try {
-    const { title, date, time, location, description } = req.body
+    const { title, date, time, location, description, image } = req.body
     if (!title || !date || !time) {
       return res.status(400).json({ message: 'Title, date and time are required' })
     }
@@ -45,13 +45,14 @@ router.post('/', authenticate, adminOnly, async (req, res) => {
     }
 
     const [row] = await sql`
-      INSERT INTO events (title, date, time, location, description)
+      INSERT INTO events (title, date, time, location, description, image)
       VALUES (
         ${sanitizeText(title, 100)},
         ${date},
         ${sanitizeText(time, 20)},
         ${sanitizeText(location, 100)},
-        ${sanitizeText(description, 500)}
+        ${sanitizeText(description, 500)},
+        ${typeof image === 'string' ? image.slice(0, 2_000_000) : ''}
       )
       RETURNING *
     `
@@ -69,7 +70,7 @@ router.put('/:id', authenticate, adminOnly, async (req, res) => {
     const id = parseInt(req.params.id, 10)
     if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ message: 'Invalid event ID' })
 
-    const { title, date, time, location, description } = req.body
+    const { title, date, time, location, description, image } = req.body
     if (!title || !date || !time) {
       return res.status(400).json({ message: 'Title, date and time are required' })
     }
@@ -84,7 +85,8 @@ router.put('/:id', authenticate, adminOnly, async (req, res) => {
         date        = ${date},
         time        = ${sanitizeText(time, 20)},
         location    = ${sanitizeText(location, 100)},
-        description = ${sanitizeText(description, 500)}
+        description = ${sanitizeText(description, 500)},
+        image       = ${typeof image === 'string' ? image.slice(0, 2_000_000) : ''}
       WHERE id = ${id}
       RETURNING *
     `

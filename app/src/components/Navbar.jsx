@@ -88,7 +88,7 @@ export default function Navbar() {
     <>
       {/* ── Desktop / Tablet top navbar ── */}
       <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-bg/95 backdrop-blur-md border-b border-border shadow-lg' : 'bg-bg/80 backdrop-blur-sm'
+        scrolled ? 'bg-navy backdrop-blur-md border-b border-white/10 shadow-lg' : 'bg-navy/95 backdrop-blur-sm'
       }`}>
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-6">
 
@@ -148,7 +148,7 @@ export default function Navbar() {
 
       {/* ── Mobile bottom tab bar ── */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-4 pb-4 pointer-events-none">
-        <div className="pointer-events-auto bg-[#0B0C1A]/95 backdrop-blur-xl border border-border rounded-2xl shadow-2xl
+        <div className="pointer-events-auto bg-navy/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl
           flex items-center justify-around px-2 py-2">
           {mobileTabLinks.map(({ label, to, Icon, isCenter }) => {
             const isActive = to === '/'
@@ -159,7 +159,6 @@ export default function Navbar() {
               return (
                 <Link key={to} to={to}
                   className="relative -mt-6 flex flex-col items-center">
-                  {/* Raised center button */}
                   <div className={`w-14 h-14 rounded-full border-4 flex items-center justify-center shadow-xl transition-all duration-200 ${
                     isActive
                       ? 'bg-gold border-bg scale-110'
@@ -184,6 +183,23 @@ export default function Navbar() {
               </Link>
             )
           })}
+
+          {/* Admin shortcut — only visible to admin users */}
+          {user?.role === 'admin' && (
+            <Link to="/admin"
+              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-all duration-200 ${
+                location.pathname.startsWith('/admin') ? 'text-gold' : 'text-muted hover:text-white'
+              }`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5">
+                <path d="M12 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/>
+                <path d="M20 21a8 8 0 1 0-16 0"/>
+                <circle cx="19" cy="8" r="3" fill="currentColor" stroke="none" className="text-gold"/>
+                <path d="M19 6v2m0 2v.01" stroke="currentColor" strokeWidth="2.5"/>
+              </svg>
+              <span className="text-[10px] font-medium">Admin</span>
+            </Link>
+          )}
         </div>
       </nav>
 

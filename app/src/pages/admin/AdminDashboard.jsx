@@ -35,7 +35,7 @@ export default function AdminDashboard() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
             {cards.map((card) => (
-              <Link key={card.label} to={card.to} className="card-hover group">
+              <Link key={card.label} to={card.to} className="bg-navy border border-white/10 rounded-xl p-5 hover:border-gold/50 hover:shadow-md transition-all duration-200 group">
                 <p className="text-muted text-sm mb-2">{card.label}</p>
                 <p className={`text-4xl font-extrabold ${card.color}`}>{card.value}</p>
                 <p className="text-muted text-xs mt-3 group-hover:text-gold transition-colors">View all &rarr;</p>
@@ -44,14 +44,14 @@ export default function AdminDashboard() {
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="card">
+            <div className="bg-navy border border-white/10 rounded-xl p-5">
               <h2 className="text-white font-semibold mb-5">Quick Actions</h2>
               <div className="space-y-3">
-                <Link to="/admin/books" className="flex items-center justify-between p-4 bg-card-2 rounded-xl border border-border hover:border-gold/40 transition-all duration-200 group">
+                <Link to="/admin/books" className="flex items-center justify-between p-4 bg-[#13142A] rounded-xl border border-white/10 hover:border-gold/40 transition-all duration-200 group">
                   <span className="text-white text-sm font-medium">Manage Books</span>
                   <span className="text-muted group-hover:text-gold transition-colors">&rarr;</span>
                 </Link>
-                <Link to="/admin/appointments" className="flex items-center justify-between p-4 bg-card-2 rounded-xl border border-border hover:border-gold/40 transition-all duration-200 group">
+                <Link to="/admin/appointments" className="flex items-center justify-between p-4 bg-[#13142A] rounded-xl border border-white/10 hover:border-gold/40 transition-all duration-200 group">
                   <span className="text-white text-sm font-medium">Manage Appointments</span>
                   <span className="text-muted group-hover:text-gold transition-colors">&rarr;</span>
                 </Link>
@@ -62,18 +62,18 @@ export default function AdminDashboard() {
                   </div>
                   <span className="text-muted group-hover:text-red-400 transition-colors">&rarr;</span>
                 </Link>
-                <Link to="/admin/events" className="flex items-center justify-between p-4 bg-card-2 rounded-xl border border-border hover:border-gold/40 transition-all duration-200 group">
+                <Link to="/admin/events" className="flex items-center justify-between p-4 bg-[#13142A] rounded-xl border border-white/10 hover:border-gold/40 transition-all duration-200 group">
                   <span className="text-white text-sm font-medium">Manage Events</span>
                   <span className="text-muted group-hover:text-gold transition-colors">&rarr;</span>
                 </Link>
-                <Link to="/admin/orders" className="flex items-center justify-between p-4 bg-card-2 rounded-xl border border-border hover:border-gold/40 transition-all duration-200 group">
+                <Link to="/admin/orders" className="flex items-center justify-between p-4 bg-[#13142A] rounded-xl border border-white/10 hover:border-gold/40 transition-all duration-200 group">
                   <span className="text-white text-sm font-medium">Transaction History</span>
                   <span className="text-muted group-hover:text-gold transition-colors">&rarr;</span>
                 </Link>
               </div>
             </div>
 
-            <div className="card">
+            <div className="bg-navy border border-white/10 rounded-xl p-5">
               <h2 className="text-white font-semibold mb-5">System Info</h2>
               <div className="space-y-3">
                 {[
@@ -81,7 +81,7 @@ export default function AdminDashboard() {
                   { label: 'Role', value: 'Administrator' },
                   { label: 'Email', value: user?.email },
                 ].map(({ label, value }) => (
-                  <div key={label} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                  <div key={label} className="flex items-center justify-between py-2 border-b border-white/10 last:border-0">
                     <span className="text-muted text-sm">{label}</span>
                     <span className="text-white text-sm font-medium">{value}</span>
                   </div>

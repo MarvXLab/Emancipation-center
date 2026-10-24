@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import axios from 'axios'
 
 const CATEGORIES = ['Devotional', 'Teaching', 'Prayer', 'Leadership', 'Children']
-const emptyBook = { title: '', author: '', price: '', category: 'Teaching', description: '' }
+const emptyBook = { title: '', author: '', price: '', category: 'Teaching', description: '', image: '' }
 const emptyBanner = { img: '', title: '', subtitle: '' }
 
 export default function AdminBooks() {
@@ -11,6 +11,7 @@ export default function AdminBooks() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyBook)
+  const [imagePreview, setImagePreview] = useState('')
   const [saving, setSaving] = useState(false)
   const [deleteId, setDeleteId] = useState(null)
   const [banners, setBanners] = useState([])
@@ -30,6 +31,17 @@ export default function AdminBooks() {
   }
 
   useEffect(() => { fetchBooks(); fetchBanners() }, [])
+
+  const handleImageFile = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      setForm((f) => ({ ...f, image: ev.target.result }))
+      setImagePreview(ev.target.result)
+    }
+    reader.readAsDataURL(file)
+  }
 
   const addBanner = async (e) => {
     e.preventDefault()
@@ -59,12 +71,14 @@ export default function AdminBooks() {
   const openAdd = () => {
     setEditing(null)
     setForm(emptyBook)
+    setImagePreview('')
     setModalOpen(true)
   }
 
   const openEdit = (book) => {
     setEditing(book.id)
-    setForm({ title: book.title, author: book.author, price: book.price, category: book.category, description: book.description || '' })
+    setForm({ title: book.title, author: book.author, price: book.price, category: book.category, description: book.description || '', image: book.image || '' })
+    setImagePreview(book.image || '')
     setModalOpen(true)
   }
 
@@ -118,11 +132,12 @@ export default function AdminBooks() {
               <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin" />
             </div>
           ) : (
-            <div className="card overflow-hidden p-0">
+            <div className="bg-navy border border-white/10 rounded-xl overflow-hidden p-0">
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-border bg-card-2">
+                    <tr className="border-b border-white/10 bg-[#13142A]">
+                      <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Image</th>
                       <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Title</th>
                       <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Author</th>
                       <th className="text-left text-muted text-xs font-semibold uppercase tracking-wider px-6 py-4">Category</th>
@@ -132,7 +147,13 @@ export default function AdminBooks() {
                   </thead>
                   <tbody>
                     {books.map((book) => (
-                      <tr key={book.id} className="border-b border-border last:border-0 hover:bg-card-2 transition-colors">
+                      <tr key={book.id} className="border-b border-white/10 last:border-0 hover:bg-[#13142A] transition-colors">
+                        <td className="px-6 py-4">
+                          {book.image
+                            ? <img src={book.image} alt={book.title} className="w-10 h-14 object-cover rounded" />
+                            : <div className="w-10 h-14 bg-[#13142A] rounded flex items-center justify-center text-muted text-[10px]">No img</div>
+                          }
+                        </td>
                         <td className="px-6 py-4 text-white font-medium text-sm">{book.title}</td>
                         <td className="px-6 py-4 text-muted text-sm">{book.author}</td>
                         <td className="px-6 py-4">
@@ -156,7 +177,7 @@ export default function AdminBooks() {
           {/* Banner Management */}
           <div className="mt-12">
             <h2 className="text-white font-bold text-xl mb-6">Banner Management</h2>
-            <form onSubmit={addBanner} className="card mb-6 space-y-4">
+            <form onSubmit={addBanner} className="bg-navy border border-white/10 rounded-xl p-5 mb-6 space-y-4">
               <h3 className="text-white font-semibold">Add Banner</h3>
               <div>
                 <label className="block text-sm text-muted mb-2">Image URL</label>
@@ -183,7 +204,7 @@ export default function AdminBooks() {
             {banners.length > 0 && (
               <div className="space-y-3">
                 {banners.map((b) => (
-                  <div key={b.id} className="card flex items-center gap-4">
+                  <div key={b.id} className="bg-navy border border-white/10 rounded-xl p-4 flex items-center gap-4">
                     <img src={b.img} alt={b.title} className="w-20 h-12 object-cover rounded-lg flex-shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-white text-sm font-semibold truncate">{b.title || 'No title'}</p>
@@ -198,12 +219,26 @@ export default function AdminBooks() {
         </div>
       </section>
 
+      {/* Add/Edit Book Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setModalOpen(false)} />
-          <div className="relative w-full max-w-lg bg-card border border-border rounded-2xl p-6 z-10">
+          <div className="relative w-full max-w-lg bg-navy border border-white/10 rounded-2xl p-6 z-10 max-h-[90vh] overflow-y-auto">
             <h2 className="text-white font-bold text-xl mb-6">{editing ? 'Edit Book' : 'Add New Book'}</h2>
             <form onSubmit={handleSave} className="space-y-4">
+              <div>
+                <label className="block text-sm text-muted mb-2">Book Cover Image</label>
+                <div className="flex items-center gap-4">
+                  {imagePreview && (
+                    <img src={imagePreview} alt="Preview" className="w-16 object-cover rounded-lg border border-white/10 flex-shrink-0" style={{ height: '88px' }} />
+                  )}
+                  <label className="flex-1 cursor-pointer border-2 border-dashed border-white/10 hover:border-gold/50 rounded-xl p-4 text-center transition-colors">
+                    <input type="file" accept="image/*" className="hidden" onChange={handleImageFile} />
+                    <p className="text-muted text-sm">{imagePreview ? 'Click to change image' : 'Click to upload cover image'}</p>
+                    <p className="text-muted text-xs mt-1 opacity-60">JPG, PNG, WEBP</p>
+                  </label>
+                </div>
+              </div>
               <div>
                 <label className="block text-sm text-muted mb-2">Title</label>
                 <input type="text" required className="input-field" value={form.title}
@@ -244,10 +279,11 @@ export default function AdminBooks() {
         </div>
       )}
 
+      {/* Delete Confirm Modal */}
       {deleteId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setDeleteId(null)} />
-          <div className="relative w-full max-w-sm bg-card border border-border rounded-2xl p-6 z-10 text-center">
+          <div className="relative w-full max-w-sm bg-navy border border-white/10 rounded-2xl p-6 z-10 text-center">
             <h2 className="text-white font-bold text-lg mb-3">Delete Book?</h2>
             <p className="text-muted text-sm mb-6">This action cannot be undone.</p>
             <div className="flex gap-3">

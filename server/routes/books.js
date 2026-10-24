@@ -37,10 +37,10 @@ router.get('/:id', (req, res) => {
 })
 
 router.post('/', authenticate, adminOnly, (req, res) => {
-  const { title, author, price, category, description } = req.body
+  const { title, author, price, category, description, image } = req.body
   if (!title || !author || !price || !category) return res.status(400).json({ message: 'Missing required fields' })
   const books = readData('books.json')
-  const newBook = { id: Date.now(), title, author, price: Number(price), category, description: description || '' }
+  const newBook = { id: Date.now(), title, author, price: Number(price), category, description: description || '', image: image || '' }
   books.push(newBook)
   writeData('books.json', books)
   cacheDel(BOOKS_KEY)

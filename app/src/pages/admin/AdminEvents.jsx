@@ -2,16 +2,28 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import axios from 'axios'
 
-const EMPTY = { title: '', date: '', time: '', location: 'Main Auditorium', description: '' }
+const EMPTY = { title: '', date: '', time: '', location: 'Main Auditorium', description: '', image: '' }
 
 export default function AdminEvents() {
   const [events, setEvents]     = useState([])
   const [loading, setLoading]   = useState(true)
   const [form, setForm]         = useState(EMPTY)
-  const [editing, setEditing]   = useState(null) // event id being edited
+  const [editing, setEditing]   = useState(null)
   const [showForm, setShowForm] = useState(false)
   const [saving, setSaving]     = useState(false)
   const [error, setError]       = useState('')
+  const [imagePreview, setImagePreview] = useState('')
+
+  const handleImageFile = (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      setForm((f) => ({ ...f, image: ev.target.result }))
+      setImagePreview(ev.target.result)
+    }
+    reader.readAsDataURL(file)
+  }
 
   const fetchEvents = () => {
     setLoading(true)
@@ -26,6 +38,7 @@ export default function AdminEvents() {
   const openCreate = () => {
     setEditing(null)
     setForm(EMPTY)
+    setImagePreview('')
     setError('')
     setShowForm(true)
   }
@@ -38,7 +51,9 @@ export default function AdminEvents() {
       time:        ev.time,
       location:    ev.location,
       description: ev.description || '',
+      image:       ev.image || '',
     })
+    setImagePreview(ev.image || '')
     setError('')
     setShowForm(true)
   }
@@ -67,9 +82,7 @@ export default function AdminEvents() {
     try {
       await axios.delete(`/api/events/${id}`)
       fetchEvents()
-    } catch {
-      // ignore
-    }
+    } catch { /* ignore */ }
   }
 
   return (
@@ -85,21 +98,19 @@ export default function AdminEvents() {
               <h1 className="text-3xl font-bold text-white mt-2">Upcoming Events</h1>
               <p className="text-muted text-sm mt-1">Events shown on the Appointments page</p>
             </div>
-            <button onClick={openCreate} className="btn-gold">
-              Add Event
-            </button>
+            <button onClick={openCreate} className="btn-gold">Add Event</button>
           </div>
 
           {/* Form modal */}
           {showForm && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
-              <div className="bg-card border border-border rounded-2xl w-full max-w-lg p-6">
+              <div className="bg-navy border border-white/10 rounded-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-white font-bold text-lg">
                     {editing ? 'Edit Event' : 'New Event'}
                   </h2>
                   <button onClick={() => setShowForm(false)}
-                    className="w-8 h-8 rounded-lg border border-border flex items-center justify-center text-muted hover:text-white transition-colors">
+                    className="w-8 h-8 rounded-lg border border-white/10 flex items-center justify-center text-muted hover:text-white transition-colors">
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -113,6 +124,21 @@ export default function AdminEvents() {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Event Image Upload */}
+                  <div>
+                    <label className="block text-xs text-muted mb-1.5">Event Image (optional)</label>
+                    <div className="flex items-center gap-3">
+                      {imagePreview && (
+                        <img src={imagePreview} alt="Preview" className="w-24 h-16 object-cover rounded-lg border border-white/10 flex-shrink-0" />
+                      )}
+                      <label className="flex-1 cursor-pointer border-2 border-dashed border-white/10 hover:border-gold/50 rounded-xl p-3 text-center transition-colors">
+                        <input type="file" accept="image/*" className="hidden" onChange={handleImageFile} />
+                        <p className="text-muted text-xs">{imagePreview ? 'Click to change image' : 'Upload event image'}</p>
+                        <p className="text-muted/50 text-xs mt-0.5">JPG, PNG, WEBP</p>
+                      </label>
+                    </div>
+                  </div>
+
                   <div>
                     <label className="block text-xs text-muted mb-1.5">Event Title</label>
                     <input
@@ -171,7 +197,7 @@ export default function AdminEvents() {
 
                   <div className="flex gap-3 pt-2">
                     <button type="button" onClick={() => setShowForm(false)}
-                      className="flex-1 py-2.5 rounded-xl border border-border text-muted text-sm font-semibold hover:border-gold/40 hover:text-white transition-colors">
+                      className="flex-1 py-2.5 rounded-xl border border-white/10 text-muted text-sm font-semibold hover:border-gold/40 hover:text-white transition-colors">
                       Cancel
                     </button>
                     <button type="submit" disabled={saving} className="flex-1 btn-gold disabled:opacity-60">
@@ -189,16 +215,16 @@ export default function AdminEvents() {
               <div className="w-8 h-8 border-2 border-gold border-t-transparent rounded-full animate-spin" />
             </div>
           ) : events.length === 0 ? (
-            <div className="card text-center py-16">
+            <div className="bg-navy border border-white/10 rounded-xl text-center py-16">
               <p className="text-muted mb-4">No upcoming events yet</p>
               <button onClick={openCreate} className="btn-gold">Create First Event</button>
             </div>
           ) : (
             <div className="space-y-3">
               {events.map((ev) => (
-                <div key={ev.id} className="card hover:border-gold/30 transition-all duration-200">
+                <div key={ev.id} className="bg-navy border border-white/10 rounded-xl hover:border-gold/30 transition-all duration-200 p-5">
                   <div className="flex items-start gap-4">
-                    <div className="bg-[#13142A] border border-border rounded-xl px-3 py-2 text-center flex-shrink-0 min-w-[52px]">
+                    <div className="bg-[#13142A] border border-white/10 rounded-xl px-3 py-2 text-center flex-shrink-0 min-w-[52px]">
                       <p className="text-gold text-[10px] font-bold uppercase leading-none">
                         {new Date(ev.date + 'T00:00:00').toLocaleDateString('en-NG', { month: 'short' })}
                       </p>
@@ -210,13 +236,16 @@ export default function AdminEvents() {
                       <h3 className="text-white font-semibold">{ev.title}</h3>
                       <p className="text-gold text-xs mt-0.5">{ev.time}</p>
                       <p className="text-muted text-xs">{ev.location}</p>
+                      {ev.image && (
+                        <img src={ev.image} alt={ev.title} className="w-full max-w-xs h-24 object-cover rounded-lg mt-2" />
+                      )}
                       {ev.description && (
                         <p className="text-muted text-xs mt-1 line-clamp-2">{ev.description}</p>
                       )}
                     </div>
                     <div className="flex gap-2 flex-shrink-0">
                       <button onClick={() => openEdit(ev)}
-                        className="text-xs px-3 py-1.5 rounded-lg border border-border text-muted hover:border-gold/40 hover:text-white transition-colors">
+                        className="text-xs px-3 py-1.5 rounded-lg border border-white/10 text-muted hover:border-gold/40 hover:text-white transition-colors">
                         Edit
                       </button>
                       <button onClick={() => handleDelete(ev.id)}

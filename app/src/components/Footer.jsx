@@ -45,7 +45,7 @@ export default function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="bg-card border-t border-border">
+    <footer className="bg-navy border-t border-white/10">
       {/* Top grid: brand full-width on mobile, 4-col on desktop */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
 
@@ -57,7 +57,7 @@ export default function Footer() {
               <p className="text-white font-bold text-sm leading-tight">C.A.C Emancipation Center</p>
             </div>
           </div>
-          <p className="text-muted text-xs leading-relaxed mb-5 max-w-sm">
+          <p className="text-white/70 text-xs leading-relaxed mb-5 max-w-sm">
             A community of believers committed to worship, discipleship and impacting lives through the power of the gospel.
           </p>
           <div className="flex gap-2">
@@ -66,7 +66,7 @@ export default function Footer() {
                 key={label}
                 href={href}
                 aria-label={label}
-                className="w-8 h-8 rounded-lg border border-border flex items-center justify-center text-muted hover:border-gold hover:text-gold transition-all duration-200"
+                className="w-8 h-8 rounded-lg border border-white/20 flex items-center justify-center text-white/60 hover:border-gold hover:text-gold transition-all duration-200"
               >
                 {icon}
               </a>
@@ -81,7 +81,6 @@ export default function Footer() {
             {/* Quick Links */}
             <div className="min-w-[140px] sm:min-w-0">
               <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Quick Links</h4>
-              <ul className="space-y-2.5">
                 {[
                   { label: 'Home',          to: '/' },
                   { label: 'Live Church',   to: '/live' },
@@ -90,7 +89,7 @@ export default function Footer() {
                   { label: 'Books & Store', to: '/books' },
                 ].map(({ label, to }) => (
                   <li key={to}>
-                    <Link to={to} className="text-muted text-sm hover:text-gold transition-colors">{label}</Link>
+                    <Link to={to} className="text-white/60 text-sm hover:text-gold transition-colors">{label}</Link>
                   </li>
                 ))}
               </ul>
@@ -99,10 +98,9 @@ export default function Footer() {
             {/* Resources */}
             <div className="min-w-[140px] sm:min-w-0">
               <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Resources</h4>
-              <ul className="space-y-2.5">
                 {['Sermons', 'Bible Study', 'Prayer Requests', 'Give Online', 'Contact Us'].map((item) => (
                   <li key={item}>
-                    <a href="#" className="text-muted text-sm hover:text-gold transition-colors">{item}</a>
+                    <a href="#" className="text-white/60 text-sm hover:text-gold transition-colors">{item}</a>
                   </li>
                 ))}
               </ul>
@@ -111,13 +109,13 @@ export default function Footer() {
             {/* Contact */}
             <div className="min-w-[160px] sm:min-w-0">
               <h4 className="text-white font-semibold mb-4 text-xs uppercase tracking-widest">Contact Us</h4>
-              <ul className="space-y-3 text-muted text-sm">
+              <ul className="space-y-3 text-white/60 text-sm">
                 <li>+2348166004635</li>
                 <li>emancipationcenter0@gmail.com</li>
                 <li className="leading-relaxed">Lagos, Nigeria</li>
               </ul>
-              <div className="mt-5 pt-5 border-t border-border">
-                <p className="text-muted text-xs mb-1">Sunday Service</p>
+              <div className="mt-5 pt-5 border-t border-white/10">
+                <p className="text-white/60 text-xs mb-1">Sunday Service</p>
                 <p className="text-gold text-sm font-semibold">8:00 AM &amp; 10:00 AM</p>
               </div>
             </div>
@@ -126,13 +124,13 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-border">
+      <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-muted text-xs">&copy; {year} CAC Emancipation Center. All rights reserved.</p>
+          <p className="text-white/50 text-xs">&copy; {year} CAC Emancipation Center. All rights reserved.</p>
           <div className="flex gap-4">
-            <Link to="/privacy" className="text-muted text-xs hover:text-gold transition-colors">Privacy Policy</Link>
-            <Link to="/terms" className="text-muted text-xs hover:text-gold transition-colors">Terms of Service</Link>
-            <Link to="/cookies" className="text-muted text-xs hover:text-gold transition-colors">Cookie Policy</Link>
+            <Link to="/privacy" className="text-white/50 text-xs hover:text-gold transition-colors">Privacy Policy</Link>
+            <Link to="/terms" className="text-white/50 text-xs hover:text-gold transition-colors">Terms of Service</Link>
+            <Link to="/cookies" className="text-white/50 text-xs hover:text-gold transition-colors">Cookie Policy</Link>
           </div>
         </div>
       </div>

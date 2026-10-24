@@ -47,7 +47,7 @@ app.use(cors({
 app.use('/api/payments/webhook', express.raw({ type: 'application/json' }))
 app.use('/api/payments', paymentsRoutes)
 
-app.use(express.json({ limit: '50kb' })) // prevent large payload attacks
+app.use(express.json({ limit: '5mb' })) // increased for base64 image uploads
 app.use(cookieParser())
 
 // Rate limiters
