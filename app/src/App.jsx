@@ -6,6 +6,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
 import CookieBanner from './components/CookieBanner'
+import AdminShell from './components/admin/AdminShell'
 
 const Home             = lazy(() => import('./pages/Home'))
 const LiveChurch       = lazy(() => import('./pages/LiveChurch'))
@@ -68,24 +69,14 @@ function AppShell() {
               <ProtectedRoute><MyOrders /></ProtectedRoute>
             } />
 
-            <Route path="/admin" element={
-              <ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>
-            } />
-            <Route path="/admin/books" element={
-              <ProtectedRoute adminOnly><AdminBooks /></ProtectedRoute>
-            } />
-            <Route path="/admin/appointments" element={
-              <ProtectedRoute adminOnly><AdminAppointments /></ProtectedRoute>
-            } />
-            <Route path="/admin/live" element={
-              <ProtectedRoute adminOnly><AdminLive /></ProtectedRoute>
-            } />
-            <Route path="/admin/events" element={
-              <ProtectedRoute adminOnly><AdminEvents /></ProtectedRoute>
-            } />
-            <Route path="/admin/orders" element={
-              <ProtectedRoute adminOnly><AdminOrders /></ProtectedRoute>
-            } />
+            <Route path="/admin" element={<ProtectedRoute adminOnly><AdminShell /></ProtectedRoute>}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="books" element={<AdminBooks />} />
+              <Route path="appointments" element={<AdminAppointments />} />
+              <Route path="live" element={<AdminLive />} />
+              <Route path="events" element={<AdminEvents />} />
+              <Route path="orders" element={<AdminOrders />} />
+            </Route>
           </Routes>
         </Suspense>
       </div>

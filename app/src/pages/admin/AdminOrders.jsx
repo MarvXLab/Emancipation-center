@@ -170,8 +170,8 @@ export default function AdminOrders() {
   const openComplaints = complaints.filter((c) => c.status === 'open').length
 
   return (
-    <main className="pt-14 min-h-screen bg-bg">
-      <section className="py-16 px-4">
+    <main className="min-h-screen">
+      <section className="py-8 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
           <div className="mb-8">
             <span className="text-gold text-sm font-semibold tracking-widest uppercase">Admin</span>

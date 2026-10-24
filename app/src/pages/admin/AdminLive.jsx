@@ -78,8 +78,8 @@ export default function AdminLive() {
   }
 
   return (
-    <main className="pt-14 min-h-screen bg-bg">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+    <main className="min-h-screen">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
 
         {/* Header */}
         <div className="flex items-center gap-3 mb-8">
