@@ -40,7 +40,7 @@ export default function PaymentCallback() {
           </div>
           <h1 className="text-white text-2xl font-bold mb-2">Payment Successful!</h1>
           <p className="text-muted text-sm mb-2">Your order <span className="text-gold font-semibold">#{orderId}</span> has been confirmed.</p>
-          <p className="text-muted text-xs mb-8">We'll process your delivery shortly. Check your orders for updates.</p>
+          <p className="text-muted text-xs mb-8">We will process your delivery shortly. Check your orders for updates.</p>
           <div className="flex flex-col gap-3">
             <Link to="/my-orders" className="btn-gold text-center">View My Orders</Link>
             <Link to="/books" className="btn-ghost text-center">Continue Shopping</Link>

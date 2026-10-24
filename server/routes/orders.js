@@ -15,6 +15,59 @@ async function verifyPaystack(reference) {
   return data?.data?.status === 'success' ? data.data : null
 }
 
+// POST /api/orders/initialize-payment — create pending order + initialize Paystack transaction
+router.post('/initialize-payment', authenticate, async (req, res) => {
+  try {
+    const { items, form, subtotal, shipping, total } = req.body
+    if (!items?.length || !form || total == null) {
+      return res.status(400).json({ message: 'Missing order data' })
+    }
+
+    const secret = process.env.PAYSTACK_SECRET_KEY
+    if (!secret) return res.status(500).json({ message: 'Payment not configured' })
+
+    const id = `CAC${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 100)}`
+
+    // Save order as pending_payment first
+    await sql`
+      INSERT INTO orders (id, user_id, user_email, items, form, subtotal, shipping, total, status)
+      VALUES (
+        ${id}, ${req.user.id}, ${req.user.email},
+        ${JSON.stringify(items)}, ${JSON.stringify(form)},
+        ${subtotal}, ${shipping}, ${total}, 'pending_payment'
+      )
+    `
+
+    // Initialize transaction with Paystack
+    const paystackRes = await fetch('https://api.paystack.co/transaction/initialize', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: form.email,
+        amount: total * 100, // kobo
+        currency: 'NGN',
+        reference: id,
+        metadata: { order_id: id, name: form.name, phone: form.phone },
+        callback_url: `${process.env.CLIENT_URL?.split(',')[0]}/payment-callback?order=${id}`,
+      }),
+    })
+
+    const paystackData = await paystackRes.json()
+    if (!paystackData.status) {
+      await sql`DELETE FROM orders WHERE id = ${id}`
+      return res.status(502).json({ message: paystackData.message || 'Payment initialization failed' })
+    }
+
+    res.json({ authorization_url: paystackData.data.authorization_url, orderId: id })
+  } catch (err) {
+    console.error('Initialize payment error:', err)
+    res.status(500).json({ message: 'Server error' })
+  }
+})
+
 // POST /api/orders/verify — called from payment callback page to confirm Paystack payment
 router.post('/verify', authenticate, async (req, res) => {
   try {

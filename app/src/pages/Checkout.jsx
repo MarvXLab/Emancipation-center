@@ -69,42 +69,17 @@ export default function Checkout() {
   }
 
   const handlePay = async () => {
-    const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY
-    if (!publicKey) {
-      setServerError('Payment configuration missing. Please contact support.')
-      return
-    }
-
     setLoading(true)
     setServerError('')
-
-    // Save a pending order first so webhook can update it
-    let orderId
     try {
-      const res = await axios.post('/api/orders', {
+      const res = await axios.post('/api/orders/initialize-payment', {
         items: cart, form, subtotal, shipping, total,
-        paystackRef: null, // will be updated by webhook on success
       })
-      orderId = res.data.id
+      window.location.href = res.data.authorization_url
     } catch (err) {
-      setServerError(err?.response?.data?.message || 'Failed to create order. Please try again.')
+      setServerError(err?.response?.data?.message || 'Failed to initialize payment. Please try again.')
       setLoading(false)
-      return
     }
-
-    // Redirect to Paystack hosted payment page
-    const ref = `CAC-${orderId}-${Date.now()}`
-    const params = new URLSearchParams({
-      key:       publicKey,
-      email:     form.email,
-      amount:    String(total * 100),
-      currency:  'NGN',
-      ref,
-      metadata:  JSON.stringify({ order_id: orderId, name: form.name, phone: form.phone }),
-      callback_url: `${window.location.origin}/payment-callback?order=${orderId}`,
-    })
-
-    window.location.href = `https://checkout.paystack.com/pay?${params.toString()}`
   }
 
   if (cart.length === 0 && !submitted) {
@@ -264,7 +239,7 @@ export default function Checkout() {
                   </svg>
                   <div>
                     <p className="text-white text-sm font-medium">Pay securely with Paystack</p>
-                    <p className="text-muted text-xs mt-0.5">Card, bank transfer, USSD, or mobile money — all supported</p>
+                    <p className="text-muted text-xs mt-0.5">Card, bank transfer, USSD or mobile money</p>
                   </div>
                 </div>
 
@@ -278,7 +253,7 @@ export default function Checkout() {
                     disabled={loading}
                     className="btn-gold flex-1 text-center disabled:opacity-60"
                   >
-                    {loading ? 'Preparing...' : `Pay ₦${total.toLocaleString()}`}
+                    {loading ? 'Preparing...' : `Pay \u20a6${total.toLocaleString()}`}
                   </button>
                 </div>
               </div>
