@@ -15,6 +15,27 @@ async function verifyPaystack(reference) {
   return data?.data?.status === 'success' ? data.data : null
 }
 
+// POST /api/orders/verify — called from payment callback page to confirm Paystack payment
+router.post('/verify', authenticate, async (req, res) => {
+  try {
+    const { reference, orderId } = req.body
+    if (!reference || !orderId) return res.status(400).json({ message: 'Missing reference or orderId' })
+
+    const tx = await verifyPaystack(reference)
+    if (!tx) return res.status(402).json({ message: 'Payment could not be verified' })
+
+    // Update the order to paid and store the reference
+    await sql`
+      UPDATE orders SET status = 'paid', paystack_ref = ${reference}
+      WHERE id = ${orderId} AND user_id = ${req.user.id}
+    `
+    res.json({ message: 'Payment verified' })
+  } catch (err) {
+    console.error('Verify error:', err)
+    res.status(500).json({ message: 'Verification failed' })
+  }
+})
+
 // POST /api/orders — place order, verify Paystack if applicable
 router.post('/', authenticate, async (req, res) => {
   try {

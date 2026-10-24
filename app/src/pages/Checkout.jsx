@@ -1,77 +1,110 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import axios from 'axios'
 import { useAuth } from '../context/AuthContext'
 import ScrollReveal from '../components/ScrollReveal'
 import OrderSuccess from './OrderSuccess'
 
-const STEPS = ['Shipping', 'Payment', 'Review']
+const STEPS = ['Shipping', 'Review & Pay']
+
+const NIGERIAN_STATES = [
+  'Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno',
+  'Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT','Gombe','Imo',
+  'Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa',
+  'Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba',
+  'Yobe','Zamfara',
+]
 
 export default function Checkout() {
-  const { state }   = useLocation()
-  const navigate    = useNavigate()
-  const { user }    = useAuth()
-  const cart        = state?.cart || []
+  const { state }  = useLocation()
+  const navigate   = useNavigate()
+  const { user }   = useAuth()
+  const cart       = state?.cart || []
 
-  const [step, setStep] = useState(0)
-  const [form, setForm] = useState({
-    name: user?.name || '', email: user?.email || '',
-    phone: '', address: '', city: '', state: '',
-    paymentMethod: 'transfer',
+  const [step, setStep]         = useState(0)
+  const [useAccount, setUseAccount] = useState(true)
+  const [form, setForm]         = useState({
+    name:    user?.name  || '',
+    email:   user?.email || '',
+    phone:   '',
+    address: '',
+    city:    '',
+    state:   '',
   })
+  const [errors, setErrors]     = useState({})
   const [submitted, setSubmitted] = useState(false)
-  const [loading, setLoading]     = useState(false)
-  const [error, setError]         = useState('')
-
-  // Load Paystack inline script once
-  useEffect(() => {
-    if (document.getElementById('paystack-js')) return
-    const s = document.createElement('script')
-    s.id  = 'paystack-js'
-    s.src = 'https://js.paystack.co/v1/inline.js'
-    s.async = true
-    document.body.appendChild(s)
-  }, [])
+  const [loading, setLoading]   = useState(false)
+  const [serverError, setServerError] = useState('')
 
   const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0)
   const shipping = subtotal > 10000 ? 0 : 1500
   const total    = subtotal + shipping
 
-  const placeOrder = async (paystackRef = null) => {
-    setLoading(true)
-    setError('')
-    try {
-      await axios.post('/api/orders', { items: cart, form, subtotal, shipping, total, paystackRef })
-      setSubmitted(true)
-    } catch (err) {
-      setError(err?.response?.data?.message || 'Failed to place order. Please try again.')
-    } finally {
-      setLoading(false)
+  const set = (field, value) => {
+    setForm((f) => ({ ...f, [field]: value }))
+    setErrors((e) => ({ ...e, [field]: '' }))
+  }
+
+  const toggleUseAccount = (checked) => {
+    setUseAccount(checked)
+    if (checked) {
+      setForm((f) => ({ ...f, name: user?.name || '', email: user?.email || '' }))
     }
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (form.paymentMethod === 'paystack') {
-      const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY
-      if (!publicKey || !window.PaystackPop) {
-        setError('Payment system not ready. Please refresh and try again.')
-        return
-      }
-      const handler = window.PaystackPop.setup({
-        key: publicKey,
-        email: form.email,
-        amount: total * 100, // kobo
-        currency: 'NGN',
-        ref: `CAC-${Date.now()}`,
-        metadata: { name: form.name, phone: form.phone },
-        onSuccess: (tx) => placeOrder(tx.reference),
-        onCancel: () => setError('Payment was cancelled.'),
-      })
-      handler.openIframe()
-    } else {
-      placeOrder(null)
+  const validateStep0 = () => {
+    const e = {}
+    if (!form.name.trim())    e.name    = 'Full name is required'
+    if (!form.email.trim())   e.email   = 'Email is required'
+    if (!form.phone.trim())   e.phone   = 'Phone number is required'
+    if (!form.address.trim()) e.address = 'Delivery address is required'
+    if (!form.city.trim())    e.city    = 'City is required'
+    if (!form.state)          e.state   = 'State is required'
+    setErrors(e)
+    return Object.keys(e).length === 0
+  }
+
+  const handleContinue = () => {
+    if (validateStep0()) setStep(1)
+  }
+
+  const handlePay = async () => {
+    const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY
+    if (!publicKey) {
+      setServerError('Payment configuration missing. Please contact support.')
+      return
     }
+
+    setLoading(true)
+    setServerError('')
+
+    // Save a pending order first so webhook can update it
+    let orderId
+    try {
+      const res = await axios.post('/api/orders', {
+        items: cart, form, subtotal, shipping, total,
+        paystackRef: null, // will be updated by webhook on success
+      })
+      orderId = res.data.id
+    } catch (err) {
+      setServerError(err?.response?.data?.message || 'Failed to create order. Please try again.')
+      setLoading(false)
+      return
+    }
+
+    // Redirect to Paystack hosted payment page
+    const ref = `CAC-${orderId}-${Date.now()}`
+    const params = new URLSearchParams({
+      key:       publicKey,
+      email:     form.email,
+      amount:    String(total * 100),
+      currency:  'NGN',
+      ref,
+      metadata:  JSON.stringify({ order_id: orderId, name: form.name, phone: form.phone }),
+      callback_url: `${window.location.origin}/payment-callback?order=${orderId}`,
+    })
+
+    window.location.href = `https://checkout.paystack.com/pay?${params.toString()}`
   }
 
   if (cart.length === 0 && !submitted) {
@@ -85,9 +118,7 @@ export default function Checkout() {
     )
   }
 
-  if (submitted) {
-    return <OrderSuccess form={form} total={total} />
-  }
+  if (submitted) return <OrderSuccess form={form} total={total} />
 
   return (
     <main className="pt-14 min-h-screen bg-bg">
@@ -114,87 +145,145 @@ export default function Checkout() {
         </div>
 
         <div className="grid lg:grid-cols-5 gap-8">
-          <form onSubmit={handleSubmit} className="lg:col-span-3 space-y-5">
+          <div className="lg:col-span-3 space-y-5">
 
+            {/* Step 0 — Shipping */}
             {step === 0 && (
               <div className="card space-y-4">
-                <h2 className="text-white font-semibold mb-2">Shipping Information</h2>
+                <h2 className="text-white font-semibold">Shipping Information</h2>
+
+                {/* Use account details toggle */}
+                {user && (
+                  <label className="flex items-center gap-3 p-3 rounded-xl border border-border bg-card cursor-pointer hover:border-gold/40 transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={useAccount}
+                      onChange={(e) => toggleUseAccount(e.target.checked)}
+                      className="accent-gold w-4 h-4"
+                    />
+                    <div>
+                      <p className="text-white text-sm font-medium">Use my account details</p>
+                      <p className="text-muted text-xs">{user.name} · {user.email}</p>
+                    </div>
+                  </label>
+                )}
+
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
                     <label className="block text-xs text-muted mb-1.5">Full Name</label>
-                    <input type="text" required className="input-field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                    <input
+                      type="text"
+                      className={`input-field ${errors.name ? 'border-red-500' : ''}`}
+                      value={form.name}
+                      onChange={(e) => set('name', e.target.value)}
+                      readOnly={useAccount}
+                    />
+                    {errors.name && <p className="text-red-400 text-xs mt-1">{errors.name}</p>}
                   </div>
                   <div>
                     <label className="block text-xs text-muted mb-1.5">Email</label>
-                    <input type="email" required className="input-field" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                    <input
+                      type="email"
+                      className={`input-field ${errors.email ? 'border-red-500' : ''}`}
+                      value={form.email}
+                      onChange={(e) => set('email', e.target.value)}
+                      readOnly={useAccount}
+                    />
+                    {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email}</p>}
                   </div>
                   <div>
-                    <label className="block text-xs text-muted mb-1.5">Phone</label>
-                    <input type="tel" required className="input-field" placeholder="08012345678" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                    <label className="block text-xs text-muted mb-1.5">Phone Number</label>
+                    <input
+                      type="tel"
+                      className={`input-field ${errors.phone ? 'border-red-500' : ''}`}
+                      placeholder="08012345678"
+                      value={form.phone}
+                      onChange={(e) => set('phone', e.target.value)}
+                    />
+                    {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone}</p>}
                   </div>
                   <div className="sm:col-span-2">
                     <label className="block text-xs text-muted mb-1.5">Delivery Address</label>
-                    <input type="text" required className="input-field" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+                    <input
+                      type="text"
+                      className={`input-field ${errors.address ? 'border-red-500' : ''}`}
+                      placeholder="House number, street name"
+                      value={form.address}
+                      onChange={(e) => set('address', e.target.value)}
+                    />
+                    {errors.address && <p className="text-red-400 text-xs mt-1">{errors.address}</p>}
                   </div>
                   <div>
                     <label className="block text-xs text-muted mb-1.5">City</label>
-                    <input type="text" required className="input-field" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+                    <input
+                      type="text"
+                      className={`input-field ${errors.city ? 'border-red-500' : ''}`}
+                      value={form.city}
+                      onChange={(e) => set('city', e.target.value)}
+                    />
+                    {errors.city && <p className="text-red-400 text-xs mt-1">{errors.city}</p>}
                   </div>
                   <div>
                     <label className="block text-xs text-muted mb-1.5">State</label>
-                    <input type="text" required className="input-field" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
+                    <select
+                      className={`input-field ${errors.state ? 'border-red-500' : ''}`}
+                      value={form.state}
+                      onChange={(e) => set('state', e.target.value)}
+                    >
+                      <option value="">Select state...</option>
+                      {NIGERIAN_STATES.map((s) => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                    {errors.state && <p className="text-red-400 text-xs mt-1">{errors.state}</p>}
                   </div>
                 </div>
-                <button type="button" onClick={() => setStep(1)} className="btn-gold w-full text-center mt-2">Continue to Payment</button>
+
+                <button type="button" onClick={handleContinue} className="btn-gold w-full text-center mt-2">
+                  Continue to Review
+                </button>
               </div>
             )}
 
+            {/* Step 1 — Review & Pay */}
             {step === 1 && (
-              <div className="card space-y-3">
-                <h2 className="text-white font-semibold mb-2">Payment Method</h2>
-                {[
-                  { value: 'transfer', label: 'Bank Transfer',          desc: 'Transfer to our church account' },
-                  { value: 'paystack', label: 'Pay Online (Paystack)',   desc: 'Debit/credit card or USSD' },
-                  { value: 'pickup',  label: 'Pay on Pickup',           desc: 'Pay when you collect at church' },
-                ].map((opt) => (
-                  <label key={opt.value} className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all duration-200 ${
-                    form.paymentMethod === opt.value ? 'border-gold bg-gold/5' : 'border-border hover:border-gold/40'
-                  }`}>
-                    <input type="radio" name="payment" value={opt.value} checked={form.paymentMethod === opt.value}
-                      onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })} className="mt-0.5 accent-gold" />
-                    <div>
-                      <p className="text-white font-medium text-sm">{opt.label}</p>
-                      <p className="text-muted text-xs mt-0.5">{opt.desc}</p>
-                    </div>
-                  </label>
-                ))}
-                <div className="flex gap-3 pt-2">
-                  <button type="button" onClick={() => setStep(0)} className="btn-ghost flex-1 text-center">Back</button>
-                  <button type="button" onClick={() => setStep(2)} className="btn-gold flex-1 text-center">Review Order</button>
-                </div>
-              </div>
-            )}
-
-            {step === 2 && (
               <div className="card space-y-4">
-                <h2 className="text-white font-semibold mb-2">Review &amp; Confirm</h2>
-                <div className="bg-card-2 rounded-xl p-4 space-y-2 text-sm">
+                <h2 className="text-white font-semibold">Review &amp; Pay</h2>
+
+                <div className="bg-[#0d0e1f] rounded-xl p-4 space-y-2 text-sm border border-border">
                   <div className="flex justify-between"><span className="text-muted">Name</span><span className="text-white">{form.name}</span></div>
                   <div className="flex justify-between"><span className="text-muted">Email</span><span className="text-white">{form.email}</span></div>
                   <div className="flex justify-between"><span className="text-muted">Phone</span><span className="text-white">{form.phone}</span></div>
                   <div className="flex justify-between"><span className="text-muted">Address</span><span className="text-white text-right max-w-xs">{form.address}, {form.city}, {form.state}</span></div>
-                  <div className="flex justify-between pt-2 border-t border-border"><span className="text-muted">Payment</span><span className="text-gold font-semibold capitalize">{form.paymentMethod}</span></div>
                 </div>
+
+                {/* Payment info */}
+                <div className="flex items-start gap-3 p-4 rounded-xl border border-gold/30 bg-gold/5">
+                  <svg className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                  <div>
+                    <p className="text-white text-sm font-medium">Pay securely with Paystack</p>
+                    <p className="text-muted text-xs mt-0.5">Card, bank transfer, USSD, or mobile money — all supported</p>
+                  </div>
+                </div>
+
+                {serverError && <p className="text-red-400 text-xs text-center">{serverError}</p>}
+
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => setStep(1)} className="btn-ghost flex-1 text-center">Back</button>
-                  <button type="submit" disabled={loading} className="btn-gold flex-1 text-center disabled:opacity-60">
-                    {loading ? 'Processing...' : `Place Order — ₦${total.toLocaleString()}`}
+                  <button type="button" onClick={() => setStep(0)} className="btn-ghost flex-1 text-center">Back</button>
+                  <button
+                    type="button"
+                    onClick={handlePay}
+                    disabled={loading}
+                    className="btn-gold flex-1 text-center disabled:opacity-60"
+                  >
+                    {loading ? 'Preparing...' : `Pay ₦${total.toLocaleString()}`}
                   </button>
                 </div>
-                {error && <p className="text-red-400 text-xs text-center mt-2">{error}</p>}
               </div>
             )}
-          </form>
+          </div>
 
           {/* Order Summary */}
           <div className="lg:col-span-2">

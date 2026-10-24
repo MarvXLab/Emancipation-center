@@ -24,6 +24,7 @@ const AdminBooks       = lazy(() => import('./pages/admin/AdminBooks'))
 const AdminAppointments = lazy(() => import('./pages/admin/AdminAppointments'))
 const AdminLive        = lazy(() => import('./pages/admin/AdminLive'))
 const AdminEvents      = lazy(() => import('./pages/admin/AdminEvents'))
+const PaymentCallback = lazy(() => import('./pages/PaymentCallback'))
 const Watch            = lazy(() => import('./pages/Watch'))
 
 function PageLoader() {
@@ -55,6 +56,7 @@ function AppShell() {
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/cookies" element={<Cookies />} />
 
+            <Route path="/payment-callback" element={<PaymentCallback />} />
             <Route path="/books" element={
               <ProtectedRoute><Books /></ProtectedRoute>
             } />
