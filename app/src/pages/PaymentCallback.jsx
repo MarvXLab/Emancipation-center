@@ -12,13 +12,25 @@ export default function PaymentCallback() {
   useEffect(() => {
     if (!ref || !orderId) { setStatus('failed'); return }
 
-    // Page reloads fresh after Paystack redirect so we attach the token manually
     const token = localStorage.getItem('cac_token')
     const headers = token ? { Authorization: `Bearer ${token}` } : {}
 
-    axios.post('/api/orders/verify', { reference: ref, orderId }, { headers })
-      .then(() => setStatus('success'))
-      .catch(() => setStatus('failed'))
+    // Render free tier cold-starts in ~30s. Retry up to 5 times with 8s gaps
+    // before giving up so a sleeping server doesn't show a false payment failure.
+    const attempt = (tries) => {
+      axios.post('/api/orders/verify', { reference: ref, orderId }, { headers })
+        .then(() => setStatus('success'))
+        .catch((err) => {
+          const isNetworkError = !err.response
+          if (isNetworkError && tries > 1) {
+            setTimeout(() => attempt(tries - 1), 8000)
+          } else {
+            setStatus('failed')
+          }
+        })
+    }
+
+    attempt(5)
   }, [ref, orderId])
 
   if (status === 'verifying') {
@@ -27,7 +39,7 @@ export default function PaymentCallback() {
         <div className="text-center">
           <div className="w-12 h-12 border-2 border-gold border-t-transparent rounded-full animate-spin mx-auto mb-5" />
           <p className="text-white font-semibold text-lg">Verifying your payment</p>
-          <p className="text-muted text-sm mt-2">Please wait, do not close this page</p>
+          <p className="text-muted text-sm mt-2">This may take up to 30 seconds. Please do not close this page.</p>
         </div>
       </main>
     )
