@@ -4,9 +4,11 @@ import axios from 'axios'
 import ScrollReveal from '../components/ScrollReveal'
 
 const STATUS_MAP = {
-  in_transit: { label: 'In Transit',  color: 'text-gold',      bg: 'bg-gold/10 border-gold/30' },
-  delivered:  { label: 'Delivered',   color: 'text-green-400', bg: 'bg-green-400/10 border-green-400/30' },
-  processing: { label: 'Processing',  color: 'text-blue-400',  bg: 'bg-blue-400/10 border-blue-400/30' },
+  pending_payment: { label: 'Pending Payment', color: 'text-yellow-400', bg: 'bg-yellow-400/10 border-yellow-400/30' },
+  in_transit:      { label: 'In Transit',       color: 'text-gold',       bg: 'bg-gold/10 border-gold/30' },
+  processing:      { label: 'Processing',       color: 'text-blue-400',   bg: 'bg-blue-400/10 border-blue-400/30' },
+  paid:            { label: 'Paid',             color: 'text-green-400',  bg: 'bg-green-400/10 border-green-400/30' },
+  delivered:       { label: 'Delivered',        color: 'text-green-400',  bg: 'bg-green-400/10 border-green-400/30' },
 }
 
 function TrackingBar({ status }) {
@@ -47,9 +49,28 @@ function TrackingBar({ status }) {
   )
 }
 
-function OrderCard({ order }) {
-  const [open, setOpen] = useState(false)
+function OrderCard({ order, onComplaintFiled }) {
+  const [open, setOpen]               = useState(false)
+  const [showComplaint, setShowComplaint] = useState(false)
+  const [complaintMsg, setComplaintMsg]   = useState('')
+  const [filing, setFiling]           = useState(false)
+  const [filed, setFiled]             = useState(false)
   const status = STATUS_MAP[order.status] || STATUS_MAP.in_transit
+
+  const fileComplaint = async () => {
+    if (!complaintMsg.trim()) return
+    setFiling(true)
+    try {
+      await axios.post(`/api/orders/${order.id}/complaint`, { message: complaintMsg })
+      setFiled(true)
+      setShowComplaint(false)
+      onComplaintFiled()
+    } catch {
+      // silently keep form open
+    } finally {
+      setFiling(false)
+    }
+  }
 
   return (
     <div className="bg-card border border-border rounded-2xl overflow-hidden">
@@ -122,6 +143,56 @@ function OrderCard({ order }) {
               </p>
             </div>
           </div>
+
+          {/* Pending payment notice */}
+          {order.status === 'pending_payment' && (
+            <div className="bg-yellow-400/10 border border-yellow-400/30 rounded-xl p-4">
+              <p className="text-yellow-400 text-xs font-semibold mb-1">Payment Incomplete</p>
+              <p className="text-muted text-xs">Your payment was not completed. If money was deducted from your account, file a complaint below and we will resolve it within 24 hours.</p>
+              <p className="text-muted text-xs mt-1">Transaction reference: <span className="text-white font-mono">{order.id}</span></p>
+            </div>
+          )}
+
+          {/* Complaint section */}
+          {!filed ? (
+            !showComplaint ? (
+              <button
+                onClick={() => setShowComplaint(true)}
+                className="text-xs text-red-400 border border-red-400/30 rounded-lg px-4 py-2 hover:bg-red-400/10 transition-colors"
+              >
+                Report an issue with this order
+              </button>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-white text-xs font-semibold">Describe the issue</p>
+                <textarea
+                  value={complaintMsg}
+                  onChange={(e) => setComplaintMsg(e.target.value)}
+                  rows={3}
+                  maxLength={1000}
+                  placeholder="e.g. Payment was deducted but order shows pending..."
+                  className="w-full bg-[#0d0e1f] border border-border rounded-xl px-4 py-3 text-white text-xs resize-none focus:outline-none focus:border-gold/50"
+                />
+                <div className="flex gap-2">
+                  <button
+                    onClick={fileComplaint}
+                    disabled={filing || !complaintMsg.trim()}
+                    className="btn-gold text-xs py-2 px-4 disabled:opacity-50"
+                  >
+                    {filing ? 'Submitting...' : 'Submit Complaint'}
+                  </button>
+                  <button
+                    onClick={() => setShowComplaint(false)}
+                    className="btn-ghost text-xs py-2 px-4"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )
+          ) : (
+            <p className="text-green-400 text-xs">Complaint submitted. We will respond within 24 hours.</p>
+          )}
         </div>
       )}
     </div>
@@ -139,6 +210,10 @@ export default function MyOrders() {
       .catch(() => setError('Could not load orders. Please try again.'))
       .finally(() => setLoading(false))
   }, [])
+
+  const refresh = () => {
+    axios.get('/api/orders').then((res) => setOrders(res.data)).catch(() => {})
+  }
 
   return (
     <main className="min-h-screen bg-bg pt-14 pb-24">
@@ -181,7 +256,7 @@ export default function MyOrders() {
           <div className="space-y-3">
             {orders.map((order) => (
               <ScrollReveal key={order.id} animation="fade-up">
-                <OrderCard order={order} />
+                <OrderCard order={order} onComplaintFiled={refresh} />
               </ScrollReveal>
             ))}
           </div>

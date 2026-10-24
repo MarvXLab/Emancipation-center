@@ -119,4 +119,18 @@ export async function initDb() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `
+  await sql`
+    CREATE TABLE IF NOT EXISTS complaints (
+      id           SERIAL PRIMARY KEY,
+      order_id     TEXT NOT NULL REFERENCES orders(id),
+      user_id      TEXT NOT NULL,
+      user_email   TEXT NOT NULL,
+      message      TEXT NOT NULL,
+      admin_reply  TEXT,
+      status       TEXT NOT NULL DEFAULT 'open',
+      created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      resolved_at  TIMESTAMPTZ
+    )
+  `
+  await sql`CREATE INDEX IF NOT EXISTS idx_complaints_order ON complaints (order_id)`
 }

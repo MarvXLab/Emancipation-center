@@ -4,6 +4,7 @@ import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
 import { rateLimit } from 'express-rate-limit'
+import complaintsRoutes from './routes/complaints.js'
 import paymentsRoutes from './routes/payments.js'
 import authRoutes from './routes/auth.js'
 import booksRoutes from './routes/books.js'
@@ -74,6 +75,7 @@ app.use('/api/live', apiLimiter, liveRoutes)
 app.use('/api/events', apiLimiter, eventsRoutes)
 app.use('/api/sermons', apiLimiter, sermonsRoutes)
 app.use('/api/banners', apiLimiter, bannersRoutes)
+app.use('/api/complaints', apiLimiter, complaintsRoutes)
 
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }))
 

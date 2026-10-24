@@ -24,6 +24,7 @@ const AdminBooks       = lazy(() => import('./pages/admin/AdminBooks'))
 const AdminAppointments = lazy(() => import('./pages/admin/AdminAppointments'))
 const AdminLive        = lazy(() => import('./pages/admin/AdminLive'))
 const AdminEvents      = lazy(() => import('./pages/admin/AdminEvents'))
+const AdminOrders      = lazy(() => import('./pages/admin/AdminOrders'))
 const PaymentCallback = lazy(() => import('./pages/PaymentCallback'))
 const Watch            = lazy(() => import('./pages/Watch'))
 
@@ -81,6 +82,9 @@ function AppShell() {
             } />
             <Route path="/admin/events" element={
               <ProtectedRoute adminOnly><AdminEvents /></ProtectedRoute>
+            } />
+            <Route path="/admin/orders" element={
+              <ProtectedRoute adminOnly><AdminOrders /></ProtectedRoute>
             } />
           </Routes>
         </Suspense>

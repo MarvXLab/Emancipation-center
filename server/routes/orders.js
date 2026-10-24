@@ -1,5 +1,4 @@
 import { Router } from 'express'
-import { v4 as uuid } from 'uuid'
 import { authenticate } from '../middleware/auth.js'
 import { sql } from '../db.js'
 
@@ -114,7 +113,6 @@ router.post('/', authenticate, async (req, res) => {
     }
 
     const id = `CAC${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 100)}`
-    const status = form.paymentMethod === 'paystack' ? 'paid' : 'in_transit'
 
     await sql`
       INSERT INTO orders (id, user_id, user_email, items, form, subtotal, shipping, total, status, paystack_ref)
@@ -127,7 +125,7 @@ router.post('/', authenticate, async (req, res) => {
         ${subtotal},
         ${shipping},
         ${total},
-        ${status},
+        'in_transit',
         ${paystackRef || null}
       )
     `
@@ -136,6 +134,27 @@ router.post('/', authenticate, async (req, res) => {
   } catch (err) {
     console.error('Order save error:', err)
     res.status(500).json({ message: 'Failed to save order' })
+  }
+})
+
+// GET /api/orders/admin — admin gets all orders with complaint counts
+router.get('/admin', authenticate, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' })
+  try {
+    const rows = await sql`
+      SELECT
+        o.id, o.user_email, o.items, o.form, o.subtotal, o.shipping,
+        o.total, o.status, o.paystack_ref, o.created_at,
+        COUNT(c.id) AS complaint_count
+      FROM orders o
+      LEFT JOIN complaints c ON c.order_id = o.id
+      GROUP BY o.id
+      ORDER BY o.created_at DESC
+    `
+    res.json(rows)
+  } catch (err) {
+    console.error('Admin orders fetch error:', err)
+    res.status(500).json({ message: 'Server error' })
   }
 })
 
@@ -149,18 +168,43 @@ router.get('/', authenticate, async (req, res) => {
       ORDER BY created_at DESC
     `
     res.json(rows.map((r) => ({
-      id:       r.id,
-      date:     r.created_at,
-      items:    r.items,
-      form:     r.form,
-      subtotal: r.subtotal,
-      shipping: r.shipping,
-      total:    r.total,
-      status:   r.status,
+      id:           r.id,
+      date:         r.created_at,
+      items:        r.items,
+      form:         r.form,
+      subtotal:     r.subtotal,
+      shipping:     r.shipping,
+      total:        r.total,
+      status:       r.status,
+      paystack_ref: r.paystack_ref,
     })))
   } catch (err) {
     console.error('Order fetch error:', err)
     res.status(500).json({ message: 'Failed to fetch orders' })
+  }
+})
+
+// POST /api/orders/:id/complaint — user files a complaint on an order
+router.post('/:id/complaint', authenticate, async (req, res) => {
+  try {
+    const { message } = req.body
+    if (!message?.trim()) return res.status(400).json({ message: 'Complaint message is required' })
+
+    const [order] = await sql`SELECT id, user_id FROM orders WHERE id = ${req.params.id}`
+    if (!order) return res.status(404).json({ message: 'Order not found' })
+    if (order.user_id !== req.user.id) return res.status(403).json({ message: 'Not your order' })
+
+    const [existing] = await sql`SELECT id FROM complaints WHERE order_id = ${req.params.id}`
+    if (existing) return res.status(409).json({ message: 'A complaint already exists for this order' })
+
+    await sql`
+      INSERT INTO complaints (order_id, user_id, user_email, message)
+      VALUES (${req.params.id}, ${req.user.id}, ${req.user.email}, ${message.trim().slice(0, 1000)})
+    `
+    res.status(201).json({ message: 'Complaint filed' })
+  } catch (err) {
+    console.error('Complaint error:', err)
+    res.status(500).json({ message: 'Server error' })
   }
 })
 
