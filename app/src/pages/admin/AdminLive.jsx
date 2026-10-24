@@ -5,23 +5,24 @@ import axios from 'axios'
 export default function AdminLive() {
   const [config, setConfig]     = useState({ is_live: false, platform: 'youtube', stream_url: '', title: '' })
   const [form, setForm]         = useState({ platform: 'youtube', stream_url: '', title: 'Sunday Service' })
+  const [sermons, setSermons]   = useState([])
+  const [newSermon, setNewSermon] = useState({ title: '', youtube_url: '', date: '' })
   const [loading, setLoading]   = useState(true)
   const [saving, setSaving]     = useState(false)
+  const [addingSermon, setAddingSermon] = useState(false)
   const [error, setError]       = useState('')
   const [success, setSuccess]   = useState('')
+  const [sermonError, setSermonError] = useState('')
 
   useEffect(() => {
     axios.get('/api/live')
       .then((res) => {
         setConfig(res.data)
-        setForm({
-          platform:   res.data.platform   || 'youtube',
-          stream_url: '',
-          title:      res.data.title      || 'Sunday Service',
-        })
+        setForm({ platform: res.data.platform || 'youtube', stream_url: '', title: res.data.title || 'Sunday Service' })
       })
       .catch(() => {})
       .finally(() => setLoading(false))
+    axios.get('/api/sermons').then((res) => setSermons(res.data)).catch(() => {})
   }, [])
 
   const save = async (goLive) => {
@@ -43,6 +44,32 @@ export default function AdminLive() {
     } finally {
       setSaving(false)
     }
+  }
+
+  const addSermon = async () => {
+    if (!newSermon.title.trim() || !newSermon.youtube_url.trim()) {
+      setSermonError('Title and YouTube URL are required')
+      return
+    }
+    setAddingSermon(true)
+    setSermonError('')
+    try {
+      await axios.post('/api/sermons', newSermon)
+      const res = await axios.get('/api/sermons')
+      setSermons(res.data)
+      setNewSermon({ title: '', youtube_url: '', date: '' })
+    } catch (e) {
+      setSermonError(e?.response?.data?.message || 'Failed to add sermon')
+    } finally {
+      setAddingSermon(false)
+    }
+  }
+
+  const deleteSermon = async (id) => {
+    try {
+      await axios.delete(`/api/sermons/${id}`)
+      setSermons((prev) => prev.filter((s) => s.id !== id))
+    } catch { /* ignore */ }
   }
 
   const platformExamples = {
@@ -213,6 +240,74 @@ export default function AdminLive() {
               </li>
             ))}
           </ol>
+        </div>
+
+        {/* Previous Messages Management */}
+        <div className="bg-card border border-border rounded-2xl p-6 mt-6 space-y-5">
+          <h2 className="text-white font-semibold">Previous Messages</h2>
+          <p className="text-muted text-xs">Add any YouTube video (edited uploads, past live recordings, etc.) to appear in the Previous Messages section.</p>
+
+          {/* Add sermon form */}
+          <div className="space-y-3 border border-border rounded-xl p-4">
+            <p className="text-white text-sm font-medium">Add New Message</p>
+            <input
+              type="text"
+              placeholder="Message title"
+              className="input-field w-full"
+              value={newSermon.title}
+              onChange={(e) => setNewSermon((s) => ({ ...s, title: e.target.value }))}
+            />
+            <input
+              type="url"
+              placeholder="YouTube URL (youtube.com/watch?v=... or youtu.be/...)"
+              className="input-field w-full font-mono text-sm"
+              value={newSermon.youtube_url}
+              onChange={(e) => setNewSermon((s) => ({ ...s, youtube_url: e.target.value }))}
+            />
+            <input
+              type="date"
+              className="input-field w-full"
+              value={newSermon.date}
+              onChange={(e) => setNewSermon((s) => ({ ...s, date: e.target.value }))}
+            />
+            {sermonError && <p className="text-red-400 text-xs">{sermonError}</p>}
+            <button
+              onClick={addSermon}
+              disabled={addingSermon}
+              className="btn-gold w-full text-center disabled:opacity-50"
+            >
+              {addingSermon ? 'Adding...' : 'Add Message'}
+            </button>
+          </div>
+
+          {/* Sermon list */}
+          {sermons.length === 0 ? (
+            <p className="text-muted text-sm text-center py-4">No messages added yet</p>
+          ) : (
+            <div className="space-y-2">
+              {sermons.map((s) => (
+                <div key={s.id} className="flex items-center gap-3 p-3 rounded-xl border border-border bg-[#0d0e1f]">
+                  <img
+                    src={s.thumbnail}
+                    alt={s.title}
+                    className="w-16 h-10 object-cover rounded-lg flex-shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white text-sm font-medium truncate">{s.title}</p>
+                    <p className="text-muted text-xs">{new Date(s.date).toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                  </div>
+                  <button
+                    onClick={() => deleteSermon(s.id)}
+                    className="text-red-400 hover:text-red-300 transition-colors flex-shrink-0 p-1"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
       </div>

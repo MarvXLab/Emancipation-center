@@ -78,10 +78,10 @@ function toYouTubeEmbed(url) {
       }
     }
 
-    // Video ID must be alphanumeric + dash + underscore, 6-20 chars
     if (!videoId || !/^[\w-]{6,20}$/.test(videoId)) return null
 
-    return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`
+    // No autoplay for live — causes black screen on some browsers
+    return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`
   } catch {
     return null
   }
@@ -97,8 +97,9 @@ function toFacebookEmbed(url) {
     if (!parsed.hostname.includes('facebook.com') && !parsed.hostname.includes('fb.watch')) {
       return null
     }
-    const encoded = encodeURIComponent(url)
-    return `https://www.facebook.com/plugins/video.php?href=${encoded}&show_text=false&autoplay=true`
+    // Return the original URL — we will link out instead of embedding
+    // Facebook embeds require domain allowlisting which blocks most deployments
+    return parsed.toString()
   } catch {
     return null
   }

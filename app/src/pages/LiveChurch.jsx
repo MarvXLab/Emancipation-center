@@ -4,15 +4,11 @@ import axios from 'axios'
 import ScrollReveal from '../components/ScrollReveal'
 
 const schedule = [
-  { day: 'Monday',   time: '6:00 PM – 8:00 PM',   title: 'Bible Study',          type: 'Teaching'    },
-  { day: 'Tuesday',  time: '8:00 AM – 12:00 PM',  title: 'Deliverance Program',  type: 'Deliverance' },
-  { day: 'Thursday', time: '6:00 PM – 7:30 PM',   title: 'Women Prayer Meeting', type: 'Prayer'      },
-  { day: 'Friday',   time: '11:30 PM – 3:00 AM',  title: 'Night Vigil',          type: 'Prayer'      },
-  { day: 'Sunday',   time: '8:00 AM – 12:00 PM',  title: 'Sunday Service',       type: 'Worship'     },
-]
-
-const staticSermons = [
-  { title: 'CAC Emancipation Center Program', date: 'Apr 2025', duration: 'Full Program', img: 'https://img.youtube.com/vi/5_GyD9A4kPs/hqdefault.jpg', embedUrl: 'https://www.youtube.com/embed/5_GyD9A4kPs', isRecent: true },
+  { day: 'Monday',   time: '6:00 PM 8:00 PM',   title: 'Bible Study',          type: 'Teaching'    },
+  { day: 'Tuesday',  time: '8:00 AM 12:00 PM',  title: 'Deliverance Program',  type: 'Deliverance' },
+  { day: 'Thursday', time: '6:00 PM 7:30 PM',   title: 'Women Prayer Meeting', type: 'Prayer'      },
+  { day: 'Friday',   time: '11:30 PM 3:00 AM',  title: 'Night Vigil',          type: 'Prayer'      },
+  { day: 'Sunday',   time: '8:00 AM 12:00 PM',  title: 'Sunday Service',       type: 'Worship'     },
 ]
 
 const platforms = [
@@ -67,6 +63,7 @@ function CountdownUnit({ value, label }) {
 export default function LiveChurch() {
   const [liveConfig, setLiveConfig]   = useState(null)
   const [loadingLive, setLoadingLive] = useState(true)
+  const [sermons, setSermons]         = useState([])
   const navigate = useNavigate()
   const nextSunday = getNextSunday()
   const countdown  = useCountdown(nextSunday.getTime())
@@ -83,22 +80,12 @@ export default function LiveChurch() {
     return () => clearInterval(iv)
   }, [])
 
-  const isLive = liveConfig?.is_live === true
+  useEffect(() => {
+    axios.get('/api/sermons').then((res) => setSermons(res.data)).catch(() => {})
+  }, [])
 
-  // Build sermon list: prepend last live stream if it exists
-  const sermons = [
-    ...(liveConfig?.last_stream_url ? [{
-      title:    liveConfig.last_stream_title || 'Previous Live Service',
-      date:     liveConfig.updated_at
-        ? new Date(liveConfig.updated_at).toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' })
-        : 'Recent',
-      duration: 'Live Recording',
-      img:      'https://images.unsplash.com/photo-1507692049790-de58290a4334?w=400&q=80',
-      embedUrl: liveConfig.last_stream_url,
-      isRecent: true,
-    }] : []),
-    ...staticSermons,
-  ]
+  const isLive = liveConfig?.is_live === true
+  const isFacebook = liveConfig?.platform === 'facebook'
 
   return (
     <main className="pt-14 min-h-screen bg-white">
@@ -138,17 +125,33 @@ export default function LiveChurch() {
               </div>
             ) : isLive ? (
               <div className="space-y-3">
-                <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-red-200 shadow-lg">
-                  <iframe
-                    src={liveConfig.stream_url}
-                    title={liveConfig.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    className="w-full h-full"
-                    sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
-                  />
-                </div>
+                {isFacebook ? (
+                  // Facebook embeds require domain allowlisting — link out instead
+                  <div className="w-full aspect-video bg-[#0B0C1A] rounded-2xl border border-[#1E2040] flex flex-col items-center justify-center gap-4 px-6">
+                    <img src="/facebook.png" alt="Facebook" className="w-12 h-12 object-contain" />
+                    <p className="text-white font-bold text-lg">Live on Facebook</p>
+                    <p className="text-gray-400 text-sm text-center">{liveConfig.title}</p>
+                    <a
+                      href={liveConfig.stream_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-gold text-center"
+                    >
+                      Watch on Facebook
+                    </a>
+                  </div>
+                ) : (
+                  <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-red-500/30 shadow-lg">
+                    <iframe
+                      src={liveConfig.stream_url}
+                      title={liveConfig.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      className="w-full h-full"
+                    />
+                  </div>
+                )}
                 <div className="flex items-center justify-between">
                   <p className="text-gray-400 text-xs">
                     Having trouble?{' '}
@@ -183,7 +186,6 @@ export default function LiveChurch() {
                 </div>
               </div>
             ) : (
-              <div className="w-full aspect-video bg-[#0B0C1A] border border-[#1E2040] rounded-2xl flex flex-col items-center justify-center gap-6 px-6">
                 <div className="text-center">
                   <div className="w-16 h-16 rounded-2xl bg-[#13142A] border border-[#1E2040] flex items-center justify-center mx-auto mb-4">
                     <svg className="w-8 h-8 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">

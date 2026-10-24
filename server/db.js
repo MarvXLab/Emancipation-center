@@ -110,4 +110,13 @@ export async function initDb() {
     )
   `
   await sql`CREATE INDEX IF NOT EXISTS idx_audit_log_user ON audit_log (user_id, created_at)`
+  await sql`
+    CREATE TABLE IF NOT EXISTS sermons (
+      id         SERIAL PRIMARY KEY,
+      title      TEXT NOT NULL,
+      youtube_url TEXT NOT NULL,
+      date       DATE NOT NULL DEFAULT CURRENT_DATE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `
 }
