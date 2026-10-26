@@ -13,17 +13,24 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Restore cached profile immediately for instant UI render
     const stored = localStorage.getItem('cac_user')
+    let parsedUser = null
     if (stored) {
-      try { setUser(JSON.parse(stored)) } catch { localStorage.removeItem('cac_user') }
+      try { parsedUser = JSON.parse(stored) } catch { localStorage.removeItem('cac_user') }
     }
-    // Re-validate session against server — syncs role changes without requiring re-login
-    // If the cookie is gone or role changed, this corrects the local state
+
+    if (!parsedUser) {
+      // No stored session — nothing to validate, just unblock the UI
+      setLoading(false)
+      return
+    }
+
+    // There IS a stored profile — show it immediately, then re-validate against server
+    setUser(parsedUser)
     axios.get('/api/auth/me')
       .then((res) => persist(res.data.user))
       .catch(() => {
-        // Cookie expired or invalid — clear stale local profile
+        // Cookie expired or revoked — clear stale profile
         setUser(null)
         localStorage.removeItem('cac_user')
       })
@@ -44,6 +51,8 @@ export function AuthProvider({ children }) {
 
   const register = async (name, email, password) => {
     const res = await axios.post('/api/auth/register', { name, email, password })
+    // Duplicate-email path returns { message } with no user — treat as success prompt, not a login
+    if (!res.data.user) return null
     return persist(res.data.user)
   }
 

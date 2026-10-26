@@ -106,9 +106,9 @@ router.post('/register', registerLimiter, async (req, res) => {
 
     const existing = await sql`SELECT id FROM users WHERE email = ${normalizedEmail} LIMIT 1`
     if (existing.length) {
-      // Identical 201 + identical Set-Cookie header (dummy token) — indistinguishable from real registration
-      const dummyToken = jwt.sign({ id: 'x' }, SECRET, { expiresIn: '1s' })
-      res.cookie(COOKIE_NAME, dummyToken, { ...COOKIE_OPTS, maxAge: 1000 })
+      // Uniform response — same status, same Set-Cookie shape, indistinguishable from real registration
+      // Use an expired cookie so the browser discards it immediately (no valid token stored)
+      res.cookie(COOKIE_NAME, 'x', { ...COOKIE_OPTS, maxAge: 0 })
       return res.status(201).json({ message: 'If this email is new, your account has been created.' })
     }
 

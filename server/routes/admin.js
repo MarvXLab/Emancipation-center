@@ -23,7 +23,54 @@ router.get('/stats', authenticate, adminOnly, async (req, res) => {
 
   try {
     const [row] = await sql`SELECT COALESCE(SUM(total),0) as total, COUNT(*) as count FROM orders WHERE status != 'pending_payment'`
-    totalSales = parseInt(row.total)
+    totalSales = index-Dn0EBxG6.js:79  GET https://emancipation-center.onrender.com/api/auth/me 401 (Unauthorized)
+(anonymous) @ index-Dn0EBxG6.js:79
+xhr @ index-Dn0EBxG6.js:79
+zr @ index-Dn0EBxG6.js:81
+_request @ index-Dn0EBxG6.js:85
+request @ index-Dn0EBxG6.js:81
+dn.<computed> @ index-Dn0EBxG6.js:85
+(anonymous) @ index-Dn0EBxG6.js:77
+(anonymous) @ index-Dn0EBxG6.js:85
+Uu @ index-Dn0EBxG6.js:49
+iy @ index-Dn0EBxG6.js:49
+ve @ index-Dn0EBxG6.js:49
+iy @ index-Dn0EBxG6.js:49
+ve @ index-Dn0EBxG6.js:49
+iy @ index-Dn0EBxG6.js:49
+ve @ index-Dn0EBxG6.js:49
+iy @ index-Dn0EBxG6.js:49
+ve @ index-Dn0EBxG6.js:49
+iy @ index-Dn0EBxG6.js:49
+ve @ index-Dn0EBxG6.js:49
+iy @ index-Dn0EBxG6.js:49
+ve @ index-Dn0EBxG6.js:49
+iy @ index-Dn0EBxG6.js:49
+ve @ index-Dn0EBxG6.js:49
+iy @ index-Dn0EBxG6.js:49
+jo @ index-Dn0EBxG6.js:49
+(anonymous) @ index-Dn0EBxG6.js:49
+it @ index-Dn0EBxG6.js:26
+postMessage
+ee @ index-Dn0EBxG6.js:26
+it @ index-Dn0EBxG6.js:26
+postMessage
+ee @ index-Dn0EBxG6.js:26
+t.unstable_scheduleCallback @ index-Dn0EBxG6.js:26
+Oy @ index-Dn0EBxG6.js:49
+Ty @ index-Dn0EBxG6.js:49
+(anonymous) @ index-Dn0EBxG6.js:49
+client:395 Cross-Origin-Opener-Policy policy would block the window.postMessage call.
+iv @ client:395
+(anonymous) @ client:356
+bg @ client:130
+b @ client:127
+client:395 Cross-Origin-Opener-Policy policy would block the window.postMessage call.
+iv @ client:395
+(anonymous) @ client:356
+bg @ client:130
+b @ client:127
+index-Dn0EBxG6.js:79  POST https://emancipation-center.onrender.com/api/auth/google 503 (Service Unavailable)Int(row.total)
     totalOrders = parseInt(row.count)
   } catch { /* ignore */ }
 
