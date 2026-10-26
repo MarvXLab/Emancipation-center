@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { authenticate } from '../middleware/auth.js'
 import { sql } from '../db.js'
 import { readData } from '../middleware/fileStore.js'
+import crypto from 'crypto'
 
 const router = Router()
 
@@ -34,6 +35,15 @@ async function verifyPaystack(reference) {
   return data?.data?.status === 'success' ? data.data : null
 }
 
+// POST /api/orders/preview — returns server-calculated totals without creating an order
+router.post('/preview', authenticate, (req, res) => {
+  const { items } = req.body
+  if (!items?.length) return res.status(400).json({ message: 'No items' })
+  const order = calculateOrder(items)
+  if (!order) return res.status(400).json({ message: 'One or more items are invalid' })
+  res.json({ subtotal: order.subtotal, shipping: order.shipping, total: order.total })
+})
+
 // POST /api/orders/initialize-payment
 router.post('/initialize-payment', authenticate, async (req, res) => {
   try {
@@ -51,7 +61,7 @@ router.post('/initialize-payment', authenticate, async (req, res) => {
 
     const { validatedItems, subtotal, shipping, total } = order
 
-    const id = `CAC${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 100)}`
+    const id = `CAC${crypto.randomBytes(6).toString('hex').toUpperCase()}`
 
     await sql`
       INSERT INTO orders (id, user_id, user_email, items, form, subtotal, shipping, total, status)

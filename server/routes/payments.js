@@ -8,7 +8,6 @@ router.post('/webhook', async (req, res) => {
   const secret = process.env.PAYSTACK_SECRET_KEY
   if (!secret) return res.sendStatus(400)
 
-  // req.body is a raw Buffer from express.raw() — use it directly for HMAC
   const rawBody = req.body
   if (!rawBody || !Buffer.isBuffer(rawBody)) return res.sendStatus(400)
 
@@ -32,15 +31,44 @@ router.post('/webhook', async (req, res) => {
 
   const { event, data } = payload
 
+  // Deduplicate by event ID — Paystack sends id on every event
+  const eventId = data?.id ? String(data.id) : null
+  if (eventId) {
+    try {
+      await sql`INSERT INTO webhook_events (event_id) VALUES (${eventId})`
+    } catch {
+      // Unique constraint violation = already processed — safe to ack
+      return res.sendStatus(200)
+    }
+  }
+
   if (event === 'charge.success') {
     try {
       const ref = data?.reference
-      if (ref) {
-        await sql`
-          UPDATE orders SET status = 'paid', paystack_ref = ${ref}
-          WHERE paystack_ref = ${ref} AND status = 'pending_payment'
-        `
+      const paidKobo = data?.amount
+
+      if (!ref || !paidKobo) {
+        console.warn('Webhook charge.success missing ref or amount')
+        return res.sendStatus(200)
       }
+
+      const [order] = await sql`
+        SELECT id, total FROM orders
+        WHERE paystack_ref = ${ref} AND status = 'pending_payment'
+      `
+
+      if (!order) return res.sendStatus(200) // already paid or unknown
+
+      // FIX: Verify paid amount matches expected order total
+      if (paidKobo !== order.total * 100) {
+        console.warn(`Webhook amount mismatch for ${ref}: expected ${order.total * 100}, got ${paidKobo}`)
+        return res.sendStatus(200)
+      }
+
+      await sql`
+        UPDATE orders SET status = 'paid', paystack_ref = ${ref}
+        WHERE id = ${order.id} AND status = 'pending_payment'
+      `
     } catch (err) {
       console.error('Webhook order update error:', err)
     }

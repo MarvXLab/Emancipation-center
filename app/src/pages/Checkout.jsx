@@ -35,10 +35,13 @@ export default function Checkout() {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading]   = useState(false)
   const [serverError, setServerError] = useState('')
+  // Server-confirmed totals — fetched when user advances to Review step
+  const [serverTotals, setServerTotals] = useState(null)
+  const [totalsLoading, setTotalsLoading] = useState(false)
 
-  const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0)
-  const shipping = subtotal > 10000 ? 0 : 1500
-  const total    = subtotal + shipping
+  const subtotal = serverTotals?.subtotal ?? cart.reduce((sum, i) => sum + i.price * i.qty, 0)
+  const shipping = serverTotals?.shipping ?? (subtotal > 10000 ? 0 : 1500)
+  const total    = serverTotals?.total    ?? (subtotal + shipping)
 
   const set = (field, value) => {
     setForm((f) => ({ ...f, [field]: value }))
@@ -64,8 +67,19 @@ export default function Checkout() {
     return Object.keys(e).length === 0
   }
 
-  const handleContinue = () => {
-    if (validateStep0()) setStep(1)
+  const handleContinue = async () => {
+    if (!validateStep0()) return
+    setTotalsLoading(true)
+    setServerError('')
+    try {
+      const res = await axios.post('/api/orders/preview', { items: cart }, { withCredentials: true })
+      setServerTotals(res.data)
+    } catch {
+      // Non-fatal — fall back to client estimate; server will re-validate on pay
+    } finally {
+      setTotalsLoading(false)
+    }
+    setStep(1)
   }
 
   const handlePay = async () => {
@@ -214,8 +228,8 @@ export default function Checkout() {
                   </div>
                 </div>
 
-                <button type="button" onClick={handleContinue} className="btn-gold w-full text-center mt-2">
-                  Continue to Review
+                <button type="button" onClick={handleContinue} disabled={totalsLoading} className="btn-gold w-full text-center mt-2 disabled:opacity-60">
+                  {totalsLoading ? 'Calculating...' : 'Continue to Review'}
                 </button>
               </div>
             )}

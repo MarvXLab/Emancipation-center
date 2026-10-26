@@ -133,6 +133,17 @@ export async function initDb() {
     )
   `
   await sql`CREATE INDEX IF NOT EXISTS idx_complaints_order ON complaints (order_id)`
+  // Orders table indexes — critical for user order lookups and admin queries
+  await sql`CREATE INDEX IF NOT EXISTS idx_orders_user_id    ON orders (user_id)`
+  await sql`CREATE INDEX IF NOT EXISTS idx_orders_status     ON orders (status)`
+  await sql`CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC)`
+  // Webhook event deduplication — prevents replay attacks
+  await sql`
+    CREATE TABLE IF NOT EXISTS webhook_events (
+      event_id   TEXT PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `
   await sql`
     CREATE TABLE IF NOT EXISTS site_settings (
       key   TEXT PRIMARY KEY,

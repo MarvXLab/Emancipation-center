@@ -86,10 +86,11 @@ router.post('/:id/rate', authenticate, async (req, res) => {
       return res.status(400).json({ message: 'Stars must be 1–5' })
     }
 
-    // Verify user has purchased this book
+    // Verify user has purchased AND paid for this book
     const purchased = await sql`
       SELECT id FROM orders
       WHERE user_id = ${req.user.id}
+        AND status = 'paid'
         AND items @> ${JSON.stringify([{ id: bookId }])}
       LIMIT 1
     `

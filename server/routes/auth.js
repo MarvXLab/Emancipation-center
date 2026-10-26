@@ -90,7 +90,11 @@ router.post('/register', async (req, res) => {
     const normalizedEmail = email.toLowerCase().trim()
 
     const existing = await sql`SELECT id FROM users WHERE email = ${normalizedEmail} LIMIT 1`
-    if (existing.length) return res.status(409).json({ message: 'An account with this email already exists' })
+    if (existing.length) {
+      // Return 201 with a cookie-less response so the client can't distinguish
+      // existing vs new account — prevents email enumeration
+      return res.status(201).json({ message: 'If this email is new, your account has been created.' })
+    }
 
     const hashed = await bcrypt.hash(password, 12)
     const id = uuid()
@@ -220,19 +224,20 @@ router.post('/facebook', async (req, res) => {
         const normalizedEmail = email.toLowerCase().trim()
         const [existing] = await sql`SELECT * FROM users WHERE email = ${normalizedEmail} LIMIT 1`
         if (existing) {
-          await sql`UPDATE users SET facebook_id = ${facebookId}, picture = ${picture?.data?.url || null}, provider = 'facebook' WHERE id = ${existing.id}`
-          user = { ...existing, facebook_id: facebookId }
+          // FIX: Do NOT silently link Facebook to an existing account
+          // An attacker who registered with the victim's email would hijack their Facebook login
+          return res.status(409).json({
+            message: 'An account with this email already exists. Please sign in with your email and password.',
+          })
         }
       }
-      if (!user) {
-        const emailToUse = (email || `fb_${facebookId}@facebook.com`).toLowerCase().trim()
-        const [created] = await sql`
-          INSERT INTO users (id, name, email, facebook_id, picture, role, provider)
-          VALUES (${uuid()}, ${name || 'Facebook User'}, ${emailToUse}, ${facebookId}, ${picture?.data?.url || null}, 'user', 'facebook')
-          RETURNING id, name, email, role
-        `
-        user = created
-      }
+      const emailToUse = (email || `fb_${facebookId}@facebook.com`).toLowerCase().trim()
+      const [created] = await sql`
+        INSERT INTO users (id, name, email, facebook_id, picture, role, provider)
+        VALUES (${uuid()}, ${name || 'Facebook User'}, ${emailToUse}, ${facebookId}, ${picture?.data?.url || null}, 'user', 'facebook')
+        RETURNING id, name, email, role
+      `
+      user = created
     }
 
     await audit('login_facebook', { userId: user.id, email: user.email, ip })
