@@ -51,7 +51,9 @@ router.put('/:id', authenticate, adminOnly, (req, res) => {
   const books = readData('books.json')
   const idx = books.findIndex((b) => b.id === Number(req.params.id))
   if (idx === -1) return res.status(404).json({ message: 'Book not found' })
-  books[idx] = { ...books[idx], ...req.body, id: books[idx].id }
+  // FIX: Whitelist fields — never spread req.body directly (prototype pollution / field injection)
+  const { title, author, price, category, description, image } = req.body
+  books[idx] = { ...books[idx], title, author, price: Number(price), category, description: description || '', image: image || '', id: books[idx].id }
   writeData('books.json', books)
   cacheDel(BOOKS_KEY)
   res.json(books[idx])

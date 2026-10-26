@@ -24,7 +24,19 @@ const PORT = process.env.PORT || 5000
 // Security headers
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
-  contentSecurityPolicy: false, // handled by Cloudflare on frontend
+  // FIX: Enable CSP — do not rely on Cloudflare alone
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc:  ["'self'"],
+      styleSrc:   ["'self'", "'unsafe-inline'"],
+      imgSrc:     ["'self'", 'data:', 'https:'],
+      connectSrc: ["'self'"],
+      frameSrc:   ["'none'"],
+      objectSrc:  ["'none'"],
+      upgradeInsecureRequests: [],
+    },
+  },
 }))
 
 // Explicit allowed origins from env + always allow localhost dev
@@ -35,9 +47,9 @@ const explicitOrigins = process.env.CLIENT_URL
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true)
-    if (origin.startsWith('http://localhost') || origin.startsWith('http://127.0.0.1')) {
-      return callback(null, true)
-    }
+    // FIX: Restrict localhost to specific dev ports only
+    const allowedLocalPorts = ['http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1:5173', 'http://127.0.0.1:3000']
+    if (allowedLocalPorts.includes(origin)) return callback(null, true)
     if (explicitOrigins.includes(origin)) return callback(null, true)
     callback(new Error(`CORS: origin ${origin} not allowed`))
   },

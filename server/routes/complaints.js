@@ -32,12 +32,17 @@ router.patch('/:id', authenticate, adminOnly, async (req, res) => {
       return res.status(400).json({ message: 'Invalid status' })
     }
 
+    // FIX: Sanitize and length-limit admin_reply to prevent stored XSS
+    const safeReply = admin_reply
+      ? String(admin_reply).replace(/<[^>]*>/g, '').trim().slice(0, 2000)
+      : null
+
     const resolvedAt = status === 'resolved' || status === 'refunded' ? new Date() : null
 
     await sql`
       UPDATE complaints
       SET
-        admin_reply = COALESCE(${admin_reply ?? null}, admin_reply),
+        admin_reply = COALESCE(${safeReply}, admin_reply),
         status      = COALESCE(${status ?? null}, status),
         resolved_at = COALESCE(${resolvedAt}, resolved_at)
       WHERE id = ${req.params.id}

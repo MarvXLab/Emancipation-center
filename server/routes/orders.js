@@ -4,7 +4,6 @@ import { sql } from '../db.js'
 
 const router = Router()
 
-// Verify Paystack transaction server-side before trusting it
 async function verifyPaystack(reference) {
   const secret = process.env.PAYSTACK_SECRET_KEY
   const res = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
@@ -14,7 +13,7 @@ async function verifyPaystack(reference) {
   return data?.data?.status === 'success' ? data.data : null
 }
 
-// POST /api/orders/initialize-payment — create pending order + initialize Paystack transaction
+// POST /api/orders/initialize-payment
 router.post('/initialize-payment', authenticate, async (req, res) => {
   try {
     const { items, form, subtotal, shipping, total } = req.body
@@ -27,7 +26,6 @@ router.post('/initialize-payment', authenticate, async (req, res) => {
 
     const id = `CAC${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 100)}`
 
-    // Save order as pending_payment first
     await sql`
       INSERT INTO orders (id, user_id, user_email, items, form, subtotal, shipping, total, status)
       VALUES (
@@ -37,7 +35,6 @@ router.post('/initialize-payment', authenticate, async (req, res) => {
       )
     `
 
-    // Initialize transaction with Paystack
     const paystackRes = await fetch('https://api.paystack.co/transaction/initialize', {
       method: 'POST',
       headers: {
@@ -46,7 +43,7 @@ router.post('/initialize-payment', authenticate, async (req, res) => {
       },
       body: JSON.stringify({
         email: form.email,
-        amount: total * 100, // kobo
+        amount: total * 100,
         currency: 'NGN',
         reference: id,
         metadata: { order_id: id, name: form.name, phone: form.phone },
@@ -67,78 +64,50 @@ router.post('/initialize-payment', authenticate, async (req, res) => {
   }
 })
 
-// POST /api/orders/verify — called from payment callback page
-// Does NOT require authenticate middleware because the page loads fresh after redirect
-// Security: we verify the reference with Paystack directly, then match orderId
-router.post('/verify', async (req, res) => {
+// POST /api/orders/verify
+// FIX 1: Added authenticate middleware — unauthenticated callers are rejected
+// FIX 2: Verify tx.amount matches order total (kobo) — prevents paying ₦1 for a ₦50k order
+// FIX 3: Assert order.user_id === req.user.id — prevents IDOR
+router.post('/verify', authenticate, async (req, res) => {
   try {
     const { reference, orderId } = req.body
     if (!reference || !orderId) return res.status(400).json({ message: 'Missing reference or orderId' })
 
+    // Fetch the order first to validate ownership and amount
+    const [order] = await sql`SELECT id, user_id, total, status, form FROM orders WHERE id = ${orderId}`
+    if (!order) return res.status(404).json({ message: 'Order not found' })
+
+    // FIX: Ownership check — only the order owner can verify it
+    if (order.user_id !== req.user.id) return res.status(403).json({ message: 'Forbidden' })
+
+    // Already paid — return existing order data
+    if (order.status !== 'pending_payment') {
+      return res.json({ message: 'Payment verified', order: { id: order.id, form: order.form, total: order.total } })
+    }
+
     const tx = await verifyPaystack(reference)
     if (!tx) return res.status(402).json({ message: 'Payment could not be verified' })
 
-    // Update the order — match on both id and reference to prevent tampering
+    // FIX: Amount check — Paystack amount is in kobo, order total is in naira
+    if (tx.amount !== order.total * 100) {
+      console.warn(`Payment amount mismatch: expected ${order.total * 100} kobo, got ${tx.amount}`)
+      return res.status(402).json({ message: 'Payment amount mismatch' })
+    }
+
     const result = await sql`
       UPDATE orders SET status = 'paid', paystack_ref = ${reference}
       WHERE id = ${orderId} AND status = 'pending_payment'
       RETURNING id, form, total
     `
-    if (!result.length) {
-      // Already paid — fetch the order and return it
-      const [existing] = await sql`SELECT id, form, total FROM orders WHERE id = ${orderId}`
-      return res.json({ message: 'Payment verified', order: existing || null })
-    }
-    res.json({ message: 'Payment verified', order: result[0] })
+
+    res.json({ message: 'Payment verified', order: result[0] || { id: order.id, form: order.form, total: order.total } })
   } catch (err) {
     console.error('Verify error:', err)
     res.status(500).json({ message: 'Verification failed' })
   }
 })
 
-// POST /api/orders — place order, verify Paystack if applicable
-router.post('/', authenticate, async (req, res) => {
-  try {
-    const { items, form, subtotal, shipping, total, paystackRef } = req.body
-    if (!items?.length || !form || total == null) {
-      return res.status(400).json({ message: 'Missing order data' })
-    }
-
-    // If Paystack was chosen, verify the transaction server-side
-    if (form.paymentMethod === 'paystack') {
-      if (!paystackRef) return res.status(400).json({ message: 'Payment reference missing' })
-      const tx = await verifyPaystack(paystackRef)
-      if (!tx) return res.status(402).json({ message: 'Payment could not be verified' })
-      // Verify amount matches (Paystack amount is in kobo)
-      if (tx.amount !== total * 100) return res.status(402).json({ message: 'Payment amount mismatch' })
-    }
-
-    const id = `CAC${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 100)}`
-
-    await sql`
-      INSERT INTO orders (id, user_id, user_email, items, form, subtotal, shipping, total, status, paystack_ref)
-      VALUES (
-        ${id},
-        ${req.user.id},
-        ${req.user.email},
-        ${JSON.stringify(items)},
-        ${JSON.stringify(form)},
-        ${subtotal},
-        ${shipping},
-        ${total},
-        'in_transit',
-        ${paystackRef || null}
-      )
-    `
-
-    res.status(201).json({ id })
-  } catch (err) {
-    console.error('Order save error:', err)
-    res.status(500).json({ message: 'Failed to save order' })
-  }
-})
-
-// GET /api/orders/admin — admin gets all orders with complaint counts
+// GET /api/orders/admin
 router.get('/admin', authenticate, async (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' })
   try {
@@ -159,7 +128,7 @@ router.get('/admin', authenticate, async (req, res) => {
   }
 })
 
-// GET /api/orders — get all orders for the logged-in user
+// GET /api/orders
 router.get('/', authenticate, async (req, res) => {
   try {
     const rows = await sql`
@@ -185,7 +154,7 @@ router.get('/', authenticate, async (req, res) => {
   }
 })
 
-// POST /api/orders/:id/complaint — user files a complaint on an order
+// POST /api/orders/:id/complaint
 router.post('/:id/complaint', authenticate, async (req, res) => {
   try {
     const { message } = req.body

@@ -23,11 +23,10 @@ export default function PaymentCallback() {
   useEffect(() => {
     if (!ref || !orderId) { setStatus('failed'); return }
 
-    const token = localStorage.getItem('cac_token')
-    const headers = token ? { Authorization: `Bearer ${token}` } : {}
-
+    // FIX: Remove localStorage token read — httpOnly cookie is sent automatically via withCredentials
+    // No manual Authorization header needed
     const attempt = (tries) => {
-      axios.post('/api/orders/verify', { reference: ref, orderId }, { headers })
+      axios.post('/api/orders/verify', { reference: ref, orderId })
         .then((res) => {
           setOrderData(res.data?.order || null)
           setStatus('success')

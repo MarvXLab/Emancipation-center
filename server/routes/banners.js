@@ -23,8 +23,17 @@ router.post('/', authenticate, adminOnly, async (req, res) => {
   try {
     const { img, title, subtitle } = req.body
     if (!img || typeof img !== 'string') return res.status(400).json({ message: 'img is required' })
+
+    // FIX: Validate img is a safe https:// URL or a data:image/... base64 string
+    const trimmedImg = img.trim()
+    const isHttps = trimmedImg.startsWith('https://')
+    const isDataImage = /^data:image\/(png|jpeg|jpg|gif|webp);base64,/.test(trimmedImg)
+    if (!isHttps && !isDataImage) {
+      return res.status(400).json({ message: 'img must be a valid https URL or a base64 image' })
+    }
+
     const [banner] = await sql`
-      INSERT INTO banners (img, title, subtitle) VALUES (${img.trim()}, ${title || ''}, ${subtitle || ''}) RETURNING *
+      INSERT INTO banners (img, title, subtitle) VALUES (${trimmedImg}, ${title || ''}, ${subtitle || ''}) RETURNING *
     `
     cacheDel(BANNERS_KEY)
     res.json(banner)

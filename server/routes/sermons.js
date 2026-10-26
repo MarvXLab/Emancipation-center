@@ -62,7 +62,10 @@ router.post('/', authenticate, adminOnly, async (req, res) => {
 // DELETE /api/sermons/:id — admin only
 router.delete('/:id', authenticate, adminOnly, async (req, res) => {
   try {
-    await sql`DELETE FROM sermons WHERE id = ${req.params.id}`
+    // FIX: Validate ID as integer before passing to SQL
+    const id = parseInt(req.params.id, 10)
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ message: 'Invalid sermon ID' })
+    await sql`DELETE FROM sermons WHERE id = ${id}`
     res.json({ message: 'Deleted' })
   } catch (err) {
     console.error('Sermon delete error:', err)
