@@ -1,15 +1,28 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import axios from 'axios'
 
 const API = import.meta.env.VITE_API_URL || ''
 axios.defaults.baseURL = API
-// FIX: Always send cookies — the httpOnly cookie is the sole auth mechanism
 axios.defaults.withCredentials = true
+
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
 
 const AuthContext = createContext(null)
 
+// Initialize Google SDK exactly once at module level — avoids the
+// "initialize() called multiple times" warning when both SignIn and
+// CreateAccount mount in the same session
+let googleInitialized = false
+function ensureGoogleInit(callback) {
+  if (!GOOGLE_CLIENT_ID || !window.google) return
+  if (!googleInitialized) {
+    window.google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback })
+    googleInitialized = true
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser]       = useState(null)
+  const [user, setUser]   = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -20,29 +33,37 @@ export function AuthProvider({ children }) {
     }
 
     if (!parsedUser) {
-      // No stored session — nothing to validate, just unblock the UI
       setLoading(false)
       return
     }
 
-    // There IS a stored profile — show it immediately, then re-validate against server
     setUser(parsedUser)
     axios.get('/api/auth/me')
       .then((res) => persist(res.data.user))
-      .catch(() => {
-        // Cookie expired or revoked — clear stale profile
-        setUser(null)
-        localStorage.removeItem('cac_user')
-      })
+      .catch(() => { setUser(null); localStorage.removeItem('cac_user') })
       .finally(() => setLoading(false))
   }, [])
 
-  // FIX: persist only stores user profile, never the token
   function persist(userData) {
     setUser(userData)
     localStorage.setItem('cac_user', JSON.stringify(userData))
     return userData
   }
+
+  // Renders the Google button into a ref'd container.
+  // Pages call this instead of calling initialize() themselves.
+  const renderGoogleButton = useCallback((containerRef, callback, text = 'signin_with') => {
+    if (!GOOGLE_CLIENT_ID || !window.google || !containerRef?.current) return
+    ensureGoogleInit(callback)
+    // Re-render button into the new container (safe to call multiple times)
+    window.google.accounts.id.renderButton(containerRef.current, {
+      type: 'standard',
+      theme: 'outline',
+      size: 'large',
+      width: containerRef.current.offsetWidth || 320,
+      text,
+    })
+  }, [])
 
   const login = async (email, password) => {
     const res = await axios.post('/api/auth/login', { email, password })
@@ -51,7 +72,6 @@ export function AuthProvider({ children }) {
 
   const register = async (name, email, password) => {
     const res = await axios.post('/api/auth/register', { name, email, password })
-    // Duplicate-email path returns { message } with no user — treat as success prompt, not a login
     if (!res.data.user) return null
     return persist(res.data.user)
   }
@@ -68,12 +88,13 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try { await axios.post('/api/auth/logout') } catch { /* ignore */ }
+    googleInitialized = false // allow re-init after logout
     setUser(null)
     localStorage.removeItem('cac_user')
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, loginWithGoogle, loginWithFacebook, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, loginWithGoogle, loginWithFacebook, logout, renderGoogleButton }}>
       {children}
     </AuthContext.Provider>
   )

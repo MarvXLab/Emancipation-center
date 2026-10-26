@@ -7,26 +7,15 @@ export default function SignIn() {
   const [error, setError]     = useState('')
   const [loading, setLoading] = useState(false)
   const [oauthLoading, setOauthLoading] = useState('')
-  const { login, loginWithGoogle, loginWithFacebook } = useAuth()
+  const { login, loginWithGoogle, loginWithFacebook, renderGoogleButton } = useAuth()
   const navigate              = useNavigate()
   const location              = useLocation()
   const from                  = location.state?.from?.pathname || '/books'
   const googleBtnRef          = useRef(null)
 
   useEffect(() => {
-    if (!window.google) return
-    window.google.accounts.id.initialize({
-      client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID || 'YOUR_GOOGLE_CLIENT_ID',
-      callback: handleGoogleResponse,
-    })
-    window.google.accounts.id.renderButton(googleBtnRef.current, {
-      type: 'standard',
-      theme: 'outline',
-      size: 'large',
-      width: googleBtnRef.current?.offsetWidth || 320,
-      text: 'signin_with',
-    })
-  }, [])
+    renderGoogleButton(googleBtnRef, handleGoogleResponse, 'signin_with')
+  }, [renderGoogleButton])
 
   const handleGoogleResponse = async (response) => {
     setError('')

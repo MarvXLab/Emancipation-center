@@ -71,7 +71,7 @@ export default function CreateAccount() {
   const [loading, setLoading]   = useState(false)
   const [oauthLoading, setOauthLoading] = useState('')
   const [termsModal, setTermsModal]     = useState(null) // 'google' | 'facebook' | null
-  const { register, loginWithGoogle, loginWithFacebook } = useAuth()
+  const { register, loginWithGoogle, loginWithFacebook, renderGoogleButton } = useAuth()
   const navigate   = useNavigate()
   const location   = useLocation()
   const from       = location.state?.from?.pathname || '/books'
@@ -79,23 +79,15 @@ export default function CreateAccount() {
   const toast = useToast()
 
   useEffect(() => {
-    if (!window.google) return
-    window.google.accounts.id.initialize({
-      client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID || 'YOUR_GOOGLE_CLIENT_ID',
-      callback: (response) => {
-        // Store credential temporarily, show terms modal first
+    renderGoogleButton(
+      googleBtnRef,
+      (response) => {
         window._pendingGoogleCredential = response.credential
         setTermsModal('google')
       },
-    })
-    window.google.accounts.id.renderButton(googleBtnRef.current, {
-      type: 'standard',
-      theme: 'outline',
-      size: 'large',
-      width: googleBtnRef.current?.offsetWidth || 320,
-      text: 'signup_with',
-    })
-  }, [])
+      'signup_with'
+    )
+  }, [renderGoogleButton])
 
   const handleTermsAccept = async () => {
     const provider = termsModal
@@ -138,10 +130,15 @@ export default function CreateAccount() {
     e.preventDefault()
     if (!agreed) { toast('Please agree to the Terms and Conditions to continue', 'error'); return }
     if (form.password !== form.confirm) { toast('Passwords do not match', 'error'); return }
-    if (form.password.length < 6) { toast('Password must be at least 6 characters', 'error'); return }
+    if (form.password.length < 8) { toast('Password must be at least 8 characters', 'error'); return }
     setLoading(true)
     try {
-      await register(form.name, form.email, form.password)
+      const user = await register(form.name, form.email, form.password)
+      if (!user) {
+        // Duplicate email — server returns a generic message, don't navigate
+        toast('An account with this email may already exist. Try signing in instead.', 'error')
+        return
+      }
       navigate(from, { replace: true })
     } catch (err) {
       toast(err.response?.data?.message || 'Registration failed. Please try again.', 'error')
