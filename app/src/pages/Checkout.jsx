@@ -84,9 +84,9 @@ export default function Checkout() {
 
   if (cart.length === 0 && !submitted) {
     return (
-      <main className="min-h-screen pt-14 bg-bg flex items-center justify-center px-4">
+      <main className="min-h-screen pt-14 bg-[#0B0C1A] flex items-center justify-center px-4">
         <div className="text-center">
-          <p className="text-muted mb-4 text-sm">Your cart is empty.</p>
+          <p className="text-gray-400 mb-4 text-sm">Your cart is empty.</p>
           <Link to="/books" className="btn-gold">Browse Books</Link>
         </div>
       </main>
@@ -96,7 +96,7 @@ export default function Checkout() {
   if (submitted) return <OrderSuccess form={form} total={total} />
 
   return (
-    <main className="pt-14 min-h-screen bg-bg">
+    <main className="pt-14 min-h-screen bg-[#0B0C1A]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
         <ScrollReveal animation="fade-up" className="mb-8">
@@ -109,7 +109,7 @@ export default function Checkout() {
           {STEPS.map((s, i) => (
             <div key={s} className="flex items-center gap-2">
               <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
-                i === step ? 'bg-gold text-bg' : i < step ? 'bg-gold/20 text-gold' : 'bg-card border border-border text-muted'
+                i === step ? 'bg-gold text-[#0B0C1A]' : i < step ? 'bg-gold/20 text-gold' : 'bg-[#0d0e1f] border border-white/10 text-gray-400'
               }`}>
                 <span>{i + 1}</span>
                 <span>{s}</span>
@@ -124,12 +124,12 @@ export default function Checkout() {
 
             {/* Step 0 — Shipping */}
             {step === 0 && (
-              <div className="card space-y-4">
+              <div className="bg-[#13142A] border border-[#1a2a6c]/60 rounded-xl p-5 space-y-4">
                 <h2 className="text-white font-semibold">Shipping Information</h2>
 
                 {/* Use account details toggle */}
                 {user && (
-                  <label className="flex items-center gap-3 p-3 rounded-xl border border-border bg-card cursor-pointer hover:border-gold/40 transition-colors">
+                  <label className="flex items-center gap-3 p-3 rounded-xl border border-[#1a2a6c]/60 bg-[#0d0e1f] cursor-pointer hover:border-gold/40 transition-colors">
                     <input
                       type="checkbox"
                       checked={useAccount}
@@ -145,10 +145,10 @@ export default function Checkout() {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs text-muted mb-1.5">Full Name</label>
+                    <label className="block text-xs text-gray-400 mb-1.5">Full Name</label>
                     <input
                       type="text"
-                      className={`input-field ${errors.name ? 'border-red-500' : ''}`}
+                      className={`w-full bg-[#0d0e1f] border text-white placeholder-gray-500 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200 ${errors.name ? 'border-red-500' : 'border-[#1a2a6c]/60'}`}
                       value={form.name}
                       onChange={(e) => set('name', e.target.value)}
                       readOnly={useAccount}
@@ -156,10 +156,10 @@ export default function Checkout() {
                     {errors.name && <p className="text-red-400 text-xs mt-1">{errors.name}</p>}
                   </div>
                   <div>
-                    <label className="block text-xs text-muted mb-1.5">Email</label>
+                    <label className="block text-xs text-gray-400 mb-1.5">Email</label>
                     <input
                       type="email"
-                      className={`input-field ${errors.email ? 'border-red-500' : ''}`}
+                      className={`w-full bg-[#0d0e1f] border text-white placeholder-gray-500 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200 ${errors.email ? 'border-red-500' : 'border-[#1a2a6c]/60'}`}
                       value={form.email}
                       onChange={(e) => set('email', e.target.value)}
                       readOnly={useAccount}
@@ -167,10 +167,10 @@ export default function Checkout() {
                     {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email}</p>}
                   </div>
                   <div>
-                    <label className="block text-xs text-muted mb-1.5">Phone Number</label>
+                    <label className="block text-xs text-gray-400 mb-1.5">Phone Number</label>
                     <input
                       type="tel"
-                      className={`input-field ${errors.phone ? 'border-red-500' : ''}`}
+                      className={`w-full bg-[#0d0e1f] border text-white placeholder-gray-500 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200 ${errors.phone ? 'border-red-500' : 'border-[#1a2a6c]/60'}`}
                       placeholder="08012345678"
                       value={form.phone}
                       onChange={(e) => set('phone', e.target.value)}
@@ -178,10 +178,10 @@ export default function Checkout() {
                     {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone}</p>}
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-xs text-muted mb-1.5">Delivery Address</label>
+                    <label className="block text-xs text-gray-400 mb-1.5">Delivery Address</label>
                     <input
                       type="text"
-                      className={`input-field ${errors.address ? 'border-red-500' : ''}`}
+                      className={`w-full bg-[#0d0e1f] border text-white placeholder-gray-500 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200 ${errors.address ? 'border-red-500' : 'border-[#1a2a6c]/60'}`}
                       placeholder="House number, street name"
                       value={form.address}
                       onChange={(e) => set('address', e.target.value)}
@@ -189,19 +189,19 @@ export default function Checkout() {
                     {errors.address && <p className="text-red-400 text-xs mt-1">{errors.address}</p>}
                   </div>
                   <div>
-                    <label className="block text-xs text-muted mb-1.5">City</label>
+                    <label className="block text-xs text-gray-400 mb-1.5">City</label>
                     <input
                       type="text"
-                      className={`input-field ${errors.city ? 'border-red-500' : ''}`}
+                      className={`w-full bg-[#0d0e1f] border text-white placeholder-gray-500 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200 ${errors.city ? 'border-red-500' : 'border-[#1a2a6c]/60'}`}
                       value={form.city}
                       onChange={(e) => set('city', e.target.value)}
                     />
                     {errors.city && <p className="text-red-400 text-xs mt-1">{errors.city}</p>}
                   </div>
                   <div>
-                    <label className="block text-xs text-muted mb-1.5">State</label>
+                    <label className="block text-xs text-gray-400 mb-1.5">State</label>
                     <select
-                      className={`input-field ${errors.state ? 'border-red-500' : ''}`}
+                      className={`w-full bg-[#0d0e1f] border text-white rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all duration-200 ${errors.state ? 'border-red-500' : 'border-[#1a2a6c]/60'}`}
                       value={form.state}
                       onChange={(e) => set('state', e.target.value)}
                     >
@@ -222,10 +222,10 @@ export default function Checkout() {
 
             {/* Step 1 — Review & Pay */}
             {step === 1 && (
-              <div className="card space-y-4">
+              <div className="bg-[#13142A] border border-[#1a2a6c]/60 rounded-xl p-5 space-y-4">
                 <h2 className="text-white font-semibold">Review &amp; Pay</h2>
 
-                <div className="bg-[#0d0e1f] rounded-xl p-4 space-y-2 text-sm border border-border">
+                <div className="bg-[#0d0e1f] rounded-xl p-4 space-y-2 text-sm border border-[#1a2a6c]/60">
                   <div className="flex justify-between"><span className="text-muted">Name</span><span className="text-white">{form.name}</span></div>
                   <div className="flex justify-between"><span className="text-muted">Email</span><span className="text-white">{form.email}</span></div>
                   <div className="flex justify-between"><span className="text-muted">Phone</span><span className="text-white">{form.phone}</span></div>
@@ -246,7 +246,7 @@ export default function Checkout() {
                 {serverError && <p className="text-red-400 text-xs text-center">{serverError}</p>}
 
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => setStep(0)} className="btn-ghost flex-1 text-center">Back</button>
+                  <button type="button" onClick={() => setStep(0)} className="border border-white/20 text-white font-semibold px-6 py-2.5 rounded-lg hover:border-gold/60 transition-all duration-200 flex-1 text-center text-sm">Back</button>
                   <button
                     type="button"
                     onClick={handlePay}
@@ -263,12 +263,12 @@ export default function Checkout() {
           {/* Order Summary */}
           <div className="lg:col-span-2">
             <ScrollReveal animation="slide-left">
-              <div className="card sticky top-20">
+              <div className="bg-[#13142A] border border-[#1a2a6c]/60 rounded-xl p-5 sticky top-20">
                 <h2 className="text-white font-semibold mb-4">Order Summary</h2>
                 <div className="space-y-3 mb-4">
                   {cart.map((item) => (
                     <div key={item.id} className="flex items-center gap-3">
-                      <div className="w-10 h-14 bg-card-2 rounded overflow-hidden flex-shrink-0">
+                      <div className="w-10 h-14 bg-[#13142A] rounded overflow-hidden flex-shrink-0">
                         {item.img && <img src={item.img} alt={item.title} className="w-full h-full object-cover" />}
                       </div>
                       <div className="flex-1 min-w-0">

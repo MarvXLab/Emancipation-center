@@ -18,7 +18,7 @@ const quickStats = [
   },
 ]
 
-const HERO_IMG = 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=85'
+const DEFAULT_HERO = 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=85'
 
 export default function Home() {
   const [isLive, setIsLive]     = useState(false)
@@ -26,6 +26,7 @@ export default function Home() {
   const [books, setBooks]       = useState([])
   const [sermons, setSermons]   = useState([])
   const [verse, setVerse]       = useState({ text: '', ref: '' })
+  const [heroImg, setHeroImg]   = useState(DEFAULT_HERO)
 
   useEffect(() => {
     axios.get('/api/live').then((res) => setIsLive(res.data?.is_live === true)).catch(() => {})
@@ -34,6 +35,7 @@ export default function Home() {
     axios.get('/api/sermons').then((res) => setSermons(res.data.slice(0, 4))).catch(() => {})
     axios.get('/api/settings').then((res) => {
       if (res.data?.verse_text) setVerse({ text: res.data.verse_text, ref: res.data.verse_ref || '' })
+      if (res.data?.hero_image) setHeroImg(res.data.hero_image)
     }).catch(() => {})
   }, [])
 
@@ -48,7 +50,7 @@ export default function Home() {
         {/* Desktop: right-side photo; Mobile: full-bleed photo behind everything */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat lg:hidden"
-          style={{ backgroundImage: `url(${HERO_IMG})` }}
+          style={{ backgroundImage: `url(${heroImg})` }}
         />
         {/* Mobile dark overlay so text stays readable */}
         <div className="absolute inset-0 bg-[#0B0C1A]/75 lg:hidden" />
@@ -98,7 +100,7 @@ export default function Home() {
           <ScrollReveal animation="slide-left" delay={200}>
             <div className="hidden lg:block relative rounded-2xl overflow-hidden shadow-2xl" style={{ height: '420px' }}>
               <img
-                src={HERO_IMG}
+                src={heroImg}
                 alt="Church worship"
                 className="w-full h-full object-cover"
               />

@@ -20,7 +20,7 @@ router.get('/', async (req, res) => {
 // PUT /api/settings — admin only, upserts one or more key/value pairs
 router.put('/', authenticate, adminOnly, async (req, res) => {
   try {
-    const allowed = ['verse_text', 'verse_ref']
+    const allowed = ['verse_text', 'verse_ref', 'hero_image']
     const updates = Object.entries(req.body).filter(([k]) => allowed.includes(k))
     if (!updates.length) return res.status(400).json({ message: 'No valid settings provided' })
 

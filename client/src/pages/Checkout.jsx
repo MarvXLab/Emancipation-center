@@ -11,36 +11,33 @@ export default function Checkout() {
 
   const [form, setForm] = useState({ name: user?.name || '', email: user?.email || '', phone: '', address: '' })
   const [loading, setLoading] = useState(false)
-  const [done, setDone] = useState(false)
+  const [error, setError] = useState('')
 
-  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0)
+  const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0)
+  const shipping = subtotal >= 10000 ? 0 : 1500
+  const total = subtotal + shipping
 
   const handleChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
-    await new Promise(r => setTimeout(r, 1500))
-    localStorage.removeItem('cac_cart')
-    setDone(true)
-    setLoading(false)
-  }
-
-  if (done) {
-    return (
-      <main className="pt-16 min-h-screen flex items-center justify-center px-4">
-        <ScrollReveal animation="scale-up">
-          <div className="card text-center max-w-md mx-auto py-16">
-            <div className="w-16 h-16 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-6">
-              <span className="text-gold text-2xl">✓</span>
-            </div>
-            <h2 className="text-white font-bold text-2xl mb-3">Order Confirmed</h2>
-            <p className="text-muted mb-6">Thank you for your order. We will contact you shortly with delivery details.</p>
-            <button onClick={() => navigate('/books')} className="btn-gold">Continue Shopping</button>
-          </div>
-        </ScrollReveal>
-      </main>
-    )
+    setError('')
+    try {
+      const token = localStorage.getItem('cac_token')
+      const res = await fetch('/api/orders/initialize-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ items: cart, form, subtotal, shipping, total }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || 'Payment initialization failed')
+      localStorage.removeItem('cac_cart')
+      window.location.href = data.authorization_url
+    } catch (err) {
+      setError(err.message)
+      setLoading(false)
+    }
   }
 
   if (cart.length === 0) {
