@@ -1,8 +1,29 @@
 import { Router } from 'express'
 import { authenticate } from '../middleware/auth.js'
 import { sql } from '../db.js'
+import { readData } from '../middleware/fileStore.js'
 
 const router = Router()
+
+// FIX: Server-side price calculation — never trust client-sent prices
+// Looks up real prices from books.json by item ID
+function calculateOrder(items) {
+  const books = readData('books.json')
+  let subtotal = 0
+  const validatedItems = []
+
+  for (const item of items) {
+    const book = books.find((b) => b.id === Number(item.id))
+    if (!book) return null // unknown book ID — reject entire order
+    const qty = Math.max(1, Math.floor(Number(item.qty) || 1))
+    subtotal += book.price * qty
+    validatedItems.push({ id: book.id, title: book.title, price: book.price, qty, img: book.image || '' })
+  }
+
+  const shipping = subtotal > 10000 ? 0 : 1500
+  const total = subtotal + shipping
+  return { validatedItems, subtotal, shipping, total }
+}
 
 async function verifyPaystack(reference) {
   const secret = process.env.PAYSTACK_SECRET_KEY
@@ -16,13 +37,19 @@ async function verifyPaystack(reference) {
 // POST /api/orders/initialize-payment
 router.post('/initialize-payment', authenticate, async (req, res) => {
   try {
-    const { items, form, subtotal, shipping, total } = req.body
-    if (!items?.length || !form || total == null) {
+    const { items, form } = req.body
+    if (!items?.length || !form) {
       return res.status(400).json({ message: 'Missing order data' })
     }
 
     const secret = process.env.PAYSTACK_SECRET_KEY
     if (!secret) return res.status(500).json({ message: 'Payment not configured' })
+
+    // FIX: Recalculate prices server-side — ignore any prices sent by the client
+    const order = calculateOrder(items)
+    if (!order) return res.status(400).json({ message: 'One or more items are invalid' })
+
+    const { validatedItems, subtotal, shipping, total } = order
 
     const id = `CAC${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 100)}`
 
@@ -30,7 +57,7 @@ router.post('/initialize-payment', authenticate, async (req, res) => {
       INSERT INTO orders (id, user_id, user_email, items, form, subtotal, shipping, total, status)
       VALUES (
         ${id}, ${req.user.id}, ${req.user.email},
-        ${JSON.stringify(items)}, ${JSON.stringify(form)},
+        ${JSON.stringify(validatedItems)}, ${JSON.stringify(form)},
         ${subtotal}, ${shipping}, ${total}, 'pending_payment'
       )
     `
@@ -65,22 +92,16 @@ router.post('/initialize-payment', authenticate, async (req, res) => {
 })
 
 // POST /api/orders/verify
-// FIX 1: Added authenticate middleware — unauthenticated callers are rejected
-// FIX 2: Verify tx.amount matches order total (kobo) — prevents paying ₦1 for a ₦50k order
-// FIX 3: Assert order.user_id === req.user.id — prevents IDOR
 router.post('/verify', authenticate, async (req, res) => {
   try {
     const { reference, orderId } = req.body
     if (!reference || !orderId) return res.status(400).json({ message: 'Missing reference or orderId' })
 
-    // Fetch the order first to validate ownership and amount
     const [order] = await sql`SELECT id, user_id, total, status, form FROM orders WHERE id = ${orderId}`
     if (!order) return res.status(404).json({ message: 'Order not found' })
 
-    // FIX: Ownership check — only the order owner can verify it
     if (order.user_id !== req.user.id) return res.status(403).json({ message: 'Forbidden' })
 
-    // Already paid — return existing order data
     if (order.status !== 'pending_payment') {
       return res.json({ message: 'Payment verified', order: { id: order.id, form: order.form, total: order.total } })
     }
@@ -88,7 +109,6 @@ router.post('/verify', authenticate, async (req, res) => {
     const tx = await verifyPaystack(reference)
     if (!tx) return res.status(402).json({ message: 'Payment could not be verified' })
 
-    // FIX: Amount check — Paystack amount is in kobo, order total is in naira
     if (tx.amount !== order.total * 100) {
       console.warn(`Payment amount mismatch: expected ${order.total * 100} kobo, got ${tx.amount}`)
       return res.status(402).json({ message: 'Payment amount mismatch' })

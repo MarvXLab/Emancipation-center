@@ -19,12 +19,12 @@ const COOKIE_OPTS = {
 
 const MAX_ATTEMPTS    = 5
 const LOCKOUT_MINUTES = 15
-const MAX_IP_ATTEMPTS = 20 // across any email from same IP
+const MAX_IP_ATTEMPTS = 20
 
-// FIX: Require GOOGLE_CLIENT_ID at startup — same pattern as JWT_SECRET
+// GOOGLE_CLIENT_ID is optional — warn if missing, disable Google sign-in gracefully
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID
-if (!GOOGLE_CLIENT_ID) throw new Error('GOOGLE_CLIENT_ID environment variable is not set')
-const googleClient = new OAuth2Client(GOOGLE_CLIENT_ID)
+if (!GOOGLE_CLIENT_ID) console.warn('WARNING: GOOGLE_CLIENT_ID is not set — Google sign-in will be disabled')
+const googleClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null
 
 function signToken(user) {
   return jwt.sign(
@@ -51,7 +51,6 @@ async function audit(action, { userId, email, ip, meta } = {}) {
   } catch { /* non-blocking */ }
 }
 
-// FIX: Check both email-based AND IP-based brute force
 async function checkBruteForce(email, ip) {
   const since = new Date(Date.now() - LOCKOUT_MINUTES * 60 * 1000)
 
@@ -74,11 +73,10 @@ async function recordAttempt(email, ip, success) {
   } catch { /* non-blocking */ }
 }
 
-// FIX: Helper — set cookie only, do NOT return token in body
+// Cookie-only session — token never returned in response body
 function sendSession(res, user) {
   const token = signToken(user)
   res.cookie(COOKIE_NAME, token, COOKIE_OPTS)
-  // Return only safe user data — no token in body (prevents localStorage theft)
   return safeUser(user)
 }
 
@@ -102,8 +100,7 @@ router.post('/register', async (req, res) => {
       RETURNING id, name, email, role
     `
     await audit('register', { userId: user.id, email: normalizedEmail, ip })
-    const userData = sendSession(res, user)
-    res.status(201).json({ user: userData })
+    res.status(201).json({ user: sendSession(res, user) })
   } catch {
     res.status(500).json({ message: 'Server error' })
   }
@@ -138,8 +135,7 @@ router.post('/login', async (req, res) => {
 
     await recordAttempt(normalizedEmail, ip, true)
     await audit('login', { userId: user.id, email: normalizedEmail, ip })
-    const userData = sendSession(res, user)
-    res.json({ user: userData })
+    res.json({ user: sendSession(res, user) })
   } catch {
     res.status(500).json({ message: 'Server error' })
   }
@@ -150,18 +146,20 @@ router.post('/logout', (req, res) => {
   res.json({ message: 'Logged out' })
 })
 
-// FIX: Use google-auth-library for cryptographic token verification
 router.post('/google', async (req, res) => {
   try {
+    if (!googleClient) {
+      return res.status(503).json({ message: 'Google sign-in is not configured on this server' })
+    }
+
     const { credential } = req.body
-    if (!credential || typeof credential !== 'string') return res.status(400).json({ message: 'Google credential required' })
+    if (!credential || typeof credential !== 'string') {
+      return res.status(400).json({ message: 'Google credential required' })
+    }
 
     let payload
     try {
-      const ticket = await googleClient.verifyIdToken({
-        idToken: credential,
-        audience: GOOGLE_CLIENT_ID,
-      })
+      const ticket = await googleClient.verifyIdToken({ idToken: credential, audience: GOOGLE_CLIENT_ID })
       payload = ticket.getPayload()
     } catch {
       return res.status(401).json({ message: 'Invalid Google token' })
@@ -173,35 +171,33 @@ router.post('/google', async (req, res) => {
     const ip = getIp(req)
     const normalizedEmail = email.toLowerCase().trim()
 
-    // Look up by google_id first, then by email — never auto-merge on email alone
+    // Look up by google_id first
     let [user] = await sql`SELECT * FROM users WHERE google_id = ${googleId} LIMIT 1`
 
     if (!user) {
-      // Check if an email-based account exists — link it explicitly
       const [existing] = await sql`SELECT * FROM users WHERE email = ${normalizedEmail} LIMIT 1`
       if (existing) {
-        // Link Google to existing account
-        await sql`UPDATE users SET google_id = ${googleId}, picture = ${picture || null}, provider = 'google' WHERE id = ${existing.id}`
-        user = { ...existing, google_id: googleId }
-      } else {
-        const [created] = await sql`
-          INSERT INTO users (id, name, email, google_id, picture, role, provider)
-          VALUES (${uuid()}, ${name || normalizedEmail.split('@')[0]}, ${normalizedEmail}, ${googleId}, ${picture || null}, 'user', 'google')
-          RETURNING id, name, email, role
-        `
-        user = created
+        // FIX: Do NOT silently link OAuth to an existing password account
+        // An attacker who registered with the victim's email would otherwise hijack their Google login
+        return res.status(409).json({
+          message: 'An account with this email already exists. Please sign in with your email and password.',
+        })
       }
+      const [created] = await sql`
+        INSERT INTO users (id, name, email, google_id, picture, role, provider)
+        VALUES (${uuid()}, ${name || normalizedEmail.split('@')[0]}, ${normalizedEmail}, ${googleId}, ${picture || null}, 'user', 'google')
+        RETURNING id, name, email, role
+      `
+      user = created
     }
 
     await audit('login_google', { userId: user.id, email: normalizedEmail, ip })
-    const userData = sendSession(res, user)
-    res.json({ user: userData })
+    res.json({ user: sendSession(res, user) })
   } catch {
     res.status(500).json({ message: 'Server error during Google sign-in' })
   }
 })
 
-// FIX: Facebook — look up by facebook_id ONLY first, never auto-merge on email
 router.post('/facebook', async (req, res) => {
   try {
     const { accessToken, userID } = req.body
@@ -216,12 +212,11 @@ router.post('/facebook', async (req, res) => {
     const { id: facebookId, name, email, picture } = fbData
     const ip = getIp(req)
 
-    // FIX: Look up by facebook_id ONLY — never match on email to prevent account takeover
+    // Look up by facebook_id ONLY — never match on email to prevent account takeover
     let [user] = await sql`SELECT * FROM users WHERE facebook_id = ${facebookId} LIMIT 1`
 
     if (!user) {
       if (email) {
-        // If email exists in our system, link the FB account to it
         const normalizedEmail = email.toLowerCase().trim()
         const [existing] = await sql`SELECT * FROM users WHERE email = ${normalizedEmail} LIMIT 1`
         if (existing) {
@@ -229,7 +224,6 @@ router.post('/facebook', async (req, res) => {
           user = { ...existing, facebook_id: facebookId }
         }
       }
-
       if (!user) {
         const emailToUse = (email || `fb_${facebookId}@facebook.com`).toLowerCase().trim()
         const [created] = await sql`
@@ -242,8 +236,7 @@ router.post('/facebook', async (req, res) => {
     }
 
     await audit('login_facebook', { userId: user.id, email: user.email, ip })
-    const userData = sendSession(res, user)
-    res.json({ user: userData })
+    res.json({ user: sendSession(res, user) })
   } catch {
     res.status(500).json({ message: 'Server error during Facebook sign-in' })
   }

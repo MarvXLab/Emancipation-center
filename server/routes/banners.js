@@ -44,7 +44,10 @@ router.post('/', authenticate, adminOnly, async (req, res) => {
 
 router.delete('/:id', authenticate, adminOnly, async (req, res) => {
   try {
-    await sql`DELETE FROM banners WHERE id = ${req.params.id}`
+    // FIX: Validate ID as integer before passing to SQL
+    const id = parseInt(req.params.id, 10)
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ message: 'Invalid banner ID' })
+    await sql`DELETE FROM banners WHERE id = ${id}`
     cacheDel(BANNERS_KEY)
     res.json({ success: true })
   } catch {

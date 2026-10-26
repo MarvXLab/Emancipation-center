@@ -60,7 +60,7 @@ app.use(cors({
 app.use('/api/payments/webhook', express.raw({ type: 'application/json' }))
 app.use('/api/payments', paymentsRoutes)
 
-app.use(express.json({ limit: '5mb' })) // increased for base64 image uploads
+app.use(express.json({ limit: '100kb' })) // FIX: Reduced from 5mb — admin image routes apply their own higher limit
 app.use(cookieParser())
 
 // Rate limiters
@@ -86,9 +86,10 @@ app.use('/api/appointments', apiLimiter, appointmentsRoutes)
 app.use('/api/admin', apiLimiter, adminRoutes)
 app.use('/api/orders', apiLimiter, ordersRoutes)
 app.use('/api/live', apiLimiter, liveRoutes)
-app.use('/api/events', apiLimiter, eventsRoutes)
-app.use('/api/sermons', apiLimiter, sermonsRoutes)
-app.use('/api/banners', apiLimiter, bannersRoutes)
+// FIX: Apply 5mb limit only on admin image upload routes
+app.use('/api/events',   apiLimiter, express.json({ limit: '5mb' }), eventsRoutes)
+app.use('/api/sermons',  apiLimiter, sermonsRoutes)
+app.use('/api/banners',  apiLimiter, express.json({ limit: '5mb' }), bannersRoutes)
 app.use('/api/complaints', apiLimiter, complaintsRoutes)
 app.use('/api/settings', apiLimiter, settingsRoutes)
 

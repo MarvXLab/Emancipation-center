@@ -4,8 +4,8 @@ const SECRET = process.env.JWT_SECRET
 if (!SECRET) throw new Error('JWT_SECRET environment variable is not set')
 
 export function authenticate(req, res, next) {
-  // Prefer httpOnly cookie, fall back to Bearer header (for mobile/API clients)
-  const token = req.cookies?.cac_token || req.headers.authorization?.split(' ')[1]
+  // FIX: Cookie only — Bearer header fallback removed to eliminate localStorage token reuse attack
+  const token = req.cookies?.cac_token
   if (!token) return res.status(401).json({ message: 'Unauthorized' })
   try {
     req.user = jwt.verify(token, SECRET)
