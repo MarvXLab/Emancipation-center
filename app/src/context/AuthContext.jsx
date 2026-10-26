@@ -13,13 +13,21 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // FIX: Only restore the safe user profile from localStorage (no token)
-    // The actual auth token lives in the httpOnly cookie — never in localStorage
+    // Restore cached profile immediately for instant UI render
     const stored = localStorage.getItem('cac_user')
     if (stored) {
       try { setUser(JSON.parse(stored)) } catch { localStorage.removeItem('cac_user') }
     }
-    setLoading(false)
+    // Re-validate session against server — syncs role changes without requiring re-login
+    // If the cookie is gone or role changed, this corrects the local state
+    axios.get('/api/auth/me')
+      .then((res) => persist(res.data.user))
+      .catch(() => {
+        // Cookie expired or invalid — clear stale local profile
+        setUser(null)
+        localStorage.removeItem('cac_user')
+      })
+      .finally(() => setLoading(false))
   }, [])
 
   // FIX: persist only stores user profile, never the token

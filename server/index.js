@@ -32,7 +32,7 @@ app.use(helmet({
       styleSrc:   ["'self'", "'unsafe-inline'"],
       imgSrc:     ["'self'", 'data:', 'https:'],
       connectSrc: ["'self'"],
-      frameSrc:   ["'none'"],
+      frameSrc:   ["'none'"],  // API server serves no HTML with iframes — SPA CSP is set via Cloudflare Pages headers
       objectSrc:  ["'none'"],
       upgradeInsecureRequests: [],
     },
@@ -65,7 +65,7 @@ app.use(cookieParser())
 
 // Rate limiters
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
+  windowMs: 15 * 60 * 1000,
   max: 20,
   message: { message: 'Too many attempts, please try again in 15 minutes' },
   standardHeaders: true,

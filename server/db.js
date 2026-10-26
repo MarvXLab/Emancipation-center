@@ -138,12 +138,14 @@ export async function initDb() {
   await sql`CREATE INDEX IF NOT EXISTS idx_orders_status     ON orders (status)`
   await sql`CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC)`
   // Webhook event deduplication — prevents replay attacks
+  // TTL: events older than 30 days are pruned on startup to prevent unbounded growth
   await sql`
     CREATE TABLE IF NOT EXISTS webhook_events (
       event_id   TEXT PRIMARY KEY,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `
+  await sql`DELETE FROM webhook_events WHERE created_at < NOW() - INTERVAL '30 days'`
   await sql`
     CREATE TABLE IF NOT EXISTS site_settings (
       key   TEXT PRIMARY KEY,

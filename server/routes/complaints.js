@@ -26,6 +26,9 @@ router.get('/', authenticate, adminOnly, async (req, res) => {
 // PATCH /api/complaints/:id — admin replies and/or resolves a complaint
 router.patch('/:id', authenticate, adminOnly, async (req, res) => {
   try {
+    const id = parseInt(req.params.id, 10)
+    if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ message: 'Invalid complaint ID' })
+
     const { admin_reply, status } = req.body
     const allowed = ['open', 'resolved', 'refunded']
     if (status && !allowed.includes(status)) {
@@ -45,7 +48,7 @@ router.patch('/:id', authenticate, adminOnly, async (req, res) => {
         admin_reply = COALESCE(${safeReply}, admin_reply),
         status      = COALESCE(${status ?? null}, status),
         resolved_at = COALESCE(${resolvedAt}, resolved_at)
-      WHERE id = ${req.params.id}
+      WHERE id = ${id}
     `
     res.json({ message: 'Complaint updated' })
   } catch (err) {

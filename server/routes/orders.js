@@ -6,9 +6,12 @@ import crypto from 'crypto'
 
 const router = Router()
 
+const MAX_ITEMS = 20
+
 // FIX: Server-side price calculation — never trust client-sent prices
 // Looks up real prices from books.json by item ID
 function calculateOrder(items) {
+  if (!Array.isArray(items) || items.length > MAX_ITEMS) return null
   const books = readData('books.json')
   let subtotal = 0
   const validatedItems = []
@@ -39,6 +42,7 @@ async function verifyPaystack(reference) {
 router.post('/preview', authenticate, (req, res) => {
   const { items } = req.body
   if (!items?.length) return res.status(400).json({ message: 'No items' })
+  if (items.length > MAX_ITEMS) return res.status(400).json({ message: `Maximum ${MAX_ITEMS} items per order` })
   const order = calculateOrder(items)
   if (!order) return res.status(400).json({ message: 'One or more items are invalid' })
   res.json({ subtotal: order.subtotal, shipping: order.shipping, total: order.total })
@@ -51,6 +55,7 @@ router.post('/initialize-payment', authenticate, async (req, res) => {
     if (!items?.length || !form) {
       return res.status(400).json({ message: 'Missing order data' })
     }
+    if (items.length > MAX_ITEMS) return res.status(400).json({ message: `Maximum ${MAX_ITEMS} items per order` })
 
     const secret = process.env.PAYSTACK_SECRET_KEY
     if (!secret) return res.status(500).json({ message: 'Payment not configured' })
@@ -61,13 +66,23 @@ router.post('/initialize-payment', authenticate, async (req, res) => {
 
     const { validatedItems, subtotal, shipping, total } = order
 
+    // FIX: Whitelist and sanitize form fields — never store raw req.body JSONB
+    const safeForm = {
+      name:    String(form.name    || '').replace(/<[^>]*>/g, '').trim().slice(0, 100),
+      email:   String(form.email   || '').toLowerCase().trim().slice(0, 254),
+      phone:   String(form.phone   || '').replace(/[^0-9+\-\s()]/g, '').trim().slice(0, 20),
+      address: String(form.address || '').replace(/<[^>]*>/g, '').trim().slice(0, 200),
+      city:    String(form.city    || '').replace(/<[^>]*>/g, '').trim().slice(0, 100),
+      state:   String(form.state   || '').replace(/<[^>]*>/g, '').trim().slice(0, 50),
+    }
+
     const id = `CAC${crypto.randomBytes(6).toString('hex').toUpperCase()}`
 
     await sql`
       INSERT INTO orders (id, user_id, user_email, items, form, subtotal, shipping, total, status)
       VALUES (
         ${id}, ${req.user.id}, ${req.user.email},
-        ${JSON.stringify(validatedItems)}, ${JSON.stringify(form)},
+        ${JSON.stringify(validatedItems)}, ${JSON.stringify(safeForm)},
         ${subtotal}, ${shipping}, ${total}, 'pending_payment'
       )
     `
@@ -79,11 +94,11 @@ router.post('/initialize-payment', authenticate, async (req, res) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        email: form.email,
+        email: safeForm.email,
         amount: total * 100,
         currency: 'NGN',
         reference: id,
-        metadata: { order_id: id, name: form.name, phone: form.phone },
+        metadata: { order_id: id, name: safeForm.name, phone: safeForm.phone },
         callback_url: `${process.env.CLIENT_URL?.split(',')[0]}/payment-callback?order=${id}`,
       }),
     })
@@ -107,13 +122,20 @@ router.post('/verify', authenticate, async (req, res) => {
     const { reference, orderId } = req.body
     if (!reference || !orderId) return res.status(400).json({ message: 'Missing reference or orderId' })
 
-    const [order] = await sql`SELECT id, user_id, total, status, form FROM orders WHERE id = ${orderId}`
+    const [order] = await sql`SELECT id, user_id, total, status, form, paystack_ref FROM orders WHERE id = ${orderId}`
     if (!order) return res.status(404).json({ message: 'Order not found' })
 
     if (order.user_id !== req.user.id) return res.status(403).json({ message: 'Forbidden' })
 
     if (order.status !== 'pending_payment') {
       return res.json({ message: 'Payment verified', order: { id: order.id, form: order.form, total: order.total } })
+    }
+
+    // FIX: Enforce that the supplied reference belongs to this order
+    // Prevents cross-order reference substitution attacks
+    if (order.paystack_ref !== reference) {
+      console.warn(`Verify reference mismatch: order ${orderId} has ref ${order.paystack_ref}, got ${reference}`)
+      return res.status(400).json({ message: 'Reference does not match this order' })
     }
 
     const tx = await verifyPaystack(reference)
@@ -137,10 +159,12 @@ router.post('/verify', authenticate, async (req, res) => {
   }
 })
 
-// GET /api/orders/admin
+// GET /api/orders/admin — paginated, default 50 most recent
 router.get('/admin', authenticate, async (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ message: 'Forbidden' })
   try {
+    const limit  = Math.min(parseInt(req.query.limit)  || 50, 100)
+    const offset = Math.max(parseInt(req.query.offset) || 0,  0)
     const rows = await sql`
       SELECT
         o.id, o.user_email, o.items, o.form, o.subtotal, o.shipping,
@@ -150,6 +174,7 @@ router.get('/admin', authenticate, async (req, res) => {
       LEFT JOIN complaints c ON c.order_id = o.id
       GROUP BY o.id
       ORDER BY o.created_at DESC
+      LIMIT ${limit} OFFSET ${offset}
     `
     res.json(rows)
   } catch (err) {

@@ -1,12 +1,23 @@
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
+import crypto from 'crypto'
 import jwt from 'jsonwebtoken'
 import { v4 as uuid } from 'uuid'
+import { rateLimit } from 'express-rate-limit'
 import { OAuth2Client } from 'google-auth-library'
 import { SECRET } from '../middleware/auth.js'
 import { sql } from '../db.js'
 
 const router = Router()
+
+// Tighter limiter on register only — bcrypt cost-12 is a CPU DoS vector
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: { message: 'Too many registration attempts. Please try again later.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+})
 
 const COOKIE_NAME = 'cac_token'
 const IS_PROD = process.env.NODE_ENV === 'production'
@@ -80,7 +91,7 @@ function sendSession(res, user) {
   return safeUser(user)
 }
 
-router.post('/register', async (req, res) => {
+router.post('/register', registerLimiter, async (req, res) => {
   try {
     const { name, email, password } = req.body
     if (!name || !email || !password) return res.status(400).json({ message: 'All fields are required' })
@@ -89,14 +100,18 @@ router.post('/register', async (req, res) => {
     const ip = getIp(req)
     const normalizedEmail = email.toLowerCase().trim()
 
+    // Always hash — constant-time regardless of whether email exists
+    // This eliminates the bcrypt timing side-channel that re-enables enumeration
+    const hashed = await bcrypt.hash(password, 12)
+
     const existing = await sql`SELECT id FROM users WHERE email = ${normalizedEmail} LIMIT 1`
     if (existing.length) {
-      // Return 201 with a cookie-less response so the client can't distinguish
-      // existing vs new account — prevents email enumeration
+      // Identical 201 + identical Set-Cookie header (dummy token) — indistinguishable from real registration
+      const dummyToken = jwt.sign({ id: 'x' }, SECRET, { expiresIn: '1s' })
+      res.cookie(COOKIE_NAME, dummyToken, { ...COOKIE_OPTS, maxAge: 1000 })
       return res.status(201).json({ message: 'If this email is new, your account has been created.' })
     }
 
-    const hashed = await bcrypt.hash(password, 12)
     const id = uuid()
     const [user] = await sql`
       INSERT INTO users (id, name, email, password, role, provider)
@@ -126,6 +141,8 @@ router.post('/login', async (req, res) => {
 
     const [user] = await sql`SELECT * FROM users WHERE email = ${normalizedEmail} LIMIT 1`
     if (!user || !user.password) {
+      // Constant-time dummy compare — prevents timing side-channel that reveals OAuth vs password accounts
+      await bcrypt.compare(password, '$2a$12$dummyhashfortimingXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX')
       await recordAttempt(normalizedEmail, ip, false)
       return res.status(401).json({ message: 'Invalid email or password' })
     }
@@ -148,6 +165,27 @@ router.post('/login', async (req, res) => {
 router.post('/logout', (req, res) => {
   res.clearCookie(COOKIE_NAME, { ...COOKIE_OPTS, maxAge: 0 })
   res.json({ message: 'Logged out' })
+})
+
+// GET /api/auth/me — re-validates session and returns fresh user profile from DB
+// Used by the frontend on mount to sync role changes without requiring re-login
+router.get('/me', async (req, res) => {
+  const token = req.cookies?.[COOKIE_NAME]
+  if (!token) return res.status(401).json({ message: 'Unauthorized' })
+  let decoded
+  try {
+    decoded = jwt.verify(token, SECRET)
+  } catch {
+    return res.status(401).json({ message: 'Invalid token' })
+  }
+  try {
+    const [user] = await sql`SELECT id, name, email, role FROM users WHERE id = ${decoded.id} LIMIT 1`
+    if (!user) return res.status(401).json({ message: 'User not found' })
+    // Re-issue cookie with fresh role in case it changed
+    res.json({ user: sendSession(res, user) })
+  } catch {
+    res.status(500).json({ message: 'Server error' })
+  }
 })
 
 router.post('/google', async (req, res) => {
@@ -208,7 +246,13 @@ router.post('/facebook', async (req, res) => {
     if (!accessToken || !userID) return res.status(400).json({ message: 'Facebook token and userID required' })
     if (!/^\d+$/.test(String(userID))) return res.status(400).json({ message: 'Invalid Facebook userID' })
 
-    const fbRes = await fetch(`https://graph.facebook.com/${userID}?fields=id,name,email,picture&access_token=${encodeURIComponent(accessToken)}`)
+    // appsecret_proof: HMAC-SHA256(accessToken, appSecret) — prevents stolen token replay
+    const appSecret = process.env.FACEBOOK_APP_SECRET || ''
+    const proof = appSecret
+      ? crypto.createHmac('sha256', appSecret).update(accessToken).digest('hex')
+      : null
+    const proofParam = proof ? `&appsecret_proof=${proof}` : ''
+    const fbRes = await fetch(`https://graph.facebook.com/${userID}?fields=id,name,email,picture&access_token=${encodeURIComponent(accessToken)}${proofParam}`)
     const fbData = await fbRes.json()
 
     if (fbData.error || fbData.id !== userID) return res.status(401).json({ message: 'Invalid Facebook token' })
