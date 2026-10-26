@@ -18,21 +18,23 @@ const quickStats = [
   },
 ]
 
-const events = []
-const sermons = []
-const books = []
-
 const HERO_IMG = 'https://images.unsplash.com/photo-1529070538774-1843cb3265df?w=800&q=85'
 
 export default function Home() {
-  const [isLive, setIsLive]   = useState(false)
-  const [events, setEvents]   = useState([])
-  const [books, setBooks]     = useState([])
+  const [isLive, setIsLive]     = useState(false)
+  const [events, setEvents]     = useState([])
+  const [books, setBooks]       = useState([])
+  const [sermons, setSermons]   = useState([])
+  const [verse, setVerse]       = useState({ text: '', ref: '' })
 
   useEffect(() => {
     axios.get('/api/live').then((res) => setIsLive(res.data?.is_live === true)).catch(() => {})
     axios.get('/api/events').then((res) => setEvents(res.data.slice(0, 3))).catch(() => {})
     axios.get('/api/books').then((res) => setBooks(res.data.slice(0, 4))).catch(() => {})
+    axios.get('/api/sermons').then((res) => setSermons(res.data.slice(0, 4))).catch(() => {})
+    axios.get('/api/settings').then((res) => {
+      if (res.data?.verse_text) setVerse({ text: res.data.verse_text, ref: res.data.verse_ref || '' })
+    }).catch(() => {})
   }, [])
 
   return (
@@ -190,10 +192,12 @@ export default function Home() {
           <ScrollReveal animation="slide-right">
             <blockquote>
               <p className="text-white text-xl md:text-2xl font-serif italic leading-relaxed">
-                "For I know the plans I have for you, plans to prosper you and not to harm you, plans to give you hope and a future."
+                &ldquo;{verse.text || 'For I know the plans I have for you, plans to prosper you and not to harm you, plans to give you hope and a future.'}&rdquo;
               </p>
-              <cite className="text-gold text-sm font-semibold mt-5 block not-italic">— Jeremiah 29:11</cite>
-              <Link to="/live" className="inline-block mt-6 text-xs font-semibold text-gold border border-gold/30 rounded-lg px-5 py-2.5 hover:bg-gold/10 transition-colors">
+              <cite className="text-gold text-sm font-semibold mt-5 block not-italic">
+                &mdash; {verse.ref || 'Jeremiah 29:11'}
+              </cite>
+              <Link to="/watch" className="inline-block mt-6 text-xs font-semibold text-gold border border-gold/30 rounded-lg px-5 py-2.5 hover:bg-gold/10 transition-colors">
                 Watch Latest Sermon
               </Link>
             </blockquote>
@@ -229,7 +233,7 @@ export default function Home() {
                 <p className="text-gold text-xs font-semibold tracking-widest uppercase mb-1">Archive</p>
                 <h2 className="text-2xl font-bold text-gray-900">Previous Messages</h2>
               </div>
-              <Link to="/live" className="text-[#1a2a6c] text-xs font-semibold hover:opacity-70 transition-colors">
+              <Link to="/watch" className="text-[#1a2a6c] text-xs font-semibold hover:opacity-70 transition-colors">
                 View All &rarr;
               </Link>
             </div>
@@ -238,21 +242,25 @@ export default function Home() {
           {sermons.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {sermons.map((s, i) => (
-                <ScrollReveal key={i} animation="fade-up" delay={i * 70}>
-                  <div className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white">
+                <ScrollReveal key={s.id} animation="fade-up" delay={i * 70}>
+                  <Link to="/watch" className="group cursor-pointer overflow-hidden rounded-xl border border-gray-200 hover:border-gold/40 hover:shadow-md transition-all duration-200 bg-white block">
                     <div className="relative aspect-video overflow-hidden">
-                      <img src={s.img} alt={s.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src={s.thumbnail} alt={s.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="w-10 h-10 rounded-full bg-gold flex items-center justify-center">
-                          <div className="w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-l-[10px] border-l-[#0B0C1A] ml-0.5" />
+                          <svg className="w-4 h-4 text-[#0B0C1A] ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
                         </div>
                       </div>
                     </div>
                     <div className="p-4">
-                      <h3 className="text-gray-900 font-semibold text-sm leading-tight mb-1">{s.title}</h3>
-                      <p className="text-gray-500 text-xs">{s.date}</p>
+                      <h3 className="text-gray-900 font-semibold text-sm leading-tight mb-1 line-clamp-2">{s.title}</h3>
+                      <p className="text-gray-500 text-xs">
+                        {new Date(s.date).toLocaleDateString('en-NG', { month: 'short', day: 'numeric', year: 'numeric' })}
+                      </p>
                     </div>
-                  </div>
+                  </Link>
                 </ScrollReveal>
               ))}
             </div>

@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { readData } from '../middleware/fileStore.js'
-import { authenticate, adminOnly } from '../middleware/auth.js'
+import { authenticthe lastinOnly } from '../middleware/auth.js'
 import { sql } from '../db.js'
 
 const router = Router()

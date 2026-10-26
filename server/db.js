@@ -133,4 +133,17 @@ export async function initDb() {
     )
   `
   await sql`CREATE INDEX IF NOT EXISTS idx_complaints_order ON complaints (order_id)`
+  await sql`
+    CREATE TABLE IF NOT EXISTS site_settings (
+      key   TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    )
+  `
+  await sql`
+    INSERT INTO site_settings (key, value)
+    VALUES
+      ('verse_text', 'For I know the plans I have for you, plans to prosper you and not to harm you, plans to give you hope and a future.'),
+      ('verse_ref',  'Jeremiah 29:11')
+    ON CONFLICT (key) DO NOTHING
+  `
 }

@@ -13,6 +13,9 @@ export default function AdminLive() {
   const [error, setError]       = useState('')
   const [success, setSuccess]   = useState('')
   const [sermonError, setSermonError] = useState('')
+  const [verse, setVerse]       = useState({ text: '', ref: '' })
+  const [verseSaving, setVerseSaving] = useState(false)
+  const [verseSuccess, setVerseSuccess] = useState('')
 
   useEffect(() => {
     axios.get('/api/live')
@@ -23,7 +26,23 @@ export default function AdminLive() {
       .catch(() => {})
       .finally(() => setLoading(false))
     axios.get('/api/sermons').then((res) => setSermons(res.data)).catch(() => {})
+    axios.get('/api/settings').then((res) => {
+      if (res.data) setVerse({ text: res.data.verse_text || '', ref: res.data.verse_ref || '' })
+    }).catch(() => {})
   }, [])
+
+  const saveVerse = async () => {
+    if (!verse.text.trim() || !verse.ref.trim()) return
+    setVerseSaving(true)
+    setVerseSuccess('')
+    try {
+      await axios.put('/api/settings', { verse_text: verse.text.trim(), verse_ref: verse.ref.trim() })
+      setVerseSuccess('Bible verse updated')
+      setTimeout(() => setVerseSuccess(''), 3000)
+    } catch { /* ignore */ } finally {
+      setVerseSaving(false)
+    }
+  }
 
   const save = async (goLive) => {
     setError('')
@@ -311,6 +330,46 @@ export default function AdminLive() {
               ))}
             </div>
           )}
+        </div>
+
+        {/* Bible Verse */}
+        <div className="bg-card border border-border rounded-2xl p-6 mt-6 space-y-4">
+          <div>
+            <h2 className="text-white font-semibold">Homepage Bible Verse</h2>
+            <p className="text-muted text-xs mt-1">This verse appears in the scripture section on the home page. Update it any time.</p>
+          </div>
+          <div>
+            <label className="block text-xs text-muted mb-2 font-medium uppercase tracking-widest">Verse Text</label>
+            <textarea
+              rows={3}
+              maxLength={400}
+              className="input-field w-full resize-none"
+              placeholder="e.g. For I know the plans I have for you..."
+              value={verse.text}
+              onChange={(e) => setVerse((v) => ({ ...v, text: e.target.value }))}
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-muted mb-2 font-medium uppercase tracking-widest">Reference</label>
+            <input
+              type="text"
+              maxLength={60}
+              className="input-field w-full"
+              placeholder="e.g. Jeremiah 29:11"
+              value={verse.ref}
+              onChange={(e) => setVerse((v) => ({ ...v, ref: e.target.value }))}
+            />
+          </div>
+          {verseSuccess && (
+            <p className="text-green-400 text-sm bg-green-400/10 border border-green-400/20 rounded-xl px-4 py-3">{verseSuccess}</p>
+          )}
+          <button
+            onClick={saveVerse}
+            disabled={verseSaving || !verse.text.trim() || !verse.ref.trim()}
+            className="btn-gold w-full text-center disabled:opacity-50"
+          >
+            {verseSaving ? 'Saving...' : 'Update Verse'}
+          </button>
         </div>
 
       </div>
