@@ -244,8 +244,11 @@ export default function AdminLive() {
 
         {/* Previous Messages Management */}
         <div className="bg-card border border-border rounded-2xl p-6 mt-6 space-y-5">
-          <h2 className="text-white font-semibold">Previous Messages</h2>
-          <p className="text-muted text-xs">Add any YouTube video (edited uploads, past live recordings, etc.) to appear in the Previous Messages section.</p>
+          <div className="flex items-center justify-between">
+            <h2 className="text-white font-semibold">Previous Messages</h2>
+            <a href="/watch" target="_blank" rel="noopener noreferrer" className="text-gold text-xs hover:underline">View public page</a>
+          </div>
+          <p className="text-muted text-xs">Add any YouTube video here — past live recordings, pre-recorded sermons, teaching series, anything. It will appear on the Watch page for members to view. Delete any you no longer want shown.</p>
 
           {/* Add sermon form */}
           <div className="space-y-3 border border-border rounded-xl p-4">

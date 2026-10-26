@@ -60,6 +60,7 @@ function LogoMark() {
 const desktopLinks = [
   { label: 'Home',         to: '/' },
   { label: 'Live',         to: '/live',         icon: '/live-stream.png' },
+  { label: 'Watch',        to: '/watch' },
   { label: 'Books',        to: '/books' },
   { label: 'Appointments', to: '/appointments' },
   { label: 'Programs',     to: '/programs' },

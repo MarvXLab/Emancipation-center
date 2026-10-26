@@ -192,15 +192,25 @@ export default function LiveChurch() {
             ) : isLive ? (
               <div className="space-y-3">
                 {isFacebook ? (
-                  <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-[#1E2040]">
-                    <iframe
-                      src={`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(liveConfig.stream_url)}&show_text=false&width=1280&mute=0`}
-                      title={liveConfig.title}
-                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                      allowFullScreen
-                      className="w-full h-full"
-                      style={{ border: 'none', overflow: 'hidden' }}
-                    />
+                  // Facebook blocks iframe embedding via X-Frame-Options: deny
+                  // The only reliable option is to send users directly to Facebook
+                  <div className="relative w-full aspect-video bg-[#0B0C1A] rounded-2xl overflow-hidden border border-[#1E2040] flex flex-col items-center justify-center gap-5 px-6">
+                    <div className="w-14 h-14 rounded-2xl bg-[#13142A] border border-[#1E2040] flex items-center justify-center">
+                      <img src="/facebook.png" alt="Facebook" className="w-8 h-8 object-contain" />
+                    </div>
+                    <div className="text-center">
+                      <p className="text-white font-bold text-lg mb-1">{liveConfig.title || 'Live Service'}</p>
+                      <p className="text-gray-400 text-sm mb-4">We are streaming live on Facebook right now</p>
+                      <a
+                        href={liveConfig.stream_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-[#1877F2] hover:bg-[#166FE5] text-white font-semibold text-sm px-6 py-3 rounded-xl transition-colors"
+                      >
+                        Watch Live on Facebook
+                      </a>
+                    </div>
+                    <p className="text-gray-500 text-xs text-center">Facebook does not allow embedding live streams on external sites</p>
                   </div>
                 ) : (
                   <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-red-500/30 shadow-lg">
@@ -218,7 +228,7 @@ export default function LiveChurch() {
                   <p className="text-gray-400 text-xs">
                     Having trouble?{' '}
                     <a
-                      href={isFacebook ? 'https://www.facebook.com/CACEmancipation' : 'https://www.youtube.com/@emancipation-center'}
+                      href={isFacebook ? liveConfig.stream_url : 'https://www.youtube.com/@emancipation-center'}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-gold hover:underline"
@@ -228,11 +238,8 @@ export default function LiveChurch() {
                   </p>
                   <button
                     onClick={handleShare}
-                    className="flex items-center gap-2 text-xs font-semibold text-gold border border-gold/30 rounded-lg px-4 py-2 hover:bg-gold/10 transition-colors"
+                    className="text-xs font-semibold text-gold border border-gold/30 rounded-lg px-4 py-2 hover:bg-gold/10 transition-colors"
                   >
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                    </svg>
                     Share Live
                   </button>
                 </div>
@@ -241,36 +248,62 @@ export default function LiveChurch() {
               <div className="space-y-3">
                 <div className="w-full bg-[#0B0C1A] border border-gold/30 rounded-2xl p-5 flex items-start gap-4">
                   <div className="w-10 h-10 rounded-xl bg-gold/10 border border-gold/30 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <svg className="w-5 h-5 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
+                    <span className="w-3 h-3 rounded-full bg-gold" />
                   </div>
                   <div>
-                    <p className="text-gold font-bold text-sm">Oops! You missed the live service</p>
-                    <p className="text-gray-400 text-xs mt-1">The program has ended but you can watch the full recording below.</p>
+                    <p className="text-gold font-bold text-sm">You missed the live service</p>
+                    <p className="text-gray-400 text-xs mt-1">The program has ended. Watch the full recording below or browse all previous messages.</p>
                   </div>
                 </div>
-                <div
-                  className="relative w-full aspect-video bg-[#0B0C1A] rounded-2xl overflow-hidden border border-[#1E2040] cursor-pointer group"
-                  onClick={() => navigate(`/watch?v=${encodeURIComponent(liveConfig.last_stream_url)}&title=${encodeURIComponent(liveConfig.last_stream_title || 'Recent Service')}`)}
-                >
-                  {extractVideoId(liveConfig.last_stream_url) && (
-                    <img
-                      src={`https://img.youtube.com/vi/${extractVideoId(liveConfig.last_stream_url)}/hqdefault.jpg`}
-                      alt={liveConfig.last_stream_title || 'Recent Service'}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center gap-3">
-                    <div className="w-14 h-14 rounded-full bg-gold flex items-center justify-center shadow-lg">
-                      <svg className="w-6 h-6 text-bg ml-1" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z" />
-                      </svg>
+
+                {/* Only show recap player if last stream was YouTube — Facebook recordings link out */}
+                {liveConfig.last_stream_url?.includes('youtube') ? (
+                  <div
+                    className="relative w-full aspect-video bg-[#0B0C1A] rounded-2xl overflow-hidden border border-[#1E2040] cursor-pointer group"
+                    onClick={() => navigate(`/watch?v=${encodeURIComponent(liveConfig.last_stream_url)}&title=${encodeURIComponent(liveConfig.last_stream_title || 'Recent Service')}`)}
+                  >
+                    {extractVideoId(liveConfig.last_stream_url) && (
+                      <img
+                        src={`https://img.youtube.com/vi/${extractVideoId(liveConfig.last_stream_url)}/hqdefault.jpg`}
+                        alt={liveConfig.last_stream_title || 'Recent Service'}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center gap-3">
+                      <div className="w-14 h-14 rounded-full bg-gold flex items-center justify-center shadow-lg">
+                        <svg className="w-6 h-6 text-bg ml-1" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </div>
+                      <p className="text-white font-bold text-sm">{liveConfig.last_stream_title || 'Recent Service'}</p>
+                      <p className="text-gray-300 text-xs">Watch Recap</p>
                     </div>
-                    <p className="text-white font-bold text-sm">{liveConfig.last_stream_title || 'Recent Service'}</p>
-                    <p className="text-gray-300 text-xs">Watch Recap</p>
                   </div>
-                </div>
+                ) : (
+                  // Facebook recording — link out directly
+                  <div className="w-full bg-[#0B0C1A] border border-[#1E2040] rounded-2xl p-6 flex flex-col items-center gap-4">
+                    <img src="/facebook.png" alt="Facebook" className="w-10 h-10 object-contain" />
+                    <div className="text-center">
+                      <p className="text-white font-bold text-sm mb-1">{liveConfig.last_stream_title || 'Recent Service'}</p>
+                      <p className="text-gray-400 text-xs mb-4">This recording is on Facebook</p>
+                      <a
+                        href={liveConfig.last_stream_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-[#1877F2] hover:bg-[#166FE5] text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors"
+                      >
+                        Watch on Facebook
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  onClick={() => navigate('/watch')}
+                  className="w-full text-center text-gold text-sm font-semibold border border-gold/30 rounded-xl py-3 hover:bg-gold/5 transition-colors"
+                >
+                  Browse all previous messages
+                </button>
               </div>
             ) : (
               <div className="w-full aspect-video bg-[#0B0C1A] border border-[#1E2040] rounded-2xl flex flex-col items-center justify-center gap-6 px-6">
@@ -330,7 +363,9 @@ export default function LiveChurch() {
             <div className="bg-[#0B0C1A] rounded-2xl p-5 border border-[#1E2040]">
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-white font-bold">Previous Messages</h2>
-                <span className="text-gray-400 text-xs">{sermons.length} messages</span>
+                <a href="/watch" className="text-gold text-xs hover:underline">
+                  View all {sermons.length > 0 ? `(${sermons.length})` : ''}
+                </a>
               </div>
               {sermons.length === 0 ? (
                 <p className="text-gray-500 text-sm text-center py-6">No messages uploaded yet</p>
