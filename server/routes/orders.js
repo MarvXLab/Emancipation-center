@@ -127,14 +127,15 @@ router.post('/verify', authenticate, async (req, res) => {
 
     if (order.user_id !== req.user.id) return res.status(403).json({ message: 'Forbidden' })
 
+    // Already paid — idempotent response
     if (order.status !== 'pending_payment') {
       return res.json({ message: 'Payment verified', order: { id: order.id, form: order.form, total: order.total } })
     }
 
-    // FIX: Enforce that the supplied reference belongs to this order
-    // Prevents cross-order reference substitution attacks
-    if (order.paystack_ref !== reference) {
-      console.warn(`Verify reference mismatch: order ${orderId} has ref ${order.paystack_ref}, got ${reference}`)
+    // The order ID is used as the Paystack reference — verify the reference matches the orderId
+    // paystack_ref is null until payment is confirmed, so we compare against the order ID itself
+    if (reference !== orderId) {
+      console.warn(`Verify reference mismatch: orderId=${orderId}, reference=${reference}`)
       return res.status(400).json({ message: 'Reference does not match this order' })
     }
 
