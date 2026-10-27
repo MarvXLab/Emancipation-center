@@ -78,8 +78,10 @@ export default function SignIn() {
             <div className="bg-red-500/10 border border-red-500/30 text-red-400 text-xs px-3 py-2.5 rounded-lg">{error}</div>
           )}
 
-          {/* Google button — rendered by Google SDK */}
-          <div ref={googleBtnRef} className="w-full overflow-hidden rounded-lg" />
+          {/* Google button — only shown when VITE_GOOGLE_CLIENT_ID is configured */}
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+            <div ref={googleBtnRef} className="w-full overflow-hidden rounded-lg" />
+          )}
 
           {/* Facebook button */}
           <button

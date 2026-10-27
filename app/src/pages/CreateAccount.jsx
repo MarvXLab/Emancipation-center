@@ -165,8 +165,10 @@ export default function CreateAccount() {
         </div>
 
         <div className="card space-y-4">
-          {/* Google button rendered by SDK */}
-          <div ref={googleBtnRef} className="w-full overflow-hidden rounded-lg" />
+          {/* Google button — only shown when VITE_GOOGLE_CLIENT_ID is configured */}
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+            <div ref={googleBtnRef} className="w-full overflow-hidden rounded-lg" />
+          )}
 
           {/* Facebook button */}
           <button
