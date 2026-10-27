@@ -18,15 +18,16 @@ export default function PaymentCallback() {
   const [showSuccess, setShowSuccess] = useState(false)
 
   const orderId = params.get('order')
-  const ref     = params.get('reference') || params.get('trxref')
+  // Paystack sends the order ID as 'reference' — we also accept 'trxref' as fallback
+  // If neither matches, fall back to orderId itself since that's what we passed to Paystack
+  const ref = params.get('reference') || params.get('trxref') || orderId
 
   useEffect(() => {
-    if (!ref || !orderId) { setStatus('failed'); return }
+    if (!orderId) { setStatus('failed'); return }
 
-    // FIX: Remove localStorage token read — httpOnly cookie is sent automatically via withCredentials
-    // No manual Authorization header needed
     const attempt = (tries) => {
-      axios.post('/api/orders/verify', { reference: ref, orderId })
+      // Always send orderId as reference — the order ID IS the Paystack reference
+      axios.post('/api/orders/verify', { reference: orderId, orderId })
         .then((res) => {
           setOrderData(res.data?.order || null)
           setStatus('success')
