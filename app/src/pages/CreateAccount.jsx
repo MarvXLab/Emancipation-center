@@ -122,7 +122,7 @@ export default function CreateAccount() {
   }
 
   const handleFacebook = () => {
-    if (!window.FB) { setError('Facebook SDK not loaded. Please refresh.'); return }
+    if (!window.FB) { toast('Facebook SDK not loaded. Please refresh.', 'error'); return }
     setTermsModal('facebook')
   }
 

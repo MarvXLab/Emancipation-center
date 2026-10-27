@@ -21,10 +21,15 @@ import { initDb } from './db.js'
 const app = express()
 const PORT = process.env.PORT || 5000
 
+// Trust the first proxy (Render's load balancer) so rate limiters
+// see the real client IP from X-Forwarded-For, not the shared proxy IP
+app.set('trust proxy', 1)
+
 // Security headers
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
-  // FIX: Enable CSP — do not rely on Cloudflare alone
+  // Allow popups (Google OAuth) to postMessage back to the opener
+  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
@@ -32,7 +37,7 @@ app.use(helmet({
       styleSrc:   ["'self'", "'unsafe-inline'"],
       imgSrc:     ["'self'", 'data:', 'https:'],
       connectSrc: ["'self'"],
-      frameSrc:   ["'none'"],  // API server serves no HTML with iframes — SPA CSP is set via Cloudflare Pages headers
+      frameSrc:   ["'none'"],
       objectSrc:  ["'none'"],
       upgradeInsecureRequests: [],
     },

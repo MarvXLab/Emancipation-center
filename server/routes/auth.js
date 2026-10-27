@@ -10,11 +10,13 @@ import { sql } from '../db.js'
 
 const router = Router()
 
-// Tighter limiter on register only — bcrypt cost-12 is a CPU DoS vector
+// Register limiter — keyed by email (from body) not IP
+// IP-based limiting breaks on Render/shared proxies where all users share one IP
 const registerLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  max: 5,
-  message: { message: 'Too many registration attempts. Please try again later.' },
+  max: 10,
+  keyGenerator: (req) => (req.body?.email || '').toLowerCase().trim() || req.ip,
+  message: { message: 'Too many registration attempts for this email. Please try again later.' },
   standardHeaders: true,
   legacyHeaders: false,
 })
