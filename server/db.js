@@ -62,9 +62,11 @@ export async function initDb() {
       time        TEXT NOT NULL,
       location    TEXT NOT NULL DEFAULT 'Main Auditorium',
       description TEXT NOT NULL DEFAULT '',
+      image       TEXT NOT NULL DEFAULT '',
       created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `
+  await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS image TEXT NOT NULL DEFAULT ''`
   await sql`
     CREATE TABLE IF NOT EXISTS banners (
       id         SERIAL PRIMARY KEY,
