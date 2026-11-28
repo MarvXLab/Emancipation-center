@@ -158,6 +158,9 @@ export default function Home() {
                   <ScrollReveal key={e.id} animation="fade-up" delay={i * 80} className="flex-shrink-0 w-56 sm:w-auto">
                     <div className="relative rounded-2xl overflow-hidden group cursor-pointer" style={{ aspectRatio: '4/5' }}>
                       <div className="absolute inset-0 bg-[#0a1550]" />
+                      {e.image && (
+                        <img src={e.image} alt={e.title} className="absolute inset-0 w-full h-full object-cover" />
+                      )}
                       <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, transparent 30%, rgba(10,21,80,0.97) 100%)' }} />
                       <div className="absolute inset-0 z-10 flex flex-col justify-between p-4">
                         <div className="w-11 h-11 bg-[#0d1640]/90 rounded-xl flex flex-col items-center justify-center border border-white/10">
