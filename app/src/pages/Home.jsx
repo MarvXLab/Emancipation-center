@@ -171,7 +171,7 @@ export default function Home() {
                           <h3 className="text-white font-bold text-xs leading-tight mb-1">{e.title}</h3>
                           <p className="text-white/60 text-[11px]">{e.time}</p>
                           <p className="text-white/60 text-[11px] mb-3">{e.location}</p>
-                          <button className="w-full text-center text-[11px] font-semibold text-gold border border-gold/40 rounded-lg py-1.5 hover:bg-gold/15 transition-colors">Learn More</button>
+                          <Link to={`/events/${e.id}`} className="w-full text-center text-[11px] font-semibold text-gold border border-gold/40 rounded-lg py-1.5 hover:bg-gold/15 transition-colors">Learn More</Link>
                         </div>
                       </div>
                     </div>

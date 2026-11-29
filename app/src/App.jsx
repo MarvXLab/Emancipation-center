@@ -28,6 +28,7 @@ const AdminEvents      = lazy(() => import('./pages/admin/AdminEvents'))
 const AdminOrders      = lazy(() => import('./pages/admin/AdminOrders'))
 const PaymentCallback = lazy(() => import('./pages/PaymentCallback'))
 const Watch            = lazy(() => import('./pages/Watch'))
+const EventDetail      = lazy(() => import('./pages/EventDetail'))
 
 function PageLoader() {
   return (
@@ -52,6 +53,7 @@ function AppShell() {
             <Route path="/watch" element={<Watch />} />
             <Route path="/appointments" element={<Appointments />} />
             <Route path="/programs" element={<Programs />} />
+            <Route path="/events/:id" element={<EventDetail />} />
             <Route path="/signin" element={<SignIn />} />
             <Route path="/create-account" element={<CreateAccount />} />
             <Route path="/terms" element={<Terms />} />
