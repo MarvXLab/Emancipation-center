@@ -226,10 +226,10 @@ export default function AdminEvents() {
                   <div className="flex items-start gap-4">
                     <div className="bg-[#13142A] border border-white/10 rounded-xl px-3 py-2 text-center flex-shrink-0 min-w-[52px]">
                       <p className="text-gold text-[10px] font-bold uppercase leading-none">
-                        {new Date(ev.date + 'T00:00:00').toLocaleDateString('en-NG', { month: 'short' })}
+                        {new Date(ev.date.split('T')[0] + 'T00:00:00').toLocaleDateString('en-NG', { month: 'short' })}
                       </p>
                       <p className="text-white text-xl font-extrabold leading-none mt-0.5">
-                        {new Date(ev.date + 'T00:00:00').getDate()}
+                        {new Date(ev.date.split('T')[0] + 'T00:00:00').getDate()}
                       </p>
                     </div>
                     <div className="flex-1 min-w-0">

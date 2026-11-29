@@ -151,7 +151,7 @@ export default function Home() {
             <div className="flex gap-3 overflow-x-auto pb-2 sm:pb-0 sm:grid sm:grid-cols-3 sm:gap-4"
               style={{ scrollbarWidth: 'none' }}>
               {events.map((e, i) => {
-                const d = new Date(e.date + 'T00:00:00')
+                const d = new Date(e.date.split('T')[0] + 'T00:00:00')
                 const month = d.toLocaleDateString('en-NG', { month: 'short' }).toUpperCase()
                 const day   = d.getDate()
                 return (
