@@ -51,7 +51,7 @@ export default function EventDetail() {
           <img
             src={event.image}
             alt={event.title}
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-contain"
           />
         )}
         <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(11,12,26,0.4) 0%, rgba(11,12,26,0.95) 100%)' }} />
