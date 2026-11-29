@@ -47,7 +47,7 @@ export default function AdminEvents() {
     setEditing(ev.id)
     setForm({
       title:       ev.title,
-      date:        ev.date,
+      date:        ev.date ? ev.date.split('T')[0] : '',
       time:        ev.time,
       location:    ev.location,
       description: ev.description || '',
